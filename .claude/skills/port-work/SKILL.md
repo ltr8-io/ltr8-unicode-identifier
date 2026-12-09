@@ -21,8 +21,8 @@ flow are in the port, and the brief sends the worker there before anything else.
 - **One worker a port at a time.** Two in one working tree overwrite each other. Several ports at
   once is one worker each, started together.
 - **The port's tree is clean and on `main`, up to date**, or the brief says what is there and why.
-- **The why is written down**: an issue here for what crosses ports, or in the port for what is
-  its own.
+- **The why is written down**: an issue here, labelled with the ports it affects and in its
+  milestone. A port's repository takes no issues.
 - **Know what the owner has said.** The word to prepare a change is not the word to commit it.
 
 ## 2. The brief
@@ -33,8 +33,9 @@ Write it for a capable engineer who has never seen this project. In this order:
 2. **Read first.** "Before anything else, read `CLAUDE.md` and
    `.claude/skills/shipit/SKILL.md` in this directory, in full. They are the rules for this
    repository and they override your defaults." For a design question, the README too.
-3. **The goal and why.** The issue, the reduction, both ports' answers, and the standard's words
-   that settle it. What done looks like, as a behaviour and a test.
+3. **The goal and why.** The issue, as `ltr8-io/ltr8-unicode-identifier#N`, the reduction, both
+   ports' answers, and the standard's words that settle it. What done looks like, as a behaviour
+   and a test.
 4. **What is known and ruled out.** What was tried, what the other port does and where, what must
    not change. Point at files; do not paste them.
 5. **The scope.** What is in, and what is not: other findings are reported, not fixed.
@@ -46,7 +47,11 @@ Write it for a capable engineer who has never seen this project. In this order:
      request with CI green for the head commit, and stop there." — only when the owner said so
      for this change in this port.
 
-   And always: "Never merge, tag, publish or release, and never change another repository."
+   With the second: "Open no issue in the port. The commit and the pull request name the issue as
+   `Refs ltr8-io/ltr8-unicode-identifier#N`, never with a closing keyword."
+
+   And always: "Never merge, tag, publish or release, and never change another repository or a
+   repository's settings."
 8. **The report.** What changed, file by file; each check and its result, with the count of tests
    and the host they ran on; what was not done or not verified; anything found outside the scope.
 
@@ -60,7 +65,7 @@ Its report is a claim. Before telling the owner:
 - **Check the port's own stops were kept**: nothing committed or pushed that the owner did not
   ask for.
 - **Update what is here**: `docs/surface.md` for a name, `docs/differences.md` and its rule for a
-  difference, `README.md`'s tables, the backlog.
+  difference, `README.md`'s tables, and the issue, which links each port's pull request.
 
 Then report to the owner: what each port's change is, what was verified and on which hosts, what
 was not, what a consumer will see, and what waits on their word. The word to commit, to merge and
@@ -71,3 +76,4 @@ to release is asked for each port's change separately.
 "Ship it" for a port's prepared change goes back to the worker, or to a new one, as the second
 stop of step 7 above. "Merge it" is the manager's to do, for the pull request named
 (`gh pr merge <n> --merge`, in the port), and then the comparison on the merged `main` branches.
+The issue stays open: it closes when its fix is released in every port it names.

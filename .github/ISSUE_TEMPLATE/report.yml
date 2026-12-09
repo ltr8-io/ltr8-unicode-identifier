@@ -1,0 +1,70 @@
+name: A wrong answer or a disagreement
+description: A text and a question on which a port is wrong, or on which two ports disagree.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A report of a text and a question on which a port answers wrongly, or on which two ports
+        answer differently. A report of wrong documentation, or a proposal, is a blank issue.
+
+        Write the text as its code points: U+0061 U+200D U+0430. A character that is hard to see,
+        or that a web page would alter, is otherwise lost.
+  - type: dropdown
+    id: ports
+    attributes:
+      label: Ports
+      description: Each port you tried.
+      multiple: true
+      options:
+        - Java (io.ltr8:ltr8-unicode-identifier)
+        - TypeScript (@ltr8/unicode-identifier)
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: >-
+        The version of each port you tried, the runtime it ran on, and the Unicode version that
+        runtime carries where you know it. Each port answers as its runtime's Unicode data does,
+        so the runtime matters as much as the port.
+      placeholder: |
+        Java: io.ltr8:ltr8-unicode-identifier 1.0.0 on Java 25 (Unicode 16.0)
+        TypeScript: @ltr8/unicode-identifier 1.0.1 on Node 24.3.0 (Unicode 16.0)
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The text
+      description: As code points, exactly as passed to the port.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: >-
+        What was asked of the text: the method or function, the profile or the restriction level,
+        and the Unicode version forced, where one was.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen, and why
+      description: >-
+        The answer, and what in UAX #31, UAX #15 or UTS #39 says so for that Unicode version,
+        where you can point to it. Where two ports disagree and you cannot tell which is right,
+        say so.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: For each port you tried, the answer it gave, or the error it threw.
+    validations:
+      required: true

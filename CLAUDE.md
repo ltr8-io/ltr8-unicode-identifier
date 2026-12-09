@@ -1,20 +1,30 @@
-# ltr8-unicode-identifier — one library, several ports
+# ltr8-unicode-identifier — the project hub
 
-This repository is the manager's: what the ports of `ltr8-unicode-identifier` share and none of
-them owns. `README.md` is the account; this file is how to work here.
+This repository is the hub of ltr8-unicode-identifier, one library in several languages. It holds
+what the ports share and none of them owns, and the project is managed from here: its issues, its
+data files, its comparison and its versions, for every port. `README.md` is the account anyone
+arriving from a port reads, and its tables are the record of what is released and what was
+compared. `CONTRIBUTING.md` is the rule for third parties. This file is how to work here.
 
-A session here manages the ports. It keeps them answering alike, holds what they share, and gives
-a port's work to a worker. It writes no port's code itself.
+A session here manages the ports. It keeps them answering alike, holds what they share, keeps the
+issues of every port, and gives a port's work to a worker. It writes no port's code itself.
+
+The project's documentation is published at https://ltr8.io. Another agent tracks this repository
+for changes and updates the website from them, so what is on `main` here is the website's source.
+The manager does not edit the website: what the website should say is written here.
 
 ## The ports
 
 Each is its own repository, a sibling directory of this one, with its own `CLAUDE.md`, build,
-`/shipit` skill, issues, history and release steps.
+`/shipit` skill, history and release steps. Its issues are here.
 
-| Port       | Directory                              | Repository                                   |
-| ---------- | -------------------------------------- | -------------------------------------------- |
-| Java       | `../ltr8-unicode-identifier-java`       | `ltr8-io/ltr8-unicode-identifier-java`       |
-| TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` |
+| Port       | Directory                              | Repository                                   | Package                                          |
+| ---------- | -------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| Java       | `../ltr8-unicode-identifier-java`       | `ltr8-io/ltr8-unicode-identifier-java`       | `io.ltr8:ltr8-unicode-identifier`, Maven Central |
+| TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` | `@ltr8/unicode-identifier`, npm                  |
+
+A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository
+`ltr8-io/ltr8-unicode-identifier-<language>`.
 
 ## What is here, and what is not
 
@@ -27,7 +37,8 @@ Each is its own repository, a sibling directory of this one, with its own `CLAUD
 | `docs/adding-a-unicode-version.md`, `docs/adding-a-port.md`     | how its build does each                    |
 | `docs/releasing.md` — the rules every release keeps             | its release steps and its registry         |
 | `.claude/skills/shipit` — the flow every port's skill is        | its `/shipit`, with its own checks         |
-| `BACKLOG.md` — work that belongs to no single port              | its backlog and its issues                 |
+| the issues, for every port, with their labels and milestones    | none: its repository takes no issues       |
+| `CONTRIBUTING.md` — the rule for third parties                  | a `CONTRIBUTING.md` that points here       |
 
 ## The rules
 
@@ -44,20 +55,96 @@ Each is its own repository, a sibling directory of this one, with its own `CLAUD
   `CLAUDE.md` and its `.claude/skills/shipit/SKILL.md` in full, and is held to them. The
   `/port-work` skill is the brief.
 - **The stops are the owner's, in every repository.** Before each commit and at each open pull
-  request; a merge, a tag and a release each on the owner's word for that one. A word given to the
-  manager for one port's change is not a word for another port's, and a worker is never told to
-  merge, tag or publish.
+  request; a merge, a tag, a release and a change of a repository's settings each on the owner's
+  word for that one. A word given to the manager for one port's change is not a word for another
+  port's, and a worker is never told to merge, tag or publish.
+- **Publishing to a registry is the owner's own act**: a Central deployment published, an npm
+  stage approved. No agent takes it.
 - **A difference is deliberate only when it is written down**: an entry of `docs/differences.md`,
   and, where it changes an answer, a rule in `conformance/compare.mjs` naming the entry. Both in
   one change.
 - **What a port publishes is permanent.** Read `docs/releasing.md` before any step of a release.
+
+## Issues
+
+- Issues live here only. Issues are switched off on every port's repository; a report about any
+  port, or about the project, is filed at
+  https://github.com/ltr8-io/ltr8-unicode-identifier/issues.
+- An issue is labelled with the ports it affects, and links the pull request that fixes it in
+  each. The labels, each with its description on GitHub:
+
+  | Label              | Description                                            |
+  | ------------------ | ------------------------------------------------------ |
+  | `port: java`       | Affects the Java port                                  |
+  | `port: typescript` | Affects the TypeScript port                            |
+  | `all ports`        | Affects every port                                     |
+  | `conformance`      | The conformance suite or a disagreement between ports  |
+  | `hub`              | The hub itself: its documents, its process             |
+  | `new port`         | A port to another language                             |
+
+- `all ports` stands in place of the per-port labels. It means every port in the README's table
+  when the fix is released, a port added meanwhile included.
+- There is a milestone for each project version, `X.Y.Z`.
+- An issue that names ports is closed when its fix is released in every port it names, not when a
+  pull request merges. A port's commits and pull request name the issue as
+  `Refs ltr8-io/ltr8-unicode-identifier#N`, never with a closing keyword (`Closes`, `Fixes`),
+  which would close it at the merge.
+- An issue that names no port (`hub`, `conformance`) is closed when the change that settles it is
+  on `main` here. A `new port` issue is closed when the port has released the project version.
+- The outstanding work is the open issues and nothing else: no repository keeps a backlog file.
+
+## A change, from issue to release
+
+1. The issue here: the defect or the goal, with its reduction, labelled with the ports it affects,
+   in the milestone of the project version that will ship it. A difference between ports quotes
+   the standard that settles it.
+2. Where the defect is one of an answer, the text that shows it, added to the corpus
+   (`conformance/corpus.mjs`, at the end), and to each port's own tests.
+3. A pull request in each port affected, each made by that port's own `CLAUDE.md` and `/shipit`,
+   by a worker (`/port-work`). Each names the issue, and the issue links each.
+4. The comparison on the working trees before any commit is proposed. All ports green. Each pull
+   request merges on the owner's word for that pull request, and the comparison is run again on
+   the merged `main` branches.
+5. The release of the project version in every port, each by that port's own Releasing section,
+   on the owner's word for that version of that port. A port with nothing to change releases it
+   too. `docs/releasing.md` is the rule.
+6. `README.md`'s tables name the version each port has released, and this repository is tagged
+   `vX.Y.Z`.
+
+The exception is a change of prose alone in a port: its README, its `CLAUDE.md`, a comment. It
+follows that port's own rule, needs no issue here, and does not move the project version; what a
+registry shows of it changes with the port's next release.
+
+A change to this repository's own documents commits to `main` on the owner's word. A change to
+`conformance/`, `ucd/`, `scripts/` or a skill follows `/shipit`.
+
+## Versions
+
+- There is one project version, `X.Y.Z`. The same version means the same answers in every port on
+  hosts of one Unicode version, but for the differences `docs/differences.md` lists, and a
+  comparison that passed between the commits released.
+- The comparison at project version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
+- A release is cut across all ports together. A port with nothing to change still releases that
+  number, and a fix that touches one port alone still moves the project's version.
+- A prerelease is a port's own and carries no claim of alignment. Its spelling differs by
+  ecosystem: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
+- A new port joins at the current project version, once the comparison passes.
+- Where things stand is `README.md`'s table: the project version is 1.0.0, released by the Java,
+  and the next is 1.0.1, which the TypeScript joins at.
+
+## Contributions
+
+Pull requests from third parties are not accepted, here or in any port: a change is made by the
+project across every port at once, from an issue here. `CONTRIBUTING.md` says so to third parties,
+and GitHub's setting that restricts pull-request creation to collaborators enforces it.
 
 ## Commands
 
 ```bash
 JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh   # the comparison
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
-scripts/check-ucd.sh                   # every port's copy of the data files is ucd/
+scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists, and every port pins main
+gh issue list --milestone 1.0.1        # what the next project version waits on
 ```
 
 JDKs on the development machine are SDKMAN's, one directory a version under
@@ -68,16 +155,17 @@ carries and refuses hosts that differ.
 
 ## Working here
 
-- **A change to a shared answer starts here and ends here.** The difference or the goal is an
-  issue; each port's change is that port's, through its flow, by a worker; the comparison is run
-  on the working trees before any commit is proposed, and again on the merged `main` branches.
+- **A change starts here and ends here.** The difference or the goal is an issue here; each
+  port's change is that port's, through its flow, by a worker; the comparison is run on the
+  working trees before any commit is proposed, and again on the merged `main` branches.
+- **What comes back from a worker is a claim.** Its diff is read line by line and its result
+  verified by running it, before it is reported to the owner.
 - **A port's change that a consumer can see** is reported with the consumers known to import it.
   The TSON implementations import these libraries; their repositories are other people's work, and
   what they must change is told to the owner, not done from here.
-- **`README.md`'s two tables are kept true**: a port's release, a version carried and a comparison
-  run each change them in the same change.
-- **`BACKLOG.md` is the outstanding work and nothing else.** An item that ships comes out
-  entirely.
+- **`README.md`'s tables and its account of the comparison are kept true**: a port's release, a
+  version carried and a comparison run each change them in the same change. The comparison is
+  recorded with the commit of each port compared.
 
 ## Conventions
 
@@ -89,3 +177,11 @@ carries and refuses hosts that differ.
 - A driver calls its port's public surface and nothing else.
 - Nothing here names a person, a credential, or a machine's own paths beyond the sibling
   directories.
+- Plain voice: short declarative sentences, no marketing, no emoji.
+- No literal control character in any file but a data file under `ucd/`, nor a BOM, NEL, LS or
+  PS: an escape where one must be shown.
+- Every repository carries the project's copyright line, `Copyright (c) 2026, Litterat Pty Ltd.`,
+  in its `NOTICE` and in its README's Licence section, where the company's name links to
+  https://litterat.io. Every README says the documentation is published at https://ltr8.io.
+- What is true is verified by running it before it is written down: a version from the registry
+  or the build file, a link by following it, a figure from a run.

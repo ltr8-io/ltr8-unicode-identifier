@@ -2,19 +2,19 @@
  {"start":"ASCII","cont":"ASCII","startAdd":"","continueAdd":"","medial":"_","exclude":""},
  {"start":"NONE","cont":"NONE","startAdd":"","continueAdd":"","medial":"","exclude":""},
  {"start":"NONE","cont":"XID","startAdd":"","continueAdd":"a","medial":"","exclude":""},
- {"start":"XID","cont":"XID","startAdd":"­","continueAdd":"","medial":"","exclude":""},
- {"start":"XID","cont":"XID","startAdd":"","continueAdd":"‍","medial":"","exclude":""},
- {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":" ","exclude":""},
+ {"start":"XID","cont":"XID","startAdd":"\u00ad","continueAdd":"","medial":"","exclude":""},
+ {"start":"XID","cont":"XID","startAdd":"","continueAdd":"\u200d","medial":"","exclude":""},
+ {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":"\u00a0","exclude":""},
  {"start":"XID","cont":"XID","startAdd":"\u0001","continueAdd":"\u007f\u0085","medial":"","exclude":""},
  {"start":"ASCII","cont":"ASCII","startAdd":"","continueAdd":"","medial":"","exclude":"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"},
  {"start":"ASCII","cont":"ASCII","startAdd":"$","continueAdd":"","medial":"","exclude":"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz$"},
  {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":"","exclude":"a"},
- {"start":"XID","cont":"XID","startAdd":"ㅤ","continueAdd":"","medial":"","exclude":""},
+ {"start":"XID","cont":"XID","startAdd":"\u3164","continueAdd":"","medial":"","exclude":""},
  {"start":"XID","cont":"XID","startAdd":"","continueAdd":"-","medial":"-","exclude":""},
- {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":" -.·","exclude":""},
- {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":"·","exclude":"·"},
- {"start":"ID","cont":"NONE","startAdd":"︀𠀀","continueAdd":" ‎","medial":"‌ ","exclude":"︀"},
+ {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":" -.\u00b7","exclude":""},
+ {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":"\u00b7","exclude":"\u00b7"},
+ {"start":"ID","cont":"NONE","startAdd":"\ufe00\ud840\udc00","continueAdd":"\u2028\u200e","medial":"\u200c ","exclude":"\ufe00"},
  {"start":"XID","cont":"XID","startAdd":"","continueAdd":"","medial":"","exclude":""},
  {"start":"NONE","cont":"NONE","startAdd":"a","continueAdd":"","medial":"","exclude":"a"},
- {"start":"XID","cont":"ASCII","startAdd":"ⸯ","continueAdd":"  　","medial":"ᅟ","exclude":""}
+ {"start":"XID","cont":"ASCII","startAdd":"\u2e2f","continueAdd":"\u00a0\u1680\u3000","medial":"\u115f","exclude":""}
 ]

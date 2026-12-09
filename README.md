@@ -5,7 +5,8 @@ same questions, each to its Unicode standard: identifier properties and profiles
 normalization forms (UAX #15, NFKC_Casefold) and UTS #39's security mechanisms — identifier status,
 confusable skeletons over a set of names, joining-control contexts and restriction levels.
 
-This repository is what the ports share and none of them owns:
+This repository is the project's hub, and holds what the ports share and none of them owns. The
+project's documentation is published at https://ltr8.io.
 
 - **[`ucd/`](ucd/SOURCES.txt)** — the Unicode data files every table is generated from, byte for
   byte as unicode.org serves them, one directory a Unicode version.
@@ -15,9 +16,11 @@ This repository is what the ports share and none of them owns:
   language](docs/surface.md), [where the ports differ on purpose](docs/differences.md), and how to
   [add a Unicode version](docs/adding-a-unicode-version.md), [add a port](docs/adding-a-port.md)
   and [release](docs/releasing.md).
-- **[`BACKLOG.md`](BACKLOG.md)** — the outstanding work that belongs to no single port.
+- **[The issues](https://github.com/ltr8-io/ltr8-unicode-identifier/issues)** — every report and
+  all the outstanding work, for every port.
 
 A port's code, its build, its tests, its history and its release steps are its own repository's.
+Each port's README says how to install and use it.
 
 ## The ports
 
@@ -26,17 +29,34 @@ A port's code, its build, its tests, its history and its release steps are its o
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later, and browsers | 16.0, 17.0, 18.0         |
 
-## Where each port stands
+## Versions
 
-| Port       | Released                 | On `main`, unreleased                                              |
-| ---------- | ------------------------ | ------------------------------------------------------------------ |
-| Java       | 1.0.0, on Maven Central  | `NFKC_CASEFOLD` folds the text in NFD (1.0.1-SNAPSHOT)             |
-| TypeScript | nothing                  | the whole library; `package.json` states 1.0.0, which is not on npm |
+There is one project version, `X.Y.Z`. The same version means the same answers in every language
+on runtimes of one Unicode version, but for the differences
+[`docs/differences.md`](docs/differences.md) lists. A release is cut across all ports together,
+and a port with nothing to change still releases that number. A prerelease is a port's own,
+spelled as its ecosystem spells one, and claims no alignment with the other ports. A new port
+joins at the current project version, once the comparison passes. The comparison at project
+version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
 
-Compared on hosts of Unicode 16.0, Java 25 and Node 24.3.0, and on hosts of 17.0, Java 26 and Node
-26.14.0, the two `main` branches answer alike over every code point and 19,039 texts, but for the
-one difference [`docs/differences.md`](docs/differences.md) gives a rule. No pair of hosts of 18.0
-has been compared.
+The project version is 1.0.0, released by the Java. The next is 1.0.1, which the TypeScript joins
+at.
+
+| Port       | Released                | On `main`, for 1.0.1                                                |
+| ---------- | ----------------------- | ------------------------------------------------------------------- |
+| Java       | 1.0.0, on Maven Central | `NFKC_CASEFOLD` folds the text in NFD; the data files are read from `ucd/` here |
+| TypeScript | nothing                 | the whole library, which reads the data files from `ucd/` here      |
+
+This table is the record of what is released, and is changed with each release.
+
+## The comparison
+
+The Java at commit `07c2325` and the TypeScript at commit `edc1e93` answer alike over every code
+point and 19,039 texts, but for the one difference [`docs/differences.md`](docs/differences.md)
+gives a rule. They were compared on runtimes of Unicode 16.0, Java 25 and Node 24.3.0, and of
+17.0, Java 26 and Node 26.14.0. No pair of runtimes of 18.0 has been compared
+([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
+[`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
 
 ## No port is the reference
 
@@ -66,7 +86,33 @@ say who is wrong.
   the mapping, and NFD again.
 - **It depends on nothing** but its platform.
 
+## Reporting a problem
+
+A report about any port, or about the project, is filed at
+[ltr8-io/ltr8-unicode-identifier/issues](https://github.com/ltr8-io/ltr8-unicode-identifier/issues).
+The ports' own repositories take no issues.
+
+A useful report of a wrong answer holds the text as its code points, the question asked of it,
+what the standard says should happen, what each port you tried did, and the version of each with
+the runtime it ran on. A text on which two ports disagree is a report even when you cannot tell
+which one is wrong. A place where the documentation is wrong, or a proposal, is filed the same
+way.
+
+## Contributing
+
+The ports must answer alike, so a change is made by the project across every port at once, from an
+issue here. Pull requests from third parties are not accepted, in this repository or in any port:
+you contribute by filing an issue. [CONTRIBUTING.md](CONTRIBUTING.md) says what to file and what
+happens to it.
+
+## Origin
+
+ltr8-unicode-identifier was written for [TSON](https://tson.io) (Typed Schema Object Notation),
+whose implementations import it. It knows nothing of TSON and is useful without it.
+
 ## Licence
 
-Apache License 2.0 ([`LICENSE`](LICENSE)). The data files under `ucd/` are Unicode's, under the
+Copyright (c) 2026, [Litterat Pty Ltd](https://litterat.io).
+
+Apache License 2.0; see [LICENSE](LICENSE). The data files under `ucd/` are Unicode's, under the
 Unicode License V3 ([`ucd/license.txt`](ucd/license.txt), [`NOTICE`](NOTICE)).
