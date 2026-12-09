@@ -45,13 +45,13 @@ at.
 | Port       | Released                | On `main`, for 1.0.1                                                |
 | ---------- | ----------------------- | ------------------------------------------------------------------- |
 | Java       | 1.0.0, on Maven Central | `NFKC_CASEFOLD` folds the text in NFD; the data files are read from `ucd/` here |
-| TypeScript | nothing                 | the whole library, which reads the data files from `ucd/` here      |
+| TypeScript | nothing                 | the whole library, which reads the data files from `ucd/` here and names the scripts of Unicode 18.0 |
 
 This table is the record of what is released, and is changed with each release.
 
 ## The comparison
 
-The Java at commit `07c2325` and the TypeScript at commit `edc1e93` answer alike over every code
+The Java at commit `aa4bc3c` and the TypeScript at commit `5402a26` answer alike over every code
 point and 19,039 texts, but for the one difference [`docs/differences.md`](docs/differences.md)
 gives a rule. They were compared on runtimes of Unicode 16.0, Java 25 and Node 24.3.0, and of
 17.0, Java 26 and Node 26.14.0. No pair of runtimes of 18.0 has been compared
