@@ -39,23 +39,22 @@ spelled as its ecosystem spells one, and claims no alignment with the other port
 joins at the current project version, once the comparison passes. The comparison at project
 version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
 
-The project version is 1.0.0, released by the Java. The next is 1.0.1, which the TypeScript joins
-at.
+The project version is 1.0.1, released by every port.
 
-| Port       | Released                | On `main`, for 1.0.1                                                |
-| ---------- | ----------------------- | ------------------------------------------------------------------- |
-| Java       | 1.0.0, on Maven Central | `NFKC_CASEFOLD` folds the text in NFD; the data files are read from `ucd/` here |
-| TypeScript | nothing                 | the whole library, which reads the data files from `ucd/` here and names the scripts of Unicode 18.0 |
+| Port       | Released                                                    | On `main`, for the next version |
+| ---------- | ----------------------------------------------------------- | ------------------------------- |
+| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | nothing                         |
+| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | nothing                         |
 
 This table is the record of what is released, and is changed with each release.
 
 ## The comparison
 
-The Java at commit `aa4bc3c` and the TypeScript at commit `5402a26` answer alike over every code
-point and 19,039 texts, but for the one difference [`docs/differences.md`](docs/differences.md)
-gives a rule. They were compared on runtimes of Unicode 16.0, Java 25 and Node 24.3.0, and of
-17.0, Java 26 and Node 26.14.0. No pair of runtimes of 18.0 has been compared
-([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
+The Java at commit `3cde1ba` and the TypeScript at commit `bb8c780`, the commits released as
+1.0.1, answer alike over every code point and 19,039 texts, but for the one difference
+[`docs/differences.md`](docs/differences.md) gives a rule. They were compared on runtimes of
+Unicode 16.0, Java 25 and Node 24.3.0, and of 17.0, Java 26 and Node 26.14.0. No pair of runtimes
+of 18.0 has been compared ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
 [`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
 
 ## No port is the reference

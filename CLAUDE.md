@@ -129,8 +129,8 @@ A change to this repository's own documents commits to `main` on the owner's wor
 - A prerelease is a port's own and carries no claim of alignment. Its spelling differs by
   ecosystem: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
 - A new port joins at the current project version, once the comparison passes.
-- Where things stand is `README.md`'s table: the project version is 1.0.0, released by the Java,
-  and the next is 1.0.1, which the TypeScript joins at.
+- Where things stand is `README.md`'s table: the project version is 1.0.1, released by the Java
+  and the TypeScript.
 
 ## Contributions
 
@@ -144,7 +144,7 @@ and GitHub's setting that restricts pull-request creation to collaborators enfor
 JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh   # the comparison
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
 scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists, and every port pins main
-gh issue list --milestone 1.0.1        # what the next project version waits on
+gh issue list --milestone X.Y.Z        # what a project version waits on
 ```
 
 JDKs on the development machine are SDKMAN's, one directory a version under
