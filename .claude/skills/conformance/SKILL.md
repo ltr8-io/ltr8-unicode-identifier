@@ -38,9 +38,11 @@ nothing of 17.0.
    either port's comments say the standard says.
 3. **Decide which port is wrong**, or that both are, or that each is right for its host. Not by
    which is older, published, or agreed with by a third.
-4. **Record it**: an issue here, with the reduction, both answers and the quotation.
-5. **Get it fixed** in each port that is wrong: an issue there naming this one, and the work given
-   to a worker with `/port-work`. The fix's test is the reduction, shown to fail without the fix.
+4. **Record it**: an issue here, with the reduction, both answers and the quotation, labelled
+   `conformance` and with each port that is wrong.
+5. **Get it fixed** in each port that is wrong: the work given to a worker with `/port-work`, and
+   a pull request there that names this issue. The fix's test is the reduction, shown to fail
+   without the fix.
 6. **Run the comparison again** on the working trees before a commit is proposed, and on `main`
    after the merges.
 

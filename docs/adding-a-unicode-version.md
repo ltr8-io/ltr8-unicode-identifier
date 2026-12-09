@@ -29,6 +29,7 @@ own flow.
 
 Its own `CLAUDE.md` says how, and its own flow ships it. What every port does:
 
+- its pin moves to the commit of `main` here that holds the version's files;
 - the version joins the versions carried, and the tables are regenerated from the files;
 - the host is told from the others by what the version newly assigns;
 - each rule that changed with the version is stated for it, in code;

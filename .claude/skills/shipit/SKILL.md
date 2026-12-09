@@ -11,11 +11,13 @@ description:
 # Ship a change
 
 The flow for work on what the ports share: `conformance/`, `ucd/`, `scripts/` and the skills. A
-small change to prose alone (`README.md`, `BACKLOG.md`, `CLAUDE.md`, `docs/`) skips it: commit
-directly on `main` when asked to commit.
+small change to prose alone (`README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `docs/`) skips it:
+commit directly on `main` when asked to commit.
 
-Every port's `/shipit` is this flow with the port's own checks in step 1. A port's change is
-shipped by the port's skill, in the port's directory.
+Every port's `/shipit` is this flow with the port's own checks in step 1, and with the issue
+here: a port opens none, and its commit and pull request name this repository's as
+`Refs ltr8-io/ltr8-unicode-identifier#N`. A port's change is shipped by the port's skill, in the
+port's directory.
 
 Two stops are built in, and neither is optional:
 
@@ -41,18 +43,21 @@ Run these and report the results; fix what fails.
    the other, and the rule allows no more than the entry says.
 5. **`README.md`, `docs/surface.md` and `docs/differences.md` say what is so.** A port's name, a
    version carried, a release and a comparison run each change them.
-6. **Sweep `BACKLOG.md`.** Ask of each entry "does this change make it false?" Remove settled
-   entries whole, and a heading left empty with them.
+6. **Sweep the open issues** (`gh issue list`). Ask of each "does this change settle it, or make
+   what it says false?" One it settles is named in the commit; one it makes false is edited.
 7. **Prose is in the present tense and wrapped at 100 characters**, and nothing added names a
    person, a credential or a machine's own path.
 
 ## 2. Issue, branch, commit, PR
 
-1. `gh issue create`: the defect or the goal, with the reproduction. The issue is the durable
-   record of _why_. A difference between ports is an issue here, quoting the standard that settles
-   it, and each port's fix names it.
+1. The issue, where there is none yet: `gh issue create`, the defect or the goal with the
+   reproduction, labelled with the ports it affects (`CLAUDE.md`, Issues) and in the milestone of
+   the project version that ships it. The issue is the durable record of _why_. A difference
+   between ports quotes the standard that settles it, and each port's fix names it.
 2. Branch off `main`.
-3. One commit (or the cadence the user set); message ends `Closes #N`, then the co-author line.
+3. One commit (or the cadence the user set). The message ends `Closes #N` where the issue names
+   no port (`hub`, `conformance`) and this change settles it, and `Refs #N` where it names ports:
+   that one closes when its fix is released in every port it names. Then the co-author line.
 4. `git push -u origin <branch>`, then `gh pr create --base main`.
 
 ## 3. CI, verified against HEAD
@@ -73,4 +78,4 @@ Report the PR link and the conclusion for that SHA. Then stop.
 ## 4. On the user's word to merge
 
 `gh pr merge <n> --merge`: a merge commit, which keeps the branch visible in history. Then check
-the issue closed.
+the issue closed, where the commit closes it.
