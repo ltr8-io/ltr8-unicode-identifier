@@ -61,8 +61,10 @@ scripts/check-ucd.sh                   # every port's copy of the data files is 
 ```
 
 JDKs on the development machine are SDKMAN's, one directory a version under
-`~/.sdkman/candidates/java/`. `node -p process.versions.unicode` says what a Node carries; the
-runner says what each host carries and refuses hosts that differ.
+`~/.sdkman/candidates/java/`. The Node on the path carries Unicode 16.0; the others are fnm's
+(`fnm list`), and `fnm exec --using=<version> conformance/run.sh` runs the comparison on one.
+`node -p process.versions.unicode` says what a Node carries; the runner says what each host
+carries and refuses hosts that differ.
 
 ## Working here
 

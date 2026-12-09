@@ -21,6 +21,10 @@ under 17.0 and under 18.0, and no restriction level or admission among them. The
 that differed would be reported. A run on such hosts counts 598 under the rule: those 596 lines,
 and the property itself over every code point under each of the two versions.
 
+On a host of Unicode 17.0 it changes the list for 298 texts under 16.0 and for none under 18.0. A
+run on such hosts counts 300 under the rule: those 298 lines, and the property itself under each
+of 16.0 and 18.0.
+
 ## The host's rule
 
 A property the host answers is asked of the host, and a refusal the host's data decided says which

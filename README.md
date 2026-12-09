@@ -33,10 +33,10 @@ A port's code, its build, its tests, its history and its release steps are its o
 | Java       | 1.0.0, on Maven Central  | `NFKC_CASEFOLD` folds the text in NFD (1.0.1-SNAPSHOT)             |
 | TypeScript | nothing                  | the whole library; `package.json` states 1.0.0, which is not on npm |
 
-Compared on hosts of Unicode 16.0, Java 25 and Node 24.3.0, the two `main` branches answer alike
-over every code point and 19,039 texts, but for the one difference
-[`docs/differences.md`](docs/differences.md) gives a rule. No pair of hosts of 17.0 or of 18.0 has
-been compared.
+Compared on hosts of Unicode 16.0, Java 25 and Node 24.3.0, and on hosts of 17.0, Java 26 and Node
+26.14.0, the two `main` branches answer alike over every code point and 19,039 texts, but for the
+one difference [`docs/differences.md`](docs/differences.md) gives a rule. No pair of hosts of 18.0
+has been compared.
 
 ## No port is the reference
 

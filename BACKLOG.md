@@ -8,8 +8,8 @@ port alone is that port's backlog or its issues.
 
 - [ ] **The TypeScript's script list is Unicode 17.0's while its tables carry 18.0.** `src/script.ts`
       lists the scripts by name, a JavaScript host naming none; its own test fails on a host with a
-      script the list lacks. The names come from `PropertyValueAliases.txt` of 18.0, which `ucd/`
-      does not carry yet.
+      script the list lacks. Unicode 18.0 adds Jurchen, Proto_Cuneiform and Seal. The names are
+      `PropertyValueAliases.txt`'s, in `ucd/18.0.0/`.
 - [ ] **The TypeScript's release workflow does not state the npm it needs.** `npm stage` needs npm
       11.15.0 or later, and which npm the workflow's Node brings is unverified.
 
@@ -26,10 +26,10 @@ port alone is that port's backlog or its issues.
 
 ## The comparison
 
-- [ ] **Hosts of Unicode 17.0 and of 18.0 have not been compared.** Only Java 25 and Node 24.3.0,
-      both 16.0. Which Unicode version each Node line carries is asked of the Node
-      (`node -p process.versions.unicode`); the Java port's `UnicodeVersion` says which Java ships
-      which.
+- [ ] **Hosts of Unicode 18.0 have not been compared.** Java 28 carries it; Node 24.23.0 and
+      26.14.0 carry 17.0, and a Node of 18.0 is still to be found. Which Unicode version a Node
+      carries is asked of the Node (`node -p process.versions.unicode`); the Java port's
+      `UnicodeVersion` says which Java ships which.
 - [ ] **The comparison does not run in CI.** It needs every port checked out and built, and a host
       of one Unicode version for each.
 - [ ] **Expected answers that come from no port.** Agreement between ports finds where they differ,

@@ -22,11 +22,13 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
 
-Java 24 and 25 carry Unicode 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0. Ask a Node with
-`node -p process.versions.unicode`.
+Java 24 and 25 carry Unicode 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0
+and 26.14.0 do; Java 28 carries 18.0. Ask a Node with `node -p process.versions.unicode`. A Node
+beside the path's is run through its version manager:
 
 ```bash
 JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh
+JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh
 ```
 
 A run takes about forty seconds and writes each port's answers to `conformance/out/`, which is not
