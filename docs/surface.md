@@ -1,0 +1,86 @@
+# The questions, and what each port calls them
+
+A port is the same questions in its language's idiom. This is the map: a question in the first
+column is asked of every port, under the name its row gives. A name a port adds or changes is
+added or changed here in the same change.
+
+"A `Unicode`" is the object of one Unicode version, the way in to what a version's tables answer.
+
+## The Unicode version
+
+| Question                                   | Java                           | TypeScript                              |
+| ------------------------------------------ | ------------------------------ | --------------------------------------- |
+| The host's version's `Unicode`             | `Unicode.runtime()`            | `unicodeRuntime()`                      |
+| One version's `Unicode`, whatever the host | `Unicode.ofVersion(version)`   | `unicodeOf(version)`                    |
+| The newest carried                         | `Unicode.latest()`             | `unicodeLatest()`                       |
+| A version from its text, `"16.0"`          | `UnicodeVersion.of(text)`      | `unicodeVersionOf(text)`                |
+| The versions carried                       | `UnicodeVersion.values()`      | `UNICODE_VERSIONS`                      |
+| Which version a `Unicode` is of            | `unicode.version()`            | `unicode.version`                       |
+| What the host carries, and how it was told | —                              | `hostUnicodeVersion()`, `detectUnicodeVersion(…)`, `describeHostUnicode()`, `hostJudgement(…)` |
+
+## Character properties
+
+Asked of the host, so of the host's version, and of no `Unicode`.
+
+| Question                                 | Java                                 | TypeScript                       |
+| ---------------------------------------- | ------------------------------------ | -------------------------------- |
+| `XID_Start`, `XID_Continue`              | `Unicode.isXidStart`, `isXidContinue` | `isXidStart`, `isXidContinue`    |
+| `ID_Start`, `ID_Continue`                | `Unicode.isIdStart`, `isIdContinue`  | `isIdStart`, `isIdContinue`      |
+| `Default_Ignorable_Code_Point`           | `Unicode.isDefaultIgnorable`         | `isDefaultIgnorable`             |
+| `White_Space`, `Pattern_White_Space`     | `Unicode.isWhitespace`, `isPatternWhitespace` | `isWhitespace`, `isPatternWhitespace` |
+| `Joining_Type`                           | `Unicode.joiningType` → `JoiningType` | `joiningType` → its name         |
+| `Canonical_Combining_Class=Virama`       | `Unicode.isVirama`                   | `isVirama`                       |
+| The joiners                              | `Unicode.ZWNJ`, `Unicode.ZWJ`        | `ZWNJ`, `ZWJ`                    |
+| Whether a joiner stands in a permitted context (UTS #39 §3.1.1.1) | `Unicode.joinerPermitted(text, index)` | `joinerPermitted(text, index)` |
+| The script of a code point               | `Character.UnicodeScript.of`, the JDK's | `scriptOf(codePoint)`          |
+| A script from its name                   | `Character.UnicodeScript.forName`, the JDK's | `scriptNamed(name)`       |
+
+## Normalization forms
+
+The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_CASEFOLD` in both.
+
+| Question                        | Java                                    | TypeScript                 |
+| ------------------------------- | --------------------------------------- | -------------------------- |
+| Text in a form                  | `form.apply(text)`                      | `normalize(form, text)`    |
+| Whether text is in a form       | `form.isNormalized(text)`               | `isNormalized(form, text)` |
+| NFC, NFKC, NFKC_Casefold        | `Unicode.nfc`, `nfkc`, `nfkcCasefold`   | `nfc`, `nfkc`, `nfkcCasefold` |
+| NFD, NFKD, the ASCII fold       | `Normalization.NFD.apply`, and so on    | `nfd`, `nfkd`, `asciiCasefold` |
+| Whether text is NFC             | `Normalization.NFC.isNormalized(text)`  | `isNfc(text)`              |
+
+## Identifier profiles (UAX #31)
+
+The bases are `XID`, `ID`, `ASCII` and `NONE` in both.
+
+| Question                                   | Java                                         | TypeScript                               |
+| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
+| A profile, refused if incoherent           | `Unicode.identifierProfile()…build()`        | `identifierProfile(declaration)`         |
+| A profile unchecked                        | —                                            | `identifierProfileOf(declaration)`       |
+| What is incoherent about one               | `builder.incoherence()`                      | `profileIncoherence(profile)`            |
+| What a profile is made of                  | `startBase()`, `continueBase()`, `startAdd()`, `continueAdd()`, `medial()`, `exclude()`, `normalization()` | the members of the same names |
+| What is wrong with a text as an identifier | `profile.violation(text)`                    | `identifierViolation(profile, text)`     |
+| Where an identifier starting at an index ends | `profile.identifierEnd(text, from)`       | `identifierEnd(profile, text, from)`     |
+| Whether a code point starts, continues, joins | `profile.isStart`, `isContinue`, `isMedial` | `profileStart`, `profileContinue`, `profileMedial` |
+| Whether a code point is in any of its sets | `profile.isIdentifierCharacter(codePoint)`   | `profileAdmits(profile, codePoint)`      |
+| Whether the profile itself adds a code point | `profile.adds(codePoint)`                  | `profileAdds(profile, codePoint)`        |
+| A refusal                                  | `Violation(rule, index, codePoint, message)` | a record of the same four members        |
+
+## Security mechanisms (UTS #39), of a `Unicode`
+
+The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_RESTRICTIVE`,
+`MINIMALLY_RESTRICTIVE` and `UNRESTRICTED` in both.
+
+| Question                                      | Java                                             | TypeScript                             |
+| --------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
+| `Identifier_Status=Allowed`                   | `isIdentifierAllowed(codePoint)`                 | the same                               |
+| A skeleton                                    | `skeleton(text)`                                 | the same                               |
+| Whether two texts are confusable              | `confusable(first, second)`                      | the same                               |
+| A set of names that reports a look-alike      | `confusableScope()` → `add`, `lookAlike`, `size` | the same                               |
+| The first two names of a list that collide    | `firstCollision(names)`                          | the same                               |
+| The first character a profile admits and UTS #39 restricts | `restrictedCharacter(text, profile)` | the same                              |
+| `Script_Extensions`                           | `scriptExtensions(codePoint)`                    | the same                               |
+| The scripts of a text                         | `scripts(text)`                                  | the same                               |
+| The restriction level of a text               | `restrictionLevel(text)`, `restrictionLevel(text, profile)` | `restrictionLevel(text, profile?)` |
+| Whether a level admits a text                 | `admits(level, text)`, with combinations of scripts also admitted, or with a profile | `admits(level, text, also?)` |
+| The same of a range of a text                 | `admits`, `restrictionLevel`, `scripts` with `from, to` | —                               |
+| What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` |
+| The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   |

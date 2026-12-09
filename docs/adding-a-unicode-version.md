@@ -1,0 +1,39 @@
+# Adding a Unicode version
+
+A new version of Unicode is a change here first and then one in each port, each port's through its
+own flow.
+
+## Here
+
+1. **The data files**, byte for byte as unicode.org serves them, in `ucd/<version>/`, each with its
+   row in `ucd/SOURCES.txt`:
+   - for every version: `IdentifierStatus.txt` and `confusables.txt` (UTS #39),
+     `ScriptExtensions.txt` and `DerivedGeneralCategory.txt`. These change for characters that
+     already existed, or tell one version's host from another's.
+   - at the newest version alone: `ArabicShaping.txt`, `DerivedCombiningClass.txt`,
+     `IndicSyllabicCategory.txt`, `DerivedNormalizationProps.txt`, `PropList.txt` and
+     `DerivedCoreProperties.txt`. These change only at new code points, so one copy answers every
+     host for the characters it assigns. They move to the new version's directory; the copy of
+     `DerivedCoreProperties.txt` at 15.0.0 stays.
+2. **Read what the version changed in the rules**, not only in the data: UTS #39's revision for the
+   version, and UAX #31's. A rule is its version's, as a table is. So far: a skeleton removes the
+   default ignorable code points from 15.1; Bopomofo is a Recommended script to 16.0; Latin with Han
+   is one writing system from 18.0.
+3. **The comparison**: the versions the drivers force are the ones every port carries
+   (`FORCED` in `conformance/compare.mjs`, and each driver's own list), so the new one is forced
+   once every port carries it. Texts holding characters the version adds go at the end of the
+   corpus.
+
+## In each port
+
+Its own `CLAUDE.md` says how, and its own flow ships it. What every port does:
+
+- the version joins the versions carried, and the tables are regenerated from the files;
+- the host is told from the others by what the version newly assigns;
+- each rule that changed with the version is stated for it, in code;
+- its tests pass on a host of every version carried, the new one included.
+
+## Then
+
+`README.md`'s table of versions carried, and a comparison on hosts of the new version once two
+ports have one.
