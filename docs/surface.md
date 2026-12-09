@@ -84,3 +84,31 @@ The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_
 | The same of a range of a text                 | `admits`, `restrictionLevel`, `scripts` with `from, to` | —                               |
 | What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` |
 | The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   |
+
+## The types
+
+A value a question takes or gives. Where the Java has an enum the TypeScript has the constant's
+name as a string, and where the Java has a class or a record the TypeScript has a plain record.
+
+The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
+`JOINER_OUT_OF_CONTEXT`, `MEDIAL_AFTER_MEDIAL`, `NOT_IDENTIFIER_CHARACTER`, `MEDIAL_AT_END`,
+`RESTRICTED_CHARACTER`, `EMPTY_START_SET`, `MEDIAL_ALSO_START_OR_CONTINUE` and
+`INVISIBLE_ADDITION` in both.
+
+| Value                                       | Java                                      | TypeScript                                    |
+| ------------------------------------------- | ----------------------------------------- | --------------------------------------------- |
+| The object of one Unicode version           | `Unicode`                                 | `Unicode`                                     |
+| A version carried                           | `UnicodeVersion`                          | `UnicodeVersion`, its text: `'16.0'`          |
+| What detecting the host's version finds     | —                                         | `DetectedUnicodeVersion`: `version`, `carried` |
+| A normalization form                        | `Normalization`                           | `Normalization`                               |
+| A base                                      | `IdentifierProfile.Base`                  | `IdentifierBase`                              |
+| A profile                                   | `IdentifierProfile`                       | `IdentifierProfile`                           |
+| What a profile is declared by               | `IdentifierProfile.Builder`               | `IdentifierProfileDeclaration`                |
+| A refusal                                   | `Violation`                               | `Violation`                                   |
+| The rule a refusal names                    | `Violation.Rule`                          | `ViolationRule`                               |
+| A joining type                              | `JoiningType`                             | `JoiningType`                                 |
+| A restriction level                         | `RestrictionLevel`                        | `RestrictionLevel`                            |
+| A script                                    | `Character.UnicodeScript`, the JDK's      | `ScriptId`, its long name: `'Old_Italic'`     |
+| A combination of scripts a caller also admits | `Set<Character.UnicodeScript>`          | `ScriptCombination`, a list of `ScriptId`     |
+| A set of names that reports a look-alike    | `ConfusableScope`                         | `ConfusableScope`                             |
+| Two names that collide                      | `ConfusableScope.Collision(first, second)` | `ConfusableCollision`, the same two members  |
