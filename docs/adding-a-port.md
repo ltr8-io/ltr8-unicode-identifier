@@ -24,9 +24,9 @@ for how each answers a question in its idiom.
 - a `CLAUDE.md` of its own: its build, its conventions, its invariants each with the test that
   holds it, and its release steps. It says the port is managed from here. A worker on the port
   reads that and not this repository's.
-- a `/shipit` skill that is this repository's flow
-  ([`.claude/skills/shipit`](../.claude/skills/shipit/SKILL.md)) with the port's own checks before
-  a commit.
+- in that `CLAUDE.md`, the checks the port makes before a pull request is opened, and how a
+  change reaches its `main`: through a pull request, assessed where it is of code, which the
+  manager merges.
 - the data files read from `ucd/` here at a pinned commit, and tables generated from them by a
   program that gives the same output on every host. No table is written by hand.
 - no runtime dependency.
@@ -36,8 +36,9 @@ for how each answers a question in its idiom.
   Unicode data.
 
 The repository is created with the siblings' settings, on the owner's word: public, Apache-2.0,
-issues off, the creation of pull requests restricted to collaborators. Its package's issues URL is
-this repository's.
+issues, the wiki and Projects off, the creation of pull requests restricted to collaborators, and
+`main` protected so that it takes only a pull request whose CI jobs passed. Its package's issues
+URL is this repository's.
 
 ## Joining the comparison
 

@@ -16,7 +16,7 @@ The manager does not edit the website: what the website should say is written he
 ## The ports
 
 Each is its own repository, a sibling directory of this one, with its own `CLAUDE.md`, build,
-`/shipit` skill, history and release steps. Its issues are here.
+history and release steps. Its issues are here.
 
 | Port       | Directory                              | Repository                                   | Package                                          |
 | ---------- | -------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
@@ -36,7 +36,7 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
 | `docs/differences.md` — where ports differ on purpose           | its design, in its `CLAUDE.md`             |
 | `docs/adding-a-unicode-version.md`, `docs/adding-a-port.md`     | how its build does each                    |
 | `docs/releasing.md` — the rules every release keeps             | its release steps and its registry         |
-| `.claude/skills/shipit` — the flow every port's skill is        | its `/shipit`, with its own checks         |
+| `.claude/skills/` — the brief for a worker, and the comparison  | no skill: its `CLAUDE.md` holds its checks |
 | the issues, for every port, with their labels and milestones    | none: its repository takes no issues       |
 | `CONTRIBUTING.md` — the rule for third parties                  | a `CONTRIBUTING.md` that points here       |
 
@@ -52,18 +52,30 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
   listed in `docs/differences.md`. A table of a property the host answers is never the fix.
 - **A worker does not inherit a port's context from here.** A session in this directory loads this
   file, not the port's. A worker given a port's work is told, first, to read that port's
-  `CLAUDE.md` and its `.claude/skills/shipit/SKILL.md` in full, and is held to them. The
-  `/port-work` skill is the brief.
-- **The stops are the owner's, in every repository.** Before each commit and at each open pull
-  request; a merge, a tag, a release and a change of a repository's settings each on the owner's
-  word for that one. A word given to the manager for one port's change is not a word for another
-  port's, and a worker is never told to merge, tag or publish.
+  `CLAUDE.md` in full, and is held to it. The `/port-work` skill is the brief.
+- **All work goes through a pull request**, here and in every port, prose included. Nothing is
+  committed to `main` directly, and `main` is protected in every repository: it takes only a pull
+  request, and in a port only one whose CI jobs passed. The jobs required are the names the port's
+  CI matrix gives them, and move when the matrix does.
+- **A pull request of code is assessed by an agent that did not write it.** The assessor is given
+  the repository and the pull request and nothing else: not the writer's session, and not the
+  manager's brief or conclusions. Code is what a build, a test, a workflow, the comparison or a
+  package reads. A pull request of documentation alone, prose that none of them reads, needs no
+  assessment.
+- **The manager merges every pull request**, as a merge commit, when its checks passed and its
+  assessment is clean. A finding goes back to the writer, and the pull request is assessed again.
+  A worker never merges.
+- **Only a release waits for the owner's word**: its tag, for that version of that port, and its
+  publishing. A commit to a branch, a pull request and a merge wait for nothing. A worker is never
+  told to tag or publish.
 - **Publishing to a registry is the owner's own act**: a Central deployment published, an npm
   stage approved. No agent takes it.
 - **A difference is deliberate only when it is written down**: an entry of `docs/differences.md`,
   and, where it changes an answer, a rule in `conformance/compare.mjs` naming the entry. Both in
   one change.
 - **What a port publishes is permanent.** Read `docs/releasing.md` before any step of a release.
+- **A merged branch is deleted once its issue is closed**, on GitHub and in the local clones, here
+  and in each port. The merge commit keeps its history on `main`.
 
 ## Issues
 
@@ -100,11 +112,11 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
    the standard that settles it.
 2. Where the defect is one of an answer, the text that shows it, added to the corpus
    (`conformance/corpus.mjs`, at the end), and to each port's own tests.
-3. A pull request in each port affected, each made by that port's own `CLAUDE.md` and `/shipit`,
-   by a worker (`/port-work`). Each names the issue, and the issue links each.
-4. The comparison on the working trees before any commit is proposed. All ports green. Each pull
-   request merges on the owner's word for that pull request, and the comparison is run again on
-   the merged `main` branches.
+3. A pull request in each port affected, each made by that port's own `CLAUDE.md`, by a worker
+   (`/port-work`). Each names the issue, and the issue links each.
+4. The comparison on the working trees before a pull request merges. All ports green. Each pull
+   request of code is assessed, and merges when its CI passed for its head commit and its
+   assessment is clean. The comparison is run again on the merged `main` branches.
 5. The release of the project version in every port, each by that port's own Releasing section,
    on the owner's word for that version of that port. A port with nothing to change releases it
    too. `docs/releasing.md` is the rule.
@@ -112,11 +124,36 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
    `vX.Y.Z`.
 
 The exception is a change of prose alone in a port: its README, its `CLAUDE.md`, a comment. It
-follows that port's own rule, needs no issue here, and does not move the project version; what a
-registry shows of it changes with the port's next release.
+goes through a pull request as every change does, needs no issue here and no assessment, and does
+not move the project version; what a registry shows of it changes with the port's next release.
 
-A change to this repository's own documents commits to `main` on the owner's word. A change to
-`conformance/`, `ucd/`, `scripts/` or a skill follows `/shipit`.
+## A change here
+
+A change to this repository goes through a pull request too. `conformance/`, `ucd/` and
+`scripts/` are code, and a pull request that touches one is assessed. The documents and the
+skills are documentation. Before the pull request is opened:
+
+1. **`node conformance/corpus.mjs --check`.** A text is added in `corpus.mjs`, at the end, and
+   `corpus.txt` regenerated; no earlier text moves.
+2. **`scripts/check-ucd.sh`.** A data file added or moved is the file unicode.org serves, byte for
+   byte, with its row in `ucd/SOURCES.txt`. The pull request says how it was fetched and that it
+   was not edited.
+3. **`conformance/run.sh`, for a change to the comparison, a driver or the corpus**, with the
+   hosts that ran and the Unicode version they carry. A change that should catch a difference is
+   shown to catch it: plant the difference, watch the run end `1`, restore.
+4. **A rule in `compare.mjs` and its entry in `docs/differences.md` are one change**, each naming
+   the other, and the rule allows no more than the entry says.
+5. **`README.md`, `docs/surface.md` and `docs/differences.md` say what is so.** A port's name, a
+   version carried, a release and a comparison run each change them.
+6. **The open issues are swept** (`gh issue list`): one the change settles is named in the commit,
+   and one it makes false is edited.
+7. **Prose is in the present tense and wrapped at 100 characters**, and nothing added names a
+   person, a credential or a machine's own path.
+
+The commit ends `Closes #N` where the issue names no port (`hub`, `conformance`) and the change
+settles it, and `Refs #N` where it names ports. A CI result, in a repository that has CI, is
+matched to the head commit's SHA before it is believed: `gh pr checks` can answer with an earlier
+commit's run. The merge is `gh pr merge <n> --merge`.
 
 ## Versions
 
@@ -156,10 +193,10 @@ carries and refuses hosts that differ.
 ## Working here
 
 - **A change starts here and ends here.** The difference or the goal is an issue here; each
-  port's change is that port's, through its flow, by a worker; the comparison is run on the
-  working trees before any commit is proposed, and again on the merged `main` branches.
+  port's change is that port's, by a worker; the comparison is run on the working trees before a
+  pull request merges, and again on the merged `main` branches.
 - **What comes back from a worker is a claim.** Its diff is read line by line and its result
-  verified by running it, before it is reported to the owner.
+  verified by running it, before its pull request merges.
 - **A port's change that a consumer can see** is reported with the consumers known to import it.
   The TSON implementations import these libraries; their repositories are other people's work, and
   what they must change is told to the owner, not done from here.
