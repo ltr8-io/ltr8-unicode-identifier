@@ -53,8 +53,9 @@ This table is the record of what is released, and is changed with each release.
 The Java at commit `3cde1ba` and the TypeScript at commit `bb8c780`, the commits released as
 1.0.1, answer alike over every code point and 19,039 texts, but for the one difference
 [`docs/differences.md`](docs/differences.md) gives a rule. They were compared on runtimes of
-Unicode 16.0, Java 25 and Node 24.3.0, and of 17.0, Java 26 and Node 26.14.0. No pair of runtimes
-of 18.0 has been compared ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
+Unicode 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
+early-access build of Java 28 and a nightly build of Node 28. No released Node carries 18.0
+([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
 [`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
 
 ## No port is the reference
