@@ -43,7 +43,7 @@ nothing of 17.0.
 5. **Get it fixed** in each port that is wrong: the work given to a worker with `/port-work`, and
    a pull request there that names this issue. The fix's test is the reduction, shown to fail
    without the fix.
-6. **Run the comparison again** on the working trees before a commit is proposed, and on `main`
+6. **Run the comparison again** on the working trees before a pull request merges, and on `main`
    after the merges.
 
 ## 3. A difference that is right
