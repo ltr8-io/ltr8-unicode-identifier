@@ -25,6 +25,10 @@ On a host of Unicode 17.0 it changes the list for 298 texts under 16.0 and for n
 run on such hosts counts 300 under the rule: those 298 lines, and the property itself under each
 of 16.0 and 18.0.
 
+On a host of Unicode 18.0 it changes the list for 298 texts under 16.0 and for none under 17.0. A
+run on such hosts counts 300 under the rule: those 298 lines, and the property itself under each
+of 16.0 and 17.0.
+
 ## The host's rule
 
 A property the host answers is asked of the host, and a refusal the host's data decided says which
