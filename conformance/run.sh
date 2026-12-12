@@ -5,8 +5,8 @@
 #   conformance/run.sh                 every port under drivers/
 #   conformance/run.sh java typescript the ports named
 #
-# It ends 0 where the ports differ only as docs/differences.md says they do, 1 where they differ
-# otherwise, and 2 where the comparison could not be made: a port that does not build, or hosts
+# It ends 0 where the ports differ as docs/differences.md says they do, and only so, 1 where they
+# do not, and 2 where the comparison could not be made: a port that does not build, or hosts
 # of different Unicode versions, whose answers are not expected to agree.
 #
 # Each port's host is chosen by its own driver (drivers/<port>/run.sh): JAVA_HOME for the Java,

@@ -60,7 +60,7 @@ This table is the record of what is released, and is changed with each release.
 
 ## The comparison
 
-The Java at commit `a173d3a`, whose library is 1.0.1's, and the TypeScript at commit `423fa21`,
+The Java at commit `a173d3a`, whose library is 1.0.1's, and the TypeScript at commit `ccb74bc`,
 which carries Unicode 15.0 and 15.1 and is not released, answer alike over every code point and
 19,057 texts, but for the two differences [`docs/differences.md`](docs/differences.md) gives a rule.
 They were compared on runtimes of Unicode 15.0, Java 21 and Node 20.8.1, of 15.1, Java 23 and Node

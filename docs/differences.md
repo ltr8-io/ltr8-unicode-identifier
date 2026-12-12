@@ -22,10 +22,11 @@ on a level as well as on the list of scripts: Hebrew with U+0301 is of a single 
 data and not by 16.0's. Within 15.0 and 15.1, and within 16.0, 17.0 and 18.0, no level or admission
 of a text compared differs.
 
-The rule `script-extensions-under-a-forced-version` allows the property to differ, and the scripts,
-the level and what a level admits of a text that holds a character whose `Script_Extensions` the
-two ports answer differently. Any other text that differed would be reported, as would the
-restricted character found in one.
+The rule `script-extensions-under-a-forced-version` allows the property to differ, and the list of
+scripts of a text that holds a character whose `Script_Extensions` the two ports answer differently.
+It allows the level of such a text, and what a level admits of it, to differ only where the host and
+the forced version are on the two sides of 16.0. Any other text that differed would be reported, as
+would the restricted character found in one.
 
 Of the 19,057 texts, those whose list of scripts differs, and in brackets those whose level or
 admission does:
@@ -56,9 +57,11 @@ joiner, and an identifier ends before it. Where a joiner is permitted, the skele
 the status are alike in the two.
 
 The rule `joiners-on-a-host-of-15.0` allows that refusal, that end, and the two properties and a
-profile's places to differ at the two code points alone. A run on hosts of 15.0 counts 2,254 under
-it: 2,247 lines, of 451 texts, and seven properties over every code point. On hosts of any other
-version the rule allows nothing.
+profile's places to differ at the two code points alone. It reports a Java that passes a joiner
+outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference: on
+hosts of 15.0 a run fails where either property, or any of the five profiles compared that are built
+on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and seven
+properties over every code point. On hosts of any other version the rule allows nothing.
 
 ## The host's rule
 

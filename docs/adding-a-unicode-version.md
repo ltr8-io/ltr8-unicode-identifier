@@ -19,7 +19,9 @@ own flow.
 2. **Read what the version changed in the rules**, not only in the data: UTS #39's revision for the
    version, and UAX #31's. A rule is its version's, as a table is. So far: a skeleton removes the
    default ignorable code points from 15.1; Bopomofo is a Recommended script to 16.0; Latin with Han
-   is one writing system from 18.0. A property may gain a character that already existed, as
+   is one writing system from 18.0; and UTS #39 §3.1.1.1's rule A1 takes no transparent character
+   after a ZWNJ from 18.0, which no port has yet and is open as
+   [#28](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/28). A property may gain a character that already existed, as
    `XID_Continue` gained U+200C, U+200D, U+30FB and U+FF65 at 15.1, which changes what a host of
    each version answers.
 3. **The comparison**: the versions the drivers force are the ones every port carries

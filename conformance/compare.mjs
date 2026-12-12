@@ -61,6 +61,9 @@ function scriptExtensionsThatDiffer(pair, index) {
   return scriptExtensionsDiffering.get(key);
 }
 
+/** Whether a version is on the host's side of 16.0, which gave many characters that already existed other scripts. */
+const onTheHostsSideOf16 = (version) => (Number(version) < 16) === (Number(HOST) < 16);
+
 const isJoiner = (codePoint) => codePoint === 0x200c || codePoint === 0x200d;
 
 /**
@@ -70,21 +73,42 @@ const isJoiner = (codePoint) => codePoint === 0x200c || codePoint === 0x200d;
 const stoppedByJoiner = (text, end) =>
   isJoiner(text.charCodeAt(end)) || (text[end] === ' ' && isJoiner(text.charCodeAt(end + 1)));
 
+/** Where a port permits a joiner: the answers of its `joiner` line, the text's joiners in order. */
+const joinersPermitted = new Map();
+
+/** Whether each joiner of a text is in a context UTS #39 permits, by a port's answer, with the joiner's index. */
+function joinersOf(port, number) {
+  if (!joinersPermitted.has(port)) {
+    const all = lines(port, 'texts').map((line) => /^(\d+) joiner (\d*)$/.exec(line));
+    joinersPermitted.set(port, new Map(all.filter((line) => line !== null).map((line) => [Number(line[1]), line[2]])));
+  }
+  // The line is of the text in NFC, which moves no joiner past another and neither adds nor removes one.
+  const answers = joinersPermitted.get(port).get(number);
+  const places = (text) => [...text.matchAll(/[\u200c\u200d]/g)].map((match) => match.index);
+  const composed = places(TEXTS[number].normalize('NFC'));
+  return places(TEXTS[number]).map((at, nth) => ({ at, permitted: answers[composed[nth]] === '1' }));
+}
+
 /**
  * The differences that are deliberate. `texts(pair, a, b)` says whether a line's difference is this rule's, and
  * `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
+ * `required(pair)`, where a rule has it, gives the questions on which the two must differ so, by mode. One of them
+ * on which nothing differs is reported.
  */
 const RULES = [
   {
     name: 'script-extensions-under-a-forced-version',
     entry: 'Script_Extensions under a forced version',
-    // The scripts of a text, its level and what a level admits may differ, and only of a text holding a character
-    // whose Script_Extensions the two answer differently: of any other they are reported. The restricted character
-    // a profile's line begins with turns on no script, and may not differ.
+    // Only a text holding a character whose Script_Extensions the two answer differently may differ. Its scripts, the
+    // list in brackets that ends a line, may under any version that is not the host's. Its level and what a level
+    // admits may only where that version and the host are on the two sides of 16.0. The restricted character a
+    // profile's line begins with turns on no script, and may not differ.
     texts(pair, a, b) {
       const key = /^(\d+) v(\d) (level|p\d) (\S+)/.exec(a);
       if (!involves(pair, 'typescript') || key === null || !forcedIsNotTheHosts(key[2])) return false;
       if (key[3] !== 'level' && !b.startsWith(`${key[0]} `)) return false;
+      const answers = (line) => (key[3] === 'level' ? line.slice(0, line.lastIndexOf(' [')) : line);
+      if (onTheHostsSideOf16(FORCED[Number(key[2])]) && answers(a) !== answers(b)) return false;
       const changed = scriptExtensionsThatDiffer(pair, key[2]);
       return Array.from(TEXTS[Number(key[1])]).some((character) => changed.has(character.codePointAt(0)));
     },
@@ -96,8 +120,15 @@ const RULES = [
   {
     name: 'joiners-on-a-host-of-15.0',
     entry: 'The joiners on a host of Unicode 15.0',
+    // The two properties, and the profiles of the drivers whose Continue characters are one of them.
+    required(pair) {
+      if (HOST !== '15.0' || !involves(pair, 'java')) return {};
+      const profiles = ['p0', 'p1', 'p4', 'p5', 'p6'];
+      return { texts: profiles, codepoints: ['xidc', 'idc', ...profiles] };
+    },
     // Where the Java meets a joiner as a Continue character the other port refuses it, and ends a name there. A
-    // refusal or an end at any other place is reported.
+    // refusal or an end at any other place is reported. So is a Java that passes a joiner out of context, or that
+    // refuses one in context.
     texts(pair, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return false;
       const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map((line) =>
@@ -105,10 +136,19 @@ const RULES = [
       );
       if (java === null || other === null) return false;
       const text = TEXTS[Number(java[1])];
-      if (java[2] !== other[2]) {
+      const until = java[2] === '-' ? text.length : Number(java[3]);
+      const joiners = joinersOf(pair.find((port) => port !== 'java'), Number(java[1]));
+      if (java[2] === other[2]) {
+        // Alike only where neither reaches a joiner: the other port refuses the first it meets, as no Continue.
+        const reached = (joiner) => joiner.at < until || (joiner.at === until && java[2].startsWith('JOINER_'));
+        if (joiners.some(reached)) return false;
+      } else {
         const at = Number(other[3]);
         if (!other[2].startsWith('NOT_IDENTIFIER_CHARACTER@') || !isJoiner(text.codePointAt(at))) return false;
-        if (java[2] !== '-' && Number(java[3]) < at) return false;
+        if (until < at) return false;
+        if (joiners.some((joiner) => joiner.at < until && !joiner.permitted)) return false;
+        const refused = joiners.find((joiner) => joiner.at === until);
+        if (refused !== undefined && (refused.permitted || !java[2].startsWith('JOINER_OUT_OF_CONTEXT@'))) return false;
       }
       const ends = java[5].split(',').map(Number);
       return other[5]
@@ -125,7 +165,12 @@ const RULES = [
 
 let unexpected = 0;
 const allowed = new Map();
-const allow = (rule) => allowed.set(rule.name, (allowed.get(rule.name) ?? 0) + 1);
+const matched = new Set();
+
+function allow(rule, pair, mode, question) {
+  allowed.set(rule.name, (allowed.get(rule.name) ?? 0) + 1);
+  matched.add(`${rule.name} ${pair.join()} ${mode} ${question}`);
+}
 
 function report(pair, mode, what, shown) {
   unexpected++;
@@ -145,7 +190,7 @@ function compareAligned(pair, mode, a, b) {
     if (a[i] === b[i]) continue;
     const rule = mode === 'texts' ? RULES.find((each) => each.texts(pair, a[i], b[i])) : undefined;
     if (rule !== undefined) {
-      allow(rule);
+      allow(rule, pair, mode, a[i].split(' ')[1]);
       continue;
     }
     count++;
@@ -173,7 +218,7 @@ function compareCodePoints(pair, a, b) {
     if (mine.join('\n') === theirs.join('\n')) continue;
     const rule = RULES.find((each) => each.codepoints(pair, property, mine, theirs));
     if (rule !== undefined) {
-      allow(rule);
+      allow(rule, pair, 'codepoints', property);
       continue;
     }
     const other = new Set(theirs);
@@ -192,6 +237,15 @@ for (let i = 0; i < PORTS.length; i++) {
     compareAligned(pair, 'texts', lines(pair[0], 'texts'), lines(pair[1], 'texts'));
     compareAligned(pair, 'incoherence', lines(pair[0], 'incoherence'), lines(pair[1], 'incoherence'));
     compareCodePoints(pair, lines(pair[0], 'codepoints'), lines(pair[1], 'codepoints'));
+    for (const rule of RULES) {
+      for (const [mode, questions] of Object.entries(rule.required?.(pair) ?? {})) {
+        const alike = questions.filter((each) => !matched.has(`${rule.name} ${pair.join()} ${mode} ${each}`));
+        if (alike.length === 0) continue;
+        unexpected++;
+        console.log(`\n${pair.join(' and ')} do not differ in ${mode} at ${alike.join(', ')}, as they are to:`);
+        console.log(`  ${rule.entry} (docs/differences.md).`);
+      }
+    }
   }
 }
 
@@ -201,7 +255,7 @@ for (const rule of RULES) {
   if (count > 0) console.log(`  ${count} differences are deliberate: ${rule.entry} (docs/differences.md).`);
 }
 if (unexpected > 0) {
-  console.log(`  ${unexpected} comparisons found differences that no entry of docs/differences.md covers.`);
+  console.log(`  ${unexpected} comparisons found what docs/differences.md does not say.`);
   process.exit(1);
 }
 console.log('  The ports answer alike otherwise.');

@@ -8,8 +8,8 @@ conformance/run.sh                   # every port under drivers/
 conformance/run.sh java typescript   # the ports named
 ```
 
-It ends `0` where the ports differ only as [`docs/differences.md`](../docs/differences.md) says, `1`
-where they differ otherwise, and `2` where no comparison could be made: a port that does not build,
+It ends `0` where the ports differ as [`docs/differences.md`](../docs/differences.md) says, `1`
+where they do not, and `2` where no comparison could be made: a port that does not build,
 or hosts of different Unicode versions.
 
 ## The hosts
