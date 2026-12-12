@@ -58,10 +58,10 @@ the status are alike in the two.
 
 The rule `joiners-on-a-host-of-15.0` allows that refusal, that end, and the two properties and a
 profile's places to differ at the two code points alone. It reports a Java that passes a joiner
-outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference: on
-hosts of 15.0 a run fails where either property, or any of the five profiles compared that are built
-on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and seven
-properties over every code point. On hosts of any other version the rule allows nothing.
+outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference:
+on hosts of 15.0 a run fails where either property, or any of the five profiles compared that are
+built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
+seven properties over every code point. On hosts of any other version the rule allows nothing.
 
 ## The host's rule
 
