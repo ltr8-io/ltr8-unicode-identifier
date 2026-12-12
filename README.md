@@ -27,7 +27,12 @@ Each port's README says how to install and use it.
 | Port       | Repository                                                                                        | Package                           | Runs on                         | Unicode versions carried |
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
-| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later, and browsers | 16.0, 17.0, 18.0         |
+| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 143, Firefox 134, Safari on macOS 15.4 or iOS 18.4 | 16.0, 17.0, 18.0         |
+
+A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
+version the port carries. A runtime older than that is not supported: a port still answers there,
+and names the data that judged as older than that version, but the library cannot know every
+behaviour of an earlier runtime, and what it answers there is not promised.
 
 ## Versions
 
