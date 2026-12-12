@@ -27,12 +27,17 @@ Each port's README says how to install and use it.
 | Port       | Repository                                                                                        | Package                           | Runs on                         | Unicode versions carried |
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
-| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 143, Firefox 134, Safari on macOS 15.4 or iOS 18.4 | 16.0, 17.0, 18.0         |
+| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
 
 A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
 version the port carries. A runtime older than that is not supported: a port still answers there,
 and names the data that judged as older than that version, but the library cannot know every
 behaviour of an earlier runtime, and what it answers there is not promised.
+
+The browsers named are the first whose engine's source carries Unicode 15.0. No port has been run in
+one: what the TypeScript answers on Unicode 15.0 and 15.1 was compared on Node 20.8.1 and 21.7.3,
+which it does not support for their age. The table is of each port's `main`: the TypeScript's 1.0.1
+carries 16.0, 17.0 and 18.0.
 
 ## Versions
 
@@ -49,16 +54,17 @@ The project version is 1.0.1, released by every port.
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
 | Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | nothing                         |
-| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | nothing                         |
+| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
 
 This table is the record of what is released, and is changed with each release.
 
 ## The comparison
 
-The Java at commit `3cde1ba` and the TypeScript at commit `bb8c780`, the commits released as
-1.0.1, answer alike over every code point and 19,039 texts, but for the one difference
-[`docs/differences.md`](docs/differences.md) gives a rule. They were compared on runtimes of
-Unicode 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
+The Java at commit `a173d3a`, whose library is 1.0.1's, and the TypeScript at commit `423fa21`,
+which carries Unicode 15.0 and 15.1 and is not released, answer alike over every code point and
+19,057 texts, but for the two differences [`docs/differences.md`](docs/differences.md) gives a rule.
+They were compared on runtimes of Unicode 15.0, Java 21 and Node 20.8.1, of 15.1, Java 23 and Node
+21.7.3, of 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
 early-access build of Java 28 and a nightly build of Node 28. No released Node carries 18.0
 ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
 [`conformance/README.md`](conformance/README.md) says what is asked and how to run it.

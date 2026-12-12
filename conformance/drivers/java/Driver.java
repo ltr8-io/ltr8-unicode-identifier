@@ -23,7 +23,8 @@ public class Driver {
         for (int i = 0; i < t.length(); i++) { if (i > 0) b.append(' '); b.append(Integer.toHexString(t.charAt(i))); }
         return b.toString();
     }
-    static final Unicode[] U = {Unicode.ofVersion(UnicodeVersion.V16_0), Unicode.ofVersion(UnicodeVersion.V17_0),
+    static final Unicode[] U = {Unicode.ofVersion(UnicodeVersion.V15_0), Unicode.ofVersion(UnicodeVersion.V15_1),
+            Unicode.ofVersion(UnicodeVersion.V16_0), Unicode.ofVersion(UnicodeVersion.V17_0),
             Unicode.ofVersion(UnicodeVersion.V18_0)};
     static final Normalization[] FORMS = {Normalization.NONE, Normalization.NFC, Normalization.NFD, Normalization.NFKC,
             Normalization.NFKD, Normalization.NFKC_CASEFOLD, Normalization.ASCII_CASEFOLD};

@@ -22,18 +22,22 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
 
-Java 24 and 25 carry Unicode 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0
-and 26.14.0 do; Java 28 carries 18.0, as a nightly build of Node 28 does, no released Node carrying
-it. Ask a Node with `node -p process.versions.unicode`. A Node beside the path's is run through
-its version manager:
+Java 21 carries Unicode 15.0, as Node 20.8.1 does; Java 23 carries 15.1, as Node 21.7.3 does; Java
+24 and 25 carry 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0 and 26.14.0
+do; Java 28 carries 18.0, as a nightly build of Node 28 does, no released Node carrying it. Ask a
+Node with `node -p process.versions.unicode`, since a line of Node is not of one version.
+
+Nodes 20 and 21 are older than the TypeScript supports. They stand in for the browsers of their
+Unicode versions, and its driver builds and runs there. A Node beside the path's is run through its
+version manager:
 
 ```bash
 JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh
 JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh
 ```
 
-A run takes about forty seconds and writes each port's answers to `conformance/out/`, which is not
-committed: 40 MB a port.
+A run takes about a minute and writes each port's answers to `conformance/out/`, which is not
+committed: 65 MB a port.
 
 ## What is asked
 
@@ -49,9 +53,9 @@ committed: 40 MB a port.
   `Script_Extensions` under each forced version, the skeleton, the level and the folds of the code
   point alone, and its place in each profile.
 
-The forced versions are 16.0, 17.0 and 18.0: the ones every port carries.
+The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port carries.
 
-`corpus.txt` is 19,039 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
+`corpus.txt` is 19,057 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
 ## A driver

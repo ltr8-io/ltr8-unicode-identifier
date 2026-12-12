@@ -17,7 +17,7 @@ description:
 ```bash
 node -p process.versions.unicode                       # what the Node on the path carries
 ls ~/.sdkman/candidates/java/                          # the JDKs at hand
-JAVA_HOME=<a JDK of that version> conformance/run.sh   # Java 24 and 25 carry 16.0; 26 and 27, 17.0
+JAVA_HOME=<a JDK of that version> conformance/run.sh   # conformance/README.md, The hosts
 ```
 
 It builds each port **as it stands in its working tree**, so say which commit each was at and

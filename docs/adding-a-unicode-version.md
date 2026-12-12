@@ -19,7 +19,9 @@ own flow.
 2. **Read what the version changed in the rules**, not only in the data: UTS #39's revision for the
    version, and UAX #31's. A rule is its version's, as a table is. So far: a skeleton removes the
    default ignorable code points from 15.1; Bopomofo is a Recommended script to 16.0; Latin with Han
-   is one writing system from 18.0.
+   is one writing system from 18.0. A property may gain a character that already existed, as
+   `XID_Continue` gained U+200C, U+200D, U+30FB and U+FF65 at 15.1, which changes what a host of
+   each version answers.
 3. **The comparison**: the versions the drivers force are the ones every port carries
    (`FORCED` in `conformance/compare.mjs`, and each driver's own list), so the new one is forced
    once every port carries it. Texts holding characters the version adds go at the end of the
@@ -31,7 +33,7 @@ Its own `CLAUDE.md` says how, and its own flow ships it. What every port does:
 
 - its pin moves to the commit of `main` here that holds the version's files;
 - the version joins the versions carried, and the tables are regenerated from the files;
-- the host is told from the others by what the version newly assigns;
+- the host is told from the others by the code points the version assigns;
 - each rule that changed with the version is stated for it, in code;
 - its tests pass on a host of every version carried, the new one included.
 

@@ -13,7 +13,7 @@ const L = await import(pathToFileURL(resolve(PORT, 'dist/index.js')).href);
 const out = createWriteStream(OUTPUT);
 const w = (s) => out.write(s + '\n');
 const hex = (t) => (t.length === 0 ? '-' : Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16)).join(' '));
-const VERSIONS = ['16.0', '17.0', '18.0'];
+const VERSIONS = ['15.0', '15.1', '16.0', '17.0', '18.0'];
 const U = VERSIONS.map((v) => L.unicodeOf(v));
 const FORMS = ['NONE', 'NFC', 'NFD', 'NFKC', 'NFKD', 'NFKC_CASEFOLD', 'ASCII_CASEFOLD'];
 const LEVELS = L.RESTRICTION_LEVELS;

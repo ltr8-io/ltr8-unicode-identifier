@@ -51,6 +51,20 @@ for (const t of ['paypal', 'PayPal', 'pаypal', 'payrnent', 'payment', 'content-
   'क्‍ष', 'क्‌ष', 'ന്‍', '東京タワー', 'abc東京',
   'café', 'café', 'Áͅ', 'Áͅ', 'id_пользователя',
   'Ǆ', '\ud840', 'a\ud840', '𠀀', 'a𠀀b', '\udc00‌\ud800', '2nd_place', 'total_count']) texts.push(t);
+// Characters Unicode 15.0 adds: a Cyrillic modifier letter, whose NFKC is its letter, two Nag Mundari letters, Kawi
+// with its killer and its conjoiner, each of them before a joiner, and a mark between two Arabic letters.
+for (const cps of [
+  [0x1e030], [0x61, 0x1e030], [0x430, 0x1e030], [0x1e4d0, 0x1e4d1], [0x1e4d0, 0x915], [0x11f12, 0x11f13],
+  [0x11f12, 0x11f41, 0x11f13], [0x11f12, 0x11f42, 0x200c, 0x11f13], [0x11f12, 0x11f41, 0x200d, 0x11f13],
+  [0x11f12, 0x11f42, 0x200d, 0x11f13], [0x628, 0x10efd, 0x200c, 0x628],
+]) texts.push(str(cps));
+// U+30FB and U+FF65 continue an identifier from Unicode 15.1. U+1171E is a nonspacing mark to 15.1 and a spacing one
+// from 16.0, so a joiner after a virama stands in a permitted context with it to 15.1 alone.
+for (const cps of [
+  [0x61, 0x30fb, 0x62], [0x30a2, 0x30fb, 0x30a2], [0x30a2, 0xff65, 0x30a2], [0x11700, 0x1171e],
+  [0x11700, 0x1171e, 0x1172b, 0x200c, 0x11700], [0x11700, 0x1172b, 0x200c, 0x11700],
+  [0x11700, 0x1171e, 0x1172b, 0x200d],
+]) texts.push(str(cps));
 const line = (t) => (t.length === 0 ? '-' : Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16)).join(' '));
 const written = texts.map(line).join('\n') + '\n';
 if (process.argv[2] === '--check') {
