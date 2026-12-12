@@ -4,30 +4,64 @@ A difference between two ports is a defect in one of them unless it is listed he
 what differs, why, and whether it changes an answer: one that does has a rule in
 `conformance/compare.mjs`, named in the entry, so that the comparison expects it and nothing else.
 
-## One that changes answers
+## Ones that change answers
 
 ### `Script_Extensions` under a forced version
 
 A `Unicode` forced to a version other than the host's answers `scriptExtensions`, and so the
-scripts of a text, from that version's table in the Java and from the host in the TypeScript.
+scripts of a text and its restriction level, from that version's table in the Java and from the
+host in the TypeScript.
 
 The Java carries `Script_Extensions` for every version, the JDK not offering the property. A
 JavaScript host answers it, through the property escapes of a regular expression, and the
 TypeScript carries no table of what its host answers: see the host's rule below.
 
-On a host of Unicode 16.0 this changes the list `scripts(text)` gives for 298 of the 19,039 texts,
-under 17.0 and under 18.0, and no restriction level or admission among them. The rule
-`script-extensions-under-a-forced-version` allows the list to differ and nothing else: a level
-that differed would be reported. A run on such hosts counts 598 under the rule: those 596 lines,
-and the property itself over every code point under each of the two versions.
+Unicode 16.0 changed the property for characters that already existed, U+0301 among them, which it
+gives the scripts it is used with. So a host and a forced version on the two sides of 16.0 may part
+on a level as well as on the list of scripts: Hebrew with U+0301 is of a single script by 15.1's
+data and not by 16.0's. Within 15.0 and 15.1, and within 16.0, 17.0 and 18.0, no level or admission
+of a text compared differs.
 
-On a host of Unicode 17.0 it changes the list for 298 texts under 16.0 and for none under 18.0. A
-run on such hosts counts 300 under the rule: those 298 lines, and the property itself under each
-of 16.0 and 18.0.
+The rule `script-extensions-under-a-forced-version` allows the property to differ, and the list of
+scripts of a text that holds a character whose `Script_Extensions` the two ports answer differently.
+It allows the level of such a text, and what a level admits of it, to differ only where the host and
+the forced version are on the two sides of 16.0. Any other text that differed would be reported, as
+would the restricted character found in one.
 
-On a host of Unicode 18.0 it changes the list for 298 texts under 16.0 and for none under 17.0. A
-run on such hosts counts 300 under the rule: those 298 lines, and the property itself under each
-of 16.0 and 17.0.
+Of the 19,057 texts, those whose list of scripts differs, and in brackets those whose level or
+admission does:
+
+| Host | Forced 15.0  | Forced 15.1  | Forced 16.0  | Forced 17.0  | Forced 18.0  | Counted under the rule |
+| ---- | ------------ | ------------ | ------------ | ------------ | ------------ | ---------------------- |
+| 15.0 | none         | 297 (none)   | 2,611 (587)  | 2,611 (587)  | 2,611 (549)  | 12,999                 |
+| 15.1 | 297 (none)   | none         | 2,339 (585)  | 2,339 (585)  | 2,339 (541)  | 12,169                 |
+| 16.0 | 3,158 (573)  | 2,893 (573)  | none         | 298 (none)   | 298 (none)   | 10,053                 |
+| 17.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
+| 18.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
+
+The last column is what a run on such hosts prints: a line for each question of a text that differs,
+and one for the property itself under each of the four versions that are not the host's.
+
+### The joiners on a host of Unicode 15.0
+
+On a host of Unicode 15.0 U+200C and U+200D are `XID_Continue` and `ID_Continue` in the Java and
+neither in the TypeScript.
+
+They are members of the two properties from Unicode 15.1. UAX #31 Revision 37, the one for 15.0,
+says that they "are not in XID_Continue". The TypeScript answers as its host does. The Java adds
+them on Java 21, so that a joiner is judged alike on every Java.
+
+So on such a host a profile of the Java admits a joiner in a context UTS #39 permits, as a Persian
+or a Malayalam name has it. The TypeScript refuses the name as `NOT_IDENTIFIER_CHARACTER` at the
+joiner, and an identifier ends before it. Where a joiner is permitted, the skeleton, the level and
+the status are alike in the two.
+
+The rule `joiners-on-a-host-of-15.0` allows that refusal, that end, and the two properties and a
+profile's places to differ at the two code points alone. It reports a Java that passes a joiner
+outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference:
+on hosts of 15.0 a run fails where either property, or any of the five profiles compared that are
+built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
+seven properties over every code point. On hosts of any other version the rule allows nothing.
 
 ## The host's rule
 
@@ -42,9 +76,6 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
 
 ## Ones that change no answer
 
-- **The versions carried.** The Java carries Unicode 15.0 to 18.0, Java 21 carrying 15.0. The
-  TypeScript carries 16.0 to 18.0, the oldest Node it runs on carrying 16.0. The comparison forces
-  the versions every port carries.
 - **A range of a text.** The Java judges `text[from, to)` as well as a whole text, for a level, the
   scripts and an admission. The TypeScript judges a whole text.
 - **How a profile is made.** A builder in the Java; a declaration, a plain record, in the
