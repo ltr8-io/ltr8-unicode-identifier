@@ -659,6 +659,34 @@ def octets(w: Writer) -> None:
     w.octets("length", b"\xff", min_length=2)
     w.octets("length", b"a" * 255 + b"\xff")
     w.octets("length", b"a" * 256 + b"\xff")
+    # At the very end, after a whole character and in front of one, and after one of four octets.
+    grass, lily = "\U00020000".encode(), "\u4e2d".encode()
+    for name, run in bad.items():
+        w.octets(name, e + run)
+        w.octets(name, run + e)
+        w.octets(name, grass + lily + run)
+    # An octet that continues nothing before each octet of a text. Within a character it stands in
+    # the place of the octet that would continue it.
+    text = b"a" + e + lily + grass + b"1"
+    for at in range(len(text) + 1):
+        w.octets("added", text[:at] + b"\xbf" + text[at:])
+    for run in (b"\x80" * 2, b"\xbf" * 8, b"\xff" * 2, b"\xc3" * 2, b"\xf0\x9f\x98"):
+        w.octets("alone", run)
+    # Before anything that the profile refuses, whichever is first, under each form and no form.
+    for text in (b"1\xbf", b"!" + e + b"\xbf", b"a--\xbf", e + b"!\xbf", b"\xbf1!"):
+        w.octets("before-the-profile", text)
+    for form in judge.FORMS:
+        if form != "NFC":
+            w.octets("each-form", b"A" + e + b"\xbf", normalization=form)
+    # One that continues nothing is counted as any octet is, and an index counts each.
+    for least, most in ((4, 4), (5, 5), (3, 3), (3, 4)):
+        w.octets("length", b"a" + e + b"\xbf", min_length=least, max_length=most)
+        w.octets("length", b"\xbf" * 4, min_length=least, max_length=most)
+    for n in (256, 257):
+        w.octets("length", b"a" * (n - 1) + b"\xbf")
+        w.octets("length", b"\xbf" * n)
+        w.octets("length", b"a" * (n % 2) + e * 127 + b"a\xbf")
+        w.octets("length", b"a" * (n - 4) + b"\xf0\x9f\x98\xff")
 
 
 def order(w: Writer) -> None:

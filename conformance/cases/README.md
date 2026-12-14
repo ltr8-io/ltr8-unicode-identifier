@@ -302,7 +302,10 @@ A text is judged in this order, and refused for the first that refuses it:
 
 1. Its length in octets of its UTF-8, against `min_length` and then `max_length`.
 2. A lone surrogate, or in octets the first that is part of no UTF-8 character, whatever the profile
-   and its form would make of the text.
+   and its form would make of the text. The characters of UTF-8 are RFC 3629 section 4's
+   `UTF8-octets`, so an overlong form, a surrogate's three octets, a value beyond U+10FFFF and a
+   character cut short are refused at their first octet. An octet from 80 to BF that continues no
+   character is refused at its own place.
 3. It is put in the form that `normalization` names. Nothing is refused here.
 4. What that makes is judged from the left by the profile, whose shape is UAX #31's D1:
    `Start Continue* (Medial Continue+)*`. A U+200C or a U+200D that is a Continue character is
@@ -406,7 +409,7 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 |---|---:|---|
 | `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
 | `lone_surrogates` | 39 | its string cannot hold a lone surrogate, or its text is octets |
-| `octets` | 39 | its parser reads no octets |
+| `octets` | 113 | its parser reads no octets |
 
 `joiners` is this hub's own. It marks a case whose `input` holds U+200C or U+200D, whose
 `continue_base` is `XID` or `ID`, set or by default, and whose `normalization` is not
@@ -419,7 +422,7 @@ lacks it nowhere.
 | Family | Cases | What it aims at | Answers from |
 |---|---:|---|---|
 | [`choice-lengths`](choice-lengths.json) | 88 | A text's length in octets of its UTF-8 at each edge of the default, of the greatest and of lengths between, in characters of one octet to four | `docs/parser.md`, What a length counts |
-| [`choice-octets`](choice-octets.json) | 39 | Octets that are no UTF-8, refused at the first that is part of no character | `docs/parser.md`, A lone surrogate |
+| [`choice-octets`](choice-octets.json) | 113 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, and at each edge of a length | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
@@ -432,7 +435,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,464 | | |
+| Total | 1,538 | | |
 
 ## The choices
 
