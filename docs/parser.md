@@ -52,7 +52,7 @@ There are four ways in, which agree on every text:
 - one that answers the value, or nothing where the text is refused;
 - one that answers whether the text reads;
 - one that answers the refusal as a value and raises nothing ("A refusal without an exception",
-  below).
+  below). In the Java it takes a function that makes the value too, and can be bound once.
 
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
@@ -112,13 +112,24 @@ refusal without an exception made or caught. It holds what the error would: the 
 the value where there is one, or the constraint. What refuses a text, and in what order, is the
 same.
 
-- **The Java** takes a function of the caller's, `IdentifierRefusal<T>`, with a read of a range. The
-  read answers the value, or returns what the function answers in its place. The function's
-  `syntax(text, from, to, rule, index, value)` is given the sequence and the range the read was
-  given, then the refusal, its `value` an `Optional<String>`. Its
-  `constraint(text, from, to, constraint)` throws the constraint error unless it is overridden, so a
-  caller that must not be thrown at overrides it. Each may throw an exception of its own.
-  `IdentifierRefusal.throwing()` is the one that throws as `parse` does.
+- **The Java** takes two functions of the caller's, as the family's other Java parsers do:
+  `parse(text, value, refusal)`, of a whole text or of a range. `parser.reader(value, refusal)`
+  binds the two once, for a caller that reads many texts with them, and answers an
+  `IdentifierReader<T>` whose `read(text)` is that parse.
+  - `IdentifierValue<T>` makes the read's answer. Its `of(text, from, to, value)` is given the
+    sequence and the range the read was given, then the identifier in the profile's form. It is
+    called once for a text that reads, and never for one refused. A caller judges its own patterns
+    and lists of names there, and they are no option of the parser.
+  - `IdentifierRefusal<T>` answers in its place where the text is refused. Its
+    `syntax(text, from, to, rule, index, value)` is given the sequence and the range, then the
+    refusal, its `value` an `Optional<String>`. Its `constraint(text, from, to, constraint)` throws
+    the constraint error unless it is overridden, so a caller that must not be thrown at overrides
+    it. `IdentifierRefusal.throwing()` is the one that throws as `parse` does.
+  - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
+    caller's own.
+  - `IdentifierRefusal.detail(text, from, to, rule, index, value)` words a refusal for a person, as
+    a predicate on the text that does not quote it, so a caller can lead with its own subject. The
+    syntax error's message uses the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
   otherwise a frozen record: `{ rule, index }`, `{ rule, index, value }` or `{ constraint }`.
   `'rule' in refusal` tells a text that is no identifier from one of a refused length. A `value` is
