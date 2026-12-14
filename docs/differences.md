@@ -61,12 +61,14 @@ profile's places to differ at the two code points alone. It reports a Java that 
 outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference:
 on hosts of 15.0 a run fails where either property, or any of the five profiles compared that are
 built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
-seven properties over every code point. On hosts of any other version the rule allows nothing.
+seven properties over every code point. It allows nothing of the two profiles built on neither
+property, nor anything on hosts of any other version.
 
 A parser of identifiers differs in the same way, where both ports have one: the TypeScript's refuses
 the value at its first joiner, and the Java's reads it, or refuses it later. The rule allows that of
 the four profiles built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD`
-removing it, and requires it of each. The counts above are of ports that have none.
+removing it, and requires it of each. It allows no parser whose three ways in disagree, and no
+refusal that carries a value equal to the text. The counts above are of ports that have none.
 
 ## The host's rule
 

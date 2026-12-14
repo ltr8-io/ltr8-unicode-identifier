@@ -97,11 +97,27 @@ function joinersOf(port, number) {
   return places(TEXTS[number]).map((at, nth) => ({ at, permitted: answers[composed[nth]] === '1' }));
 }
 
-/** A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners. */
+/** The profiles of the drivers whose Continue characters are XID_Continue or ID_Continue. */
+const BUILT_ON_A_PROPERTY = ['p0', 'p1', 'p4', 'p5', 'p6'];
+
+/** The same whose form keeps a joiner. NFKC_Casefold, p1's, removes it, so a parser of p1 never meets one. */
+const KEEPING_A_JOINER = BUILT_ON_A_PROPERTY.filter((each) => each !== 'p1');
+
+/** The profile two lines ask of one text, or undefined where they are not of one text and one profile. */
+function profileOfBoth(a, b) {
+  const [asked, also] = [a, b].map((line) => /^\d+ (p\d) /.exec(line));
+  return asked !== null && asked[0] === also?.[0] ? asked[1] : undefined;
+}
+
+/**
+ * A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners.
+ * Undefined where the parser's three ways in disagree, or where a refusal carries a value that is the text.
+ */
 function parsed(line) {
-  const of = /^(\d+) p\d (?:= (?<read>[^|]+)|(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))?) \| (?:-|= \k<read>) \| [01] \| (?<joiners>[01]*)$/.exec(line);
+  const of = /^(\d+) p\d (?:= (?<read>[^|]+) \| = \k<read> \| 1|(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))? \| - \| 0) \| (?<joiners>[01]*)$/.exec(line);
   if (of === null) return undefined;
   const { read, rule, at, value, joiners } = of.groups;
+  if (value !== undefined && textOf(value) === TEXTS[Number(of[1])]) return undefined;
   const judged = read ?? value;
   return {
     rule,
@@ -142,19 +158,18 @@ const RULES = [
   {
     name: 'joiners-on-a-host-of-15.0',
     entry: 'The joiners on a host of Unicode 15.0',
-    // The two properties, and the profiles of the drivers whose Continue characters are one of them.
+    // The two properties, and the profiles built on one. The rule allows no other to differ.
     required(pair) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return {};
-      const profiles = ['p0', 'p1', 'p4', 'p5', 'p6'];
-      // NFKC_Casefold removes a joiner, so a parser of the one profile in that form never meets one.
-      const parsers = lacksParser(pair) ? [] : profiles.filter((each) => each !== 'p1');
-      return { texts: profiles, codepoints: ['xidc', 'idc', ...profiles], parser: parsers };
+      const parser = lacksParser(pair) ? [] : KEEPING_A_JOINER;
+      return { texts: BUILT_ON_A_PROPERTY, codepoints: ['xidc', 'idc', ...BUILT_ON_A_PROPERTY], parser };
     },
     // Where the Java meets a joiner as a Continue character the other port refuses it, and ends a name there. A
     // refusal or an end at any other place is reported. So is a Java that passes a joiner out of context, or that
     // refuses one in context.
     texts(pair, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!BUILT_ON_A_PROPERTY.includes(profileOfBoth(a, b))) return false;
       const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map((line) =>
         /^(\d+) p\d (\w+@(-?\d+):(-?\d+)|-) ends (\S+)$/.exec(line),
       );
@@ -184,6 +199,7 @@ const RULES = [
     // reads it or refuses something later, every joiner before that in a permitted context.
     parser(pair, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!KEEPING_A_JOINER.includes(profileOfBoth(a, b))) return false;
       const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map(parsed);
       if (java === undefined || other === undefined) return false;
       if (java.judged !== other.judged || java.permitted.join() !== other.permitted.join()) return false;
@@ -195,7 +211,8 @@ const RULES = [
       return refused < 0 || (java.rule === 'JOINER_OUT_OF_CONTEXT' && !java.permitted[refused]);
     },
     codepoints(pair, property, a, b) {
-      if (HOST !== '15.0' || !involves(pair, 'java') || !/^(xidc|idc|p\d)$/.test(property)) return false;
+      if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!['xidc', 'idc', ...BUILT_ON_A_PROPERTY].includes(property)) return false;
       return [...differing(a, b)].every(isJoiner);
     },
   },

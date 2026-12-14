@@ -135,7 +135,9 @@ read by a first parser of each port, which is in no port: the parser above over 
 
 Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. The
 marks grow faster than the text, the host's sort of them being quadratic, and are still within the
-cost of U+FDFA at 2,048.
+cost of U+FDFA at 2,048. `violation` and `isNormalized` make the same sort and have no limit, so
+they carry that cost on a long untrusted text: 131,073 units of marks that alternate take either of
+them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 
