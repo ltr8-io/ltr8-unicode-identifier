@@ -31,6 +31,27 @@ DOTTED = {"medial": "-."}
 SPACED = {"medial": " ", "normalization": "NONE"}
 
 
+# The characters that each octet of the Unicode Standard's Table 3-7 begins, from C2 to F4: of those
+# that every version from 15.0 gives one answer, one whose second octet is the least there and one
+# whose second octet is the greatest. These are ``XID_Continue``. EE, F1, F2 and F4 begin none.
+LEADS = (
+    "\u00aa\u00ba\u00c0\u00ff\u0100\u013f\u0140\u017f\u0180\u01bf\u01c0\u01ff\u0200\u023f\u0240\u027f"
+    "\u0280\u02bf\u02c0\u02ee\u0300\u033f\u0340\u037f\u0386\u03bf\u03c0\u03ff\u0400\u043f\u0440\u047f"
+    "\u0480\u04bf\u04c0\u04ff\u0500\u053f\u0540\u057f\u0580\u05bf\u05c1\u05f2\u0610\u063f\u0640\u067f"
+    "\u0680\u06bf\u06c0\u06ff\u0710\u073f\u0740\u077f\u0780\u07b1\u07c0\u07fd\u0800\u0fc6\u1000\u1ffc"
+    "\u203f\u2dff\u3005\u3fff\u4000\u4fff\u5000\u5fff\u6000\u6fff\u7000\u7fff\u8000\u8fff\u9000\u9fff"
+    "\ua000\uafff\ub000\ubfff\uc000\ucfff\ud000\ud7fb\uf900\uffdc\U00010000\U000323af"
+    "\U000e0100\U000e01ef"
+)
+# Where those two second octets are not the least and the greatest that may follow the first, the
+# characters nearest them that a profile may add. F1 and F2 begin noncharacters alone.
+LEADS_ADDED = (
+    "\u00a1\u00bf\u02c0\u02ff\u0384\u03bf\u05c0\u05f4\u0600\u063f\u0700\u073f\u0780\u07b1\u07c0\u07ff"
+    "\u2010\u2ffb\ue000\uefff\uf000\uffff\U00010000\U0003ffff\U0004fffe\U0007ffff\U0008fffe\U000bffff"
+    "\U000cfffe\U000fffff\U00100000\U0010ffff"
+)
+
+
 class Writer:
     def __init__(self):
         self.families: list[lc.Family] = []
@@ -80,6 +101,10 @@ def stated(options: dict) -> dict:
     texts = ("start_add", "continue_add", "medial", "exclude")
     held = {k: lc.text(v) if k in texts else v for k, v in options.items()}
     return {"options": held} if held else {}
+
+
+def pairs(characters: str) -> list[str]:
+    return [characters[at : at + 2] for at in range(0, len(characters), 2)]
 
 
 def answer(a: judge.Answer) -> dict:
@@ -150,6 +175,9 @@ def properties(w: Writer) -> None:
     for c in "\u2065\U000e0fff":
         w.read("unassigned-first", c, normalization="NONE")
         w.read("unassigned", "a" + c, normalization="NONE")
+    # Each octet that begins a character, in an identifier and in a text refused after it.
+    for pair in pairs(LEADS):
+        w.reads("lead", (f"a{pair}", f"a{pair}!"), normalization="NONE")
 
 
 def profiles(w: Writer) -> None:
@@ -207,6 +235,8 @@ def profiles(w: Writer) -> None:
         w.read("added-private", c, start_add=c)
         w.read("added-private", "a" + c, continue_add=c)
         w.read("added-private", f"a{c}b", medial=c)
+    for pair in pairs(LEADS_ADDED):
+        w.reads("lead", (f"a{pair}", f"a{pair}!"), continue_add=pair, normalization="NONE")
 
 
 def forms(w: Writer) -> None:
@@ -588,6 +618,10 @@ def lengths(w: Writer) -> None:
     w.read("not-the-value-grown", "\ufdfa", max_length=3, normalization="NFKC")
     w.read("not-the-value-emptied", "\u00ad", min_length=2, normalization=CASEFOLD)
     w.reads("marks", ("q" + "\u0316" * 30,))
+    # Each octet that begins a character is counted, with those that follow it.
+    every = "a" + LEADS + LEADS_ADDED
+    for n in (len(every.encode()), len(every.encode()) - 1):
+        w.read("lead", every, continue_add=LEADS_ADDED, normalization="NONE", max_length=n)
 
 
 def surrogates(w: Writer) -> None:
@@ -687,6 +721,15 @@ def octets(w: Writer) -> None:
         w.octets("length", b"\xbf" * n)
         w.octets("length", b"a" * (n % 2) + e * 127 + b"a\xbf")
         w.octets("length", b"a" * (n - 4) + b"\xf0\x9f\x98\xff")
+    # An octet that begins a character, and one just below or just above those that may come second,
+    # by Table 3-7: the two alone, and with the octets that would finish the character.
+    for lead in range(0xC2, 0xF5):
+        least = {0xE0: 0xA0, 0xF0: 0x90}.get(lead, 0x80)
+        greatest = {0xED: 0x9F, 0xF4: 0x8F}.get(lead, 0xBF)
+        for second in (least - 1, greatest + 1):
+            w.octets("lead", bytes([0x62, lead, second]))
+            if lead >= 0xE0:
+                w.octets("lead", bytes([0x62, lead, second, *[0x80] * (1 + (lead >= 0xF0))]))
 
 
 def order(w: Writer) -> None:
