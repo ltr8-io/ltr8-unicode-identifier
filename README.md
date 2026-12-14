@@ -13,7 +13,8 @@ project's documentation is published at https://ltr8.io.
 - **[`conformance/`](conformance/README.md)** — the questions asked of every port and the
   comparison of their answers. It is what "the ports agree" means.
 - **[`docs/`](docs)** — the account across the ports: [what each question is called in each
-  language](docs/surface.md), [where the ports differ on purpose](docs/differences.md), and how to
+  language](docs/surface.md), [where the ports differ on purpose](docs/differences.md), [what a
+  parser of identifiers answers](docs/parser.md), which no port has yet, and how to
   [add a Unicode version](docs/adding-a-unicode-version.md), [add a port](docs/adding-a-port.md)
   and [release](docs/releasing.md).
 - **[The issues](https://github.com/ltr8-io/ltr8-unicode-identifier/issues)** — every report and
@@ -88,9 +89,12 @@ say who is wrong.
   choice admits. The words of a refusal a format shows its users are the format's.
 - **Input that is data never throws**, and where a rule cannot hold the answer is the refusing
   one. A caller's error — a value that is none of its type's, an index outside the text — throws at
-  entry, with the platform's own exception.
+  entry, with the platform's own exception. The parser's `parse` is the one way in that throws for
+  its text, and has three beside it that do not.
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
-  form is refused, so the name stored is the name compared.
+  form is refused, so the name stored is the name compared. A parser of identifiers, which no port
+  has yet, is the one exception: a caller makes one to have the text normalized, and is answered the
+  name to store.
 - **`NFKC_Casefold` is the Unicode Standard's identifier caseless match** (§3.13, D147): the
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,

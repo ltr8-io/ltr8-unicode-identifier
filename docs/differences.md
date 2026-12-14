@@ -61,7 +61,14 @@ profile's places to differ at the two code points alone. It reports a Java that 
 outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference:
 on hosts of 15.0 a run fails where either property, or any of the five profiles compared that are
 built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
-seven properties over every code point. On hosts of any other version the rule allows nothing.
+seven properties over every code point. It allows nothing of the two profiles built on neither
+property, nor anything on hosts of any other version.
+
+A parser of identifiers differs in the same way, where both ports have one: the TypeScript's refuses
+the value at its first joiner, and the Java's reads it, or refuses it later. The rule allows that of
+the four profiles built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD`
+removing it, and requires it of each. It allows no parser whose four ways in disagree, and no
+refusal that carries a value equal to the text. The counts above are of ports that have none.
 
 ## The host's rule
 
@@ -99,3 +106,26 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
   `scriptNamed`, which stand where the Java reads the JDK's.
 - **Equality and text.** The Java's values have `equals`, `hashCode` and `toString`; the
   TypeScript's are plain records, frozen.
+
+### Of a parser of identifiers
+
+No port has one yet ([`parser.md`](parser.md)). These are the differences it is proposed with, and
+none changes an answer.
+
+- **How a parser is made.** A builder in the Java; a record of options in the TypeScript.
+- **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
+  normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
+  whole text.
+- **Whether a refusal has a value.** `Optional<String>` in the Java; `undefined` in the TypeScript
+  where there is none. They have one for the same texts.
+- **Options that make no parser.** `IllegalArgumentException` in the Java, and
+  `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
+  is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
+  since a `NaN` would admit every text.
+- **A refusal without an exception.** The Java calls a function the caller gives to a read of a
+  range, and returns what it answers, so that nothing is made to hold the refusal; its `constraint`
+  throws unless overridden. The TypeScript answers a frozen record. They hold the same rule, index,
+  value and constraint for the same texts.
+- **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. Both ports'
+  strings are UTF-16, so neither `length()` nor `.length` gives it but for a text of ASCII. A
+  difference of unit between two ports is a defect.

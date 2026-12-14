@@ -24,11 +24,15 @@ const lines = (port, mode) =>
 const forcedIsNotTheHosts = (index) => FORCED[Number(index)] !== HOST;
 const involves = (pair, port) => pair.includes(port);
 
+/** A text from its UTF-16 code units in hex, `-` for the empty one. */
+const textOf = (units) =>
+  units === '-' ? '' : String.fromCharCode(...units.split(' ').map((unit) => parseInt(unit, 16)));
+
 /** The texts of corpus.txt, the number of each being its line's. */
 const TEXTS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'corpus.txt'), 'utf8')
   .split('\n')
   .filter((line) => line.length > 0)
-  .map((line) => (line === '-' ? '' : String.fromCharCode(...line.split(' ').map((unit) => parseInt(unit, 16)))));
+  .map(textOf);
 
 /** The code points on which two ports' runs of one property differ. */
 function differing(mine, theirs) {
@@ -48,6 +52,10 @@ function differing(mine, theirs) {
   }
   return found;
 }
+
+/** Whether a port has no parser of identifiers, which its driver says with one line in place of its answers. */
+const hasNoParser = (port) => lines(port, 'parser').join() === 'none';
+const lacksParser = (pair) => pair.some(hasNoParser);
 
 const scriptExtensionsDiffering = new Map();
 
@@ -89,9 +97,39 @@ function joinersOf(port, number) {
   return places(TEXTS[number]).map((at, nth) => ({ at, permitted: answers[composed[nth]] === '1' }));
 }
 
+/** The profiles of the drivers whose Continue characters are XID_Continue or ID_Continue. */
+const BUILT_ON_A_PROPERTY = ['p0', 'p1', 'p4', 'p5', 'p6'];
+
+/** The same whose form keeps a joiner. NFKC_Casefold, p1's, removes it, so a parser of p1 never meets one. */
+const KEEPING_A_JOINER = BUILT_ON_A_PROPERTY.filter((each) => each !== 'p1');
+
+/** The profile two lines ask of one text, or undefined where they are not of one text and one profile. */
+function profileOfBoth(a, b) {
+  const [asked, also] = [a, b].map((line) => /^\d+ (p\d) /.exec(line));
+  return asked !== null && asked[0] === also?.[0] ? asked[1] : undefined;
+}
+
 /**
- * The differences that are deliberate. `texts(pair, a, b)` says whether a line's difference is this rule's, and
- * `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
+ * A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners.
+ * Undefined where the parser's four ways in disagree, or where a refusal carries a value that is the text.
+ */
+function parsed(line) {
+  const of = /^(\d+) p\d (?:= (?<read>[^|]+) \| = \k<read> \| 1 \| -|(?<refused>(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))?) \| - \| 0 \| \k<refused>) \| (?<joiners>[01]*)$/.exec(line);
+  if (of === null) return undefined;
+  const { read, rule, at, value, joiners } = of.groups;
+  if (value !== undefined && textOf(value) === TEXTS[Number(of[1])]) return undefined;
+  const judged = read ?? value;
+  return {
+    rule,
+    at: Number(at),
+    judged: judged === undefined ? TEXTS[Number(of[1])] : textOf(judged),
+    permitted: [...joiners].map((each) => each === '1'),
+  };
+}
+
+/**
+ * The differences that are deliberate. `texts(pair, a, b)` and `parser(pair, a, b)` say whether a line's difference
+ * is this rule's, and `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
  * `required(pair)`, where a rule has it, gives the questions on which the two must differ so, by mode. One of them
  * on which nothing differs is reported.
  */
@@ -120,17 +158,18 @@ const RULES = [
   {
     name: 'joiners-on-a-host-of-15.0',
     entry: 'The joiners on a host of Unicode 15.0',
-    // The two properties, and the profiles of the drivers whose Continue characters are one of them.
+    // The two properties, and the profiles built on one. The rule allows no other to differ.
     required(pair) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return {};
-      const profiles = ['p0', 'p1', 'p4', 'p5', 'p6'];
-      return { texts: profiles, codepoints: ['xidc', 'idc', ...profiles] };
+      const parser = lacksParser(pair) ? [] : KEEPING_A_JOINER;
+      return { texts: BUILT_ON_A_PROPERTY, codepoints: ['xidc', 'idc', ...BUILT_ON_A_PROPERTY], parser };
     },
     // Where the Java meets a joiner as a Continue character the other port refuses it, and ends a name there. A
     // refusal or an end at any other place is reported. So is a Java that passes a joiner out of context, or that
     // refuses one in context.
     texts(pair, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!BUILT_ON_A_PROPERTY.includes(profileOfBoth(a, b))) return false;
       const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map((line) =>
         /^(\d+) p\d (\w+@(-?\d+):(-?\d+)|-) ends (\S+)$/.exec(line),
       );
@@ -156,8 +195,24 @@ const RULES = [
         .map(Number)
         .every((end, from) => end === ends[from] || (end > from && end < ends[from] && stoppedByJoiner(text, end)));
     },
+    // The same of a parser, over the value it judged: the other port refuses the first joiner of it, and the Java
+    // reads it or refuses something later, every joiner before that in a permitted context.
+    parser(pair, a, b) {
+      if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!KEEPING_A_JOINER.includes(profileOfBoth(a, b))) return false;
+      const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map(parsed);
+      if (java === undefined || other === undefined) return false;
+      if (java.judged !== other.judged || java.permitted.join() !== other.permitted.join()) return false;
+      const joiners = [...other.judged.matchAll(/[\u200c\u200d]/g)].map((match) => match.index);
+      if (other.rule !== 'NOT_IDENTIFIER_CHARACTER' || other.at !== joiners[0]) return false;
+      const until = java.rule === undefined ? java.judged.length : java.at;
+      if (until < other.at || joiners.some((at, nth) => at < until && !java.permitted[nth])) return false;
+      const refused = joiners.indexOf(until);
+      return refused < 0 || (java.rule === 'JOINER_OUT_OF_CONTEXT' && !java.permitted[refused]);
+    },
     codepoints(pair, property, a, b) {
-      if (HOST !== '15.0' || !involves(pair, 'java') || !/^(xidc|idc|p\d)$/.test(property)) return false;
+      if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      if (!['xidc', 'idc', ...BUILT_ON_A_PROPERTY].includes(property)) return false;
       return [...differing(a, b)].every(isJoiner);
     },
   },
@@ -188,7 +243,7 @@ function compareAligned(pair, mode, a, b) {
   let count = 0;
   for (let i = 0; i < a.length; i++) {
     if (a[i] === b[i]) continue;
-    const rule = mode === 'texts' ? RULES.find((each) => each.texts(pair, a[i], b[i])) : undefined;
+    const rule = RULES.find((each) => each[mode]?.(pair, a[i], b[i]));
     if (rule !== undefined) {
       allow(rule, pair, mode, a[i].split(' ')[1]);
       continue;
@@ -237,6 +292,7 @@ for (let i = 0; i < PORTS.length; i++) {
     compareAligned(pair, 'texts', lines(pair[0], 'texts'), lines(pair[1], 'texts'));
     compareAligned(pair, 'incoherence', lines(pair[0], 'incoherence'), lines(pair[1], 'incoherence'));
     compareCodePoints(pair, lines(pair[0], 'codepoints'), lines(pair[1], 'codepoints'));
+    if (!lacksParser(pair)) compareAligned(pair, 'parser', lines(pair[0], 'parser'), lines(pair[1], 'parser'));
     for (const rule of RULES) {
       for (const [mode, questions] of Object.entries(rule.required?.(pair) ?? {})) {
         const alike = questions.filter((each) => !matched.has(`${rule.name} ${pair.join()} ${mode} ${each}`));
@@ -253,6 +309,9 @@ console.log(`\nHosts of Unicode ${HOST}: ${PORTS.join(', ')}.`);
 for (const rule of RULES) {
   const count = allowed.get(rule.name) ?? 0;
   if (count > 0) console.log(`  ${count} differences are deliberate: ${rule.entry} (docs/differences.md).`);
+}
+for (const port of PORTS.filter(hasNoParser)) {
+  console.log(`  The ${port} has no parser of identifiers, and was not compared in it (docs/parser.md).`);
 }
 if (unexpected > 0) {
   console.log(`  ${unexpected} comparisons found what docs/differences.md does not say.`);

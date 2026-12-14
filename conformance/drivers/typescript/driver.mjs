@@ -1,13 +1,14 @@
 // The TypeScript port's driver: what conformance/README.md asks of every port, answered by the built library.
 //
-//   node driver.mjs <port directory> <mode> <output file> <corpus.txt> <declarations.json>
+//   node driver.mjs <port directory> <mode> <output file> <corpus.txt> <declarations.json> <lengths.json>
 //
-// <mode> is texts, incoherence or codepoints. The port is built first (npm run build): this reads its dist/.
+// <mode> is version, texts, incoherence, codepoints or parser. The port is built first (npm run build): this reads
+// its dist/.
 import { readFileSync, createWriteStream } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
-const [, , PORT, MODE, OUTPUT, CORPUS, DECLARATIONS] = process.argv;
+const [, , PORT, MODE, OUTPUT, CORPUS, DECLARATIONS, LENGTHS] = process.argv;
 const L = await import(pathToFileURL(resolve(PORT, 'dist/index.js')).href);
 
 const out = createWriteStream(OUTPUT);
@@ -26,6 +27,8 @@ const P = [
   L.identifierProfile({ medial: ' ', normalization: 'NONE' }),
   L.identifierProfile({ continueAdd: 'ǀ-', normalization: 'NFKC' }),
 ];
+const corpus = () => readFileSync(CORPUS, 'utf8').split('\n').filter((l) => l.length > 0)
+  .map((l) => (l === '-' ? '' : l.split(' ').map((h) => String.fromCharCode(parseInt(h, 16))).join('')));
 const viol = (v) => (v === undefined ? '-' : `${v.rule}@${v.index ?? -1}:${v.codePoint ?? -1}`);
 const scr = (ids) => [...ids].map((s) => s.toUpperCase()).sort().join(',');
 const bits = (f) => LEVELS.map((l) => (f(l) ? '1' : '0')).join('');
@@ -36,8 +39,7 @@ const C3 = [[]];
 if (MODE === 'version') {
   w(L.unicodeRuntime().version);
 } else if (MODE === 'texts') {
-  const texts = readFileSync(CORPUS, 'utf8').split('\n').filter((l) => l.length > 0)
-    .map((l) => (l === '-' ? '' : l.split(' ').map((h) => String.fromCharCode(parseInt(h, 16))).join('')));
+  const texts = corpus();
   texts.forEach((t, i) => {
     w(`${i} forms ${FORMS.map((f) => hex(L.normalize(f, t))).join(' | ')}`);
     w(`${i} isnorm ${FORMS.map((f) => (L.isNormalized(f, t) ? '1' : '0')).join('')}`);
@@ -116,6 +118,50 @@ if (MODE === 'version') {
   runs('nfkc', (cp) => same(cp, L.nfkc(s(cp))));
   runs('nfkd', (cp) => same(cp, L.nfkd(s(cp))));
   P.forEach((p, j) => runs(`p${j}`, (cp) => b(L.profileStart(p, cp)) + b(L.profileContinue(p, cp)) + b(L.profileMedial(p, cp)) + b(L.profileAdmits(p, cp)) + b(L.profileAdds(p, cp))));
+} else if (MODE === 'parser' && L.identifierParser === undefined) {
+  // A port with no parser of identifiers says so, in place of its answers.
+  w('none');
+} else if (MODE === 'parser') {
+  const refused = ({ rule, index, value, constraint }) =>
+    constraint ?? `${rule}@${index}${value === undefined ? '' : ` of ${hex(value)}`}`;
+  // The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted.
+  const answers = (parser, t) => {
+    let judged = t;
+    let parsed;
+    try {
+      judged = parser.parse(t);
+      parsed = `= ${hex(judged)}`;
+    } catch (e) {
+      if (e instanceof L.IdentifierSyntaxError) {
+        judged = e.value ?? t;
+        parsed = refused(e);
+      } else if (e instanceof L.IdentifierConstraintError) parsed = refused(e);
+      else throw e;
+    }
+    let joiners = '';
+    for (let i = 0; i < judged.length; i++) {
+      if (judged[i] === '\u200c' || judged[i] === '\u200d') joiners += L.joinerPermitted(judged, i) ? '1' : '0';
+    }
+    const tried = parser.tryParse(t);
+    const refusal = parser.refusal(t);
+    return [
+      parsed,
+      tried === undefined ? '-' : `= ${hex(tried)}`,
+      parser.isValid(t) ? 1 : 0,
+      refusal === undefined ? '-' : refused(refusal),
+      joiners,
+    ].join(' | ');
+  };
+  JSON.parse(readFileSync(LENGTHS, 'utf8')).forEach(({ profile, text, ...lengths }, row) => {
+    const runs = text.split(' ').filter((run) => run.length > 0).map((run) => run.split('*'));
+    const units = (run) => String.fromCharCode(...run.split('.').map((unit) => parseInt(unit, 16)));
+    const t = runs.map(([run, count]) => units(run).repeat(Number(count))).join('');
+    let parser;
+    try { parser = L.identifierParser({ profile: P[profile], ...lengths }); } catch (e) { if (!(e instanceof RangeError)) throw e; }
+    w(`length ${row} ${parser === undefined ? 'no parser' : answers(parser, t)}`);
+  });
+  const parsers = P.map((profile) => L.identifierParser({ profile }));
+  corpus().forEach((t, i) => parsers.forEach((parser, j) => w(`${i} p${j} ${answers(parser, t)}`)));
 } else {
   throw new Error(`no such mode: ${MODE}`);
 }
