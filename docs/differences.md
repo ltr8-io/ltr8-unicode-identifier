@@ -73,9 +73,9 @@ value equal to the text. The counts above leave the parsers out.
 ## Ones that ports not yet written would have
 
 There is no Python, Go or Rust port. Each entry here is what one would answer, as far as it is known
-from the language. The writer of the port holds it by a test, corrects the entry, and adds the rule
-it needs to `conformance/compare.mjs` with the port's driver. None has a rule today but the one that
-says so.
+from the language. The writer of the port holds it by a test and corrects the entry. The rule it
+needs in `conformance/compare.mjs` is written here, with the port's driver, once the port is. None
+has a rule today but the one that says so.
 
 ### The joiners, in Python 3.12 and Go 1.26
 
@@ -93,7 +93,8 @@ the thirtieth of a run of nonspacing marks it puts U+034F COMBINING GRAPHEME JOI
 - `IsNormalString` answers false of the text of 31, which the other hosts find in NFC. `violation`
   refuses it as `NOT_NORMALIZED` in the Go, and passes it in every other port.
 - A parser reads it in every port, within its default length. Its value in the Go has a U+034F in
-  it, which is `XID_Continue`, so the name that it answers is another.
+  it, which is `XID_Continue`, so the name that it answers is another. The port leaves it there: the
+  value is what `norm` makes.
 - The run is cut before its marks are put in order, so two spellings of one name may have two
   values. `q` with 20 of U+0316 and then 20 of U+0301, and `q` with the same marks the other way
   about, are one text in NFC in the other ports and two in the Go.
@@ -112,6 +113,17 @@ read a name that another refuses, where the name holds a character of a version 
 Normalization is the crate `unicode-normalization`'s, whose version of Unicode is the crate's own. A
 newer one than the port's tables does no harm to a parser: a character that the tables do not assign
 is refused. The comparison runs the port with hosts of 18.0, and with no other.
+
+### `Bidi_Class`, in Go and Rust, and `General_Category`, in Rust
+
+Neither language's standard library has `Bidi_Class`, and Rust's has no `General_Category`. Go's
+`unicode` answers the second, and `golang.org/x/text`, whose `bidi` has the first, is a dependency
+for normalization alone. So the Go answers `Bidi_Class` from a table of its own, and the Rust
+answers both, in public. ltr8-internet asks for them.
+
+The JDK and Python's `unicodedata` answer both, and the Java and the Python have no name for either.
+A JavaScript host answers `General_Category`, and no `Bidi_Class`. The TypeScript does not answer
+it: ltr8-internet's TypeScript carries a table of its own, of the classes that RFC 5893 names.
 
 ### Halves of a pair that come together, in Python and Go
 

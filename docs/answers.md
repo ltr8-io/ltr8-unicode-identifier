@@ -24,15 +24,26 @@ The standards, each in its revision for the Unicode version asked:
 
 The versions carried are 15.0, 15.1, 16.0, 17.0 and 18.0. On a host of another version, the one a
 `Unicode` takes by default is the newest carried that is not newer than the host's, or the oldest
-carried where there is none. A port says so once, as its platform warns of a thing, and goes on.
+carried where there is none. A port says so once, as its platform warns of a thing, and goes on: in
+Python by one warning through `warnings`. A Go package prints nothing, and there the `Unicode` says
+which version it is of.
 
-**One copy of a table serves every host.** The files that `ucd/` holds at the newest version alone
-give a character the same value that each older version carried gives it. So a port generates one
-table from the newest, and uses it for the characters the host assigns. A code point whose
-`General_Category` is `Cn` on the host has the property's default value: no joining type, combining
-class 0, the script Unknown. Three answers are not narrowed so:
+**One copy of a table serves every host.** What is read here from the files that `ucd/` holds at the
+newest version alone gives a character the same value that each older version carried gives it, but
+for two properties:
+
+- **`Other_ID_Continue`**, in `PropList.txt`, gained U+200C, U+200D, U+30FB and U+FF65 at 15.1. A
+  port that makes `ID_Continue` from that file leaves the four out on a host of 15.0, as Python 3.12
+  is.
+- **`Bidi_Class`** changed for nine characters, which [its section](#bidi_class) lists.
+
+So a port generates one table from the newest, and uses it for the characters the host assigns. A
+code point whose `General_Category` is `Cn` on the host has the property's default value: no joining
+type, combining class 0, the script Unknown, itself for `NFKC_CF`. Four answers are not narrowed so:
 
 - `Default_Ignorable_Code_Point` holds unassigned code points by design, and is the table's.
+- `NFKC_CF` maps each of those to nothing, assigned or not, so the fold removes it: `a` and U+2065
+  in `NFKC_CASEFOLD` is `a`.
 - `Identifier_Status` and the mappings of `confusables.txt` are the `Unicode`'s version's, whatever
   the host assigns.
 - A set that `ScriptExtensions.txt` lists is the `Unicode`'s version's too, but for a script that no
@@ -53,10 +64,27 @@ often another set, so a port tests each over every code point against `ucd/`.
 | `Joining_Type` | `ArabicShaping.txt` | A code point it does not list is Transparent where its category is Mn, Me or Cf, and Non_Joining otherwise |
 | Virama | `Canonical_Combining_Class` is 9, in `DerivedCombiningClass.txt` | |
 | Script | `Scripts.txt`, and Unknown where it lists none | |
+| `General_Category` | `DerivedGeneralCategory.txt`, and Unassigned, `Cn`, where it lists none | asked of a port whose language has no answer: Rust's alone |
+| `Bidi_Class` | `DerivedBidiClass.txt`, by [its section](#bidi_class) | asked of a port whose language has no answer: Go's and Rust's |
 
 The joining types are `NON_JOINING`, `JOIN_CAUSING`, `DUAL_JOINING`, `LEFT_JOINING`,
 `RIGHT_JOINING` and `TRANSPARENT`. A script is named by its long name in `PropertyValueAliases.txt`,
-`Old_Italic`.
+`Old_Italic`, and so are a category, `Uppercase_Letter`, and a bidirectional class, `Right_To_Left`.
+
+### `Bidi_Class`
+
+A code point that the file does not list has the class of the last `@missing` line that covers it,
+which is not always Left_To_Right. So has one that the file lists and the host does not assign,
+where the newest version does.
+
+Nine characters had another class in an older version carried. A port whose host is of a version
+before the one named answers the older class:
+
+| Characters | From | Before it | Since |
+| --- | --- | --- | --- |
+| U+1171E | 16.0 | Nonspacing_Mark | Left_To_Right |
+| U+1D6C1, U+1D6FB, U+1D735, U+1D76F, U+1D7A9 | 16.0 | Left_To_Right | Other_Neutral |
+| U+1B3A, U+1B3C, U+1B42 | 18.0 | Nonspacing_Mark | Left_To_Right |
 
 ### A joiner's context
 
@@ -230,9 +258,9 @@ same.
   set but one a profile adds it to, of the script Unknown, and left as it is by every form and by a
   skeleton. A parser refuses a text that holds one.
 - A byte that is part of no UTF-8 character, in a port whose strings can hold one, is a character of
-  its own in the same way. It is in no set, not even where a profile adds U+FFFD, which is the code
-  point that Go's `range` reads it as. A violation at one gives U+FFFD. This is proposed: no port
-  has such strings yet.
+  its own in the same way: of the script Unknown, and left as it is by every form and by a skeleton.
+  It is in no set, not even where a profile adds U+FFFD, which is the code point that Go's `range`
+  reads it as. A violation at one gives U+FFFD. Of the languages here only Go has such strings.
 - Anything that is data has an answer, and none raises but in a parser's own read. What is the
   caller's error raises at once, as the language does it: an index outside the text, a level or a
   version that is none, a value of the wrong type.

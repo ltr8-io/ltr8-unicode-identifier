@@ -39,9 +39,11 @@ do not answer is an issue here, and is answered here for every port.
 | Starts at | 3.12, which has 15.0. 3.11 has 14.0 | 1.26, which has 15.0, and which `golang.org/x/text` v0.45.0 asks for | 1.85 |
 | Unicode of each release | 3.12: 15.0, 3.13: 15.1, 3.14: 16.0, 3.15: 17.0 | 1.26: 15.0, 1.27: 17.0 | the port's own tables', 18.0, on every compiler |
 | How a program tells it | `unicodedata.unidata_version` | `unicode.Version` | it is the port's constant |
+| On a version not carried | one warning, through `warnings` | nothing is printed: the `Unicode` says which version it is of | cannot be |
 | `XID_Start`, `XID_Continue` | `str.isidentifier`, of the character and of `a` and the character; `_` is not `XID_Start` | from `ID_Start` and `ID_Continue`, and NFKC | a table |
-| `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties | the same, from `unicode`'s tables | a table |
-| `General_Category` | `unicodedata.category` | `unicode`'s tables | a table |
+| `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties, less on 3.12 the four characters that [`answers.md`](answers.md) names, which `Other_ID_Continue` gained at 15.1 | the same, from `unicode`'s tables | a table |
+| `General_Category` | `unicodedata.category` | `unicode`'s tables | a table, which the port answers from |
+| `Bidi_Class` | not asked: `unicodedata` has it | a table, which the port answers from: `unicode` has none | a table, which the port answers from |
 | NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm` | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
 | `NFKC_Casefold` | from `str.casefold` and NFKC, or a table | from `cases.Fold`, which is wrong for 172 Cherokee letters, or a table | a table |
 | `Default_Ignorable_Code_Point` | a table | from `unicode`'s tables | a table |
@@ -73,8 +75,8 @@ ports not yet written would have.
   `scripts/check-ucd.sh` here reads.
 - no runtime dependency but another ltr8 library. Two are allowed beside that, for normalization
   alone, in the languages whose standard library has none: `golang.org/x/text` in Go, and
-  `unicode-normalization` in Rust with what it brings. A crate for any other property is not: each
-  has a Unicode version of its own.
+  `unicode-normalization` in Rust, with the `tinyvec` that it brings. No other crate is, for a
+  property or for anything else: each crate of a property has a Unicode version of its own.
 - a `README.md` with the siblings' sections, Issues and contributions and the Licence's copyright
   line among them, and a `CONTRIBUTING.md` that points here.
 - the `LICENSE` every ltr8 repository carries, and a `NOTICE`, which names Unicode's licence for the
