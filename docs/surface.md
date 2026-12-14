@@ -95,8 +95,11 @@ The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_
 
 ## A parser of identifiers
 
-**Proposed, and held by no port yet.** A port takes these names in the change that gives it the
-parser, or changes them here in the same change. [`parser.md`](parser.md) says what it answers.
+[`parser.md`](parser.md) says what it answers. The Java has it by
+[ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
+and the TypeScript by
+[ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
+and no release holds it yet.
 
 | Question                                   | Java                                         | TypeScript                               |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- |

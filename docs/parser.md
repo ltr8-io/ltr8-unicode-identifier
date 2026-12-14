@@ -4,9 +4,11 @@ A parser is made once from a profile and the lengths it admits, and then reads a
 It puts the text in the profile's form, judges what that makes, and answers it: the identifier. This
 is what a port's parser answers. [`surface.md`](surface.md) gives its names.
 
-**No port has one yet.** What is said here is proposed, and is written before either port so that
-both are written to it. The comparison says which ports have no parser, and compares the ones that
-do.
+**Both ports have one.** The Java's came with
+[ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),
+and the TypeScript's with
+[ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
+No release holds either yet. What is said here was written before them, and both are written to it.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it
@@ -36,8 +38,10 @@ A parser is immutable and keeps nothing of what it read.
 A text is judged in this order, and is refused for the first that refuses it:
 
 1. Its length against `minLength`, then against `maxLength`, before anything else is asked of it.
-2. The text is put in the profile's form. Nothing is refused here: every text has each form.
-3. The value that makes is judged as `violation` judges a text under the profile.
+2. A lone surrogate, at the first of them, whatever the profile and its form would make of it ("A
+   lone surrogate", below).
+3. The text is put in the profile's form, once. Nothing is refused here: every text has each form.
+4. The value that makes is judged as `violation` judges a text under the profile.
 
 The value is the answer. Where the text is in the form already the value is the text, and a
 port given it as a string answers that string and makes no other.
@@ -60,6 +64,8 @@ or keeps a name uses the value and never the text.
 | ----------- | ---- | ------- | ----- |
 | a length below `minLength` | constraint | `MIN_LENGTH` | none |
 | a length above `maxLength` | constraint | `MAX_LENGTH` | none |
+| a lone surrogate that comes first | syntax | `NOT_START_CHARACTER` | 0, in the text |
+| a lone surrogate after that | syntax | `NOT_IDENTIFIER_CHARACTER` | its own, in the text |
 | an empty value | syntax | `EMPTY` | 0 |
 | a first character that does not start one | syntax | `NOT_START_CHARACTER` | `violation`'s |
 | a joiner out of context | syntax | `JOINER_OUT_OF_CONTEXT` | `violation`'s |
@@ -72,8 +78,32 @@ identifier of the profile. A constraint error says that the parser declines its 
 about what it holds: `1` under a `minLength` of 2 is refused for its length.
 
 A syntax error carries a rule of the ones a `Violation` names, so that a caller has one list. A
-parser gives those six and no other. `NOT_NORMALIZED` cannot arise, the value being in the form. The
-words of a message are each port's, and one of a length says that it is in UTF-8 bytes.
+parser gives those six and no other. `NOT_NORMALIZED` cannot arise, the value of a well-formed text
+being in the form. The words of a message are each port's, and one of a length says that it is in
+UTF-8 bytes.
+
+### A lone surrogate
+
+A text that holds a lone surrogate is not well formed, and no parser reads it. It is refused before
+the form is applied, as a character that no profile admits: the rule is `NOT_START_CHARACTER` at
+index 0, and `NOT_IDENTIFIER_CHARACTER` after that. The index is in the caller's text, and there is
+no value, nothing having been normalized.
+
+The form could hide it. `NFKC_CASEFOLD` removes characters, and one that stood between the two
+halves of a pair leaves them a pair. U+D835, U+200C, U+DC00 would make U+1D400, 𝐀, whose own form is
+`a`, and U+D840, U+200C, U+DC00 would make U+20000, 𠀀, which is its own. Neither is a name that
+anybody wrote.
+
+- **It is refused first.** `1`, U+D835 is refused at 1 and not at 0, under every profile and form.
+  So it is under a profile that adds a surrogate, which `violation` then admits.
+- **It need cost an ordinary text nothing.** A text that the form leaves as it is holds no lone
+  surrogate if a profile that adds none admits it, so a port looks for one only in a text that the
+  form changes or the profile refuses.
+- **The value of any other text is in the form**, so a port does not ask. Each port's tests do, of
+  random texts.
+- **A port whose strings hold no lone surrogate has nothing to do.**
+
+`violation`, `isNormalized` and the forms judge a lone surrogate as they did.
 
 ### A refusal without an exception
 
@@ -118,6 +148,7 @@ come of several of the text, and one of the text be spread over several, so ther
 place, and no host says where there is one.
 
 A value is there when it differs from the text, unit by unit, and not whenever the form was applied.
+A lone surrogate is refused before there is a value, and its index is always into the text.
 
 ## What a length counts
 
@@ -132,9 +163,10 @@ profile in NFC makes one character of two bytes of them. An index is in the unit
 strings, and not in bytes.
 
 A port whose strings are not UTF-8 counts only where it has to. `n` UTF-16 code units are from `n`
-to `3n` bytes. So one comparison admits a text whose `3n` is within `maxLength` and whose `n` is not
-below `minLength`, and one refuses a text whose `n` is past `maxLength`. Only a text between is
-counted, and no further than `maxLength`.
+to `3n` bytes, so each unit is counted as one and has at most two more. A port asks two questions,
+`minLength` first: whether the text is shorter than the one, and whether it is longer than the
+other. Each stops as soon as the characters left can change nothing either way, and so reads no
+character of most texts, nor of one whose `n` is past `maxLength`.
 
 ## How long a value can be
 
@@ -159,22 +191,22 @@ parser if it is read again.
 ## Why 2,048
 
 An upper bound is one a port keeps with no code written for it. The slowest text found of each kind,
-of each length in bytes, was read by a first parser of each port, which is in no port: the parser
-above over the port's own `normalize` and `violation`.
+of each length in bytes, was read by each port's parser.
 
 | Text | Java, 256 | Java, 2,048 | TypeScript, 256 | TypeScript, 2,048 |
 | ---- | --------- | ----------- | --------------- | ----------------- |
-| letters of ASCII | 0.01 ms | 0.04 ms | 0.004 ms | 0.04 ms |
-| U+FDFA, 11 times as long in NFKC | 0.3 ms | 2.1 ms | 0.6 ms | 4.5 ms |
-| one letter, then marks to be put in order | 0.04 ms | 0.7 ms | 0.07 ms | 1.0 ms |
-| a joiner between two runs of marks | 0.03 ms | 0.2 ms | 0.05 ms | 0.4 ms |
+| letters of ASCII | 0.005 ms | 0.03 ms | 0.003 ms | 0.03 ms |
+| U+FDFA, 11 times as long in NFKC | 0.2 ms | 1.6 ms | 0.3 ms | 2.5 ms |
+| one letter, then marks to be put in order | 0.05 ms | 1.0 ms | 0.05 ms | 0.8 ms |
+| a joiner between two runs of marks | 0.01 ms | 0.1 ms | 0.03 ms | 0.2 ms |
+| halves of pairs with a joiner between, refused | 0.01 ms | 0.09 ms | 0.02 ms | 0.2 ms |
 
-Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. Counting
-the bytes of a text of 2,048 takes at most 0.001 ms in the Java and 0.003 ms in the TypeScript. The
-marks grow faster than the text, the host's sort of them being quadratic, and are still within the
-cost of U+FDFA at 2,048. `violation` and `isNormalized` make the same sort and have no limit, so
-they carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take
-either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. The two
+checks of a length read a text of 2,048 in at most 0.002 ms in the Java and 0.005 ms in the
+TypeScript. The marks grow faster than the text, the host's sort of them being quadratic, and are
+still within the cost of U+FDFA at 2,048. `violation` and `isNormalized` make the same sort and have
+no limit, so they carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that
+alternate take either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 

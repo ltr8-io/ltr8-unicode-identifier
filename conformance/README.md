@@ -58,7 +58,7 @@ committed: 65 MB a port, and 6 MB more of one that has a parser of identifiers.
 
 The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port carries.
 
-`corpus.txt` is 19,057 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
+`corpus.txt` is 19,074 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
 `lengths.json` is 163 rows about a parser's lengths, written by hand, one object a line: the number

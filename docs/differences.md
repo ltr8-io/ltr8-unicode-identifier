@@ -28,7 +28,7 @@ It allows the level of such a text, and what a level admits of it, to differ onl
 the forced version are on the two sides of 16.0. Any other text that differed would be reported, as
 would the restricted character found in one.
 
-Of the 19,057 texts, those whose list of scripts differs, and in brackets those whose level or
+Of the 19,074 texts, those whose list of scripts differs, and in brackets those whose level or
 admission does:
 
 | Host | Forced 15.0  | Forced 15.1  | Forced 16.0  | Forced 17.0  | Forced 18.0  | Counted under the rule |
@@ -64,11 +64,11 @@ built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines
 seven properties over every code point. It allows nothing of the two profiles built on neither
 property, nor anything on hosts of any other version.
 
-A parser of identifiers differs in the same way, where both ports have one: the TypeScript's refuses
-the value at its first joiner, and the Java's reads it, or refuses it later. The rule allows that of
-the four profiles built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD`
-removing it, and requires it of each. It allows no parser whose four ways in disagree, and no
-refusal that carries a value equal to the text. The counts above are of ports that have none.
+A parser of identifiers differs in the same way: the TypeScript's refuses the value at its first
+joiner, and the Java's reads it, or refuses it later. The rule allows that of the four profiles
+built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD` removing it, and
+requires it of each. It allows no parser whose four ways in disagree, and no refusal that carries a
+value equal to the text. The counts above leave the parsers out.
 
 ## The host's rule
 
@@ -111,8 +111,7 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
 
 ### Of a parser of identifiers
 
-No port has one yet ([`parser.md`](parser.md)). These are the differences it is proposed with, and
-none changes an answer.
+[`parser.md`](parser.md) says what it answers, and none of these changes an answer.
 
 - **How a parser is made.** A builder in the Java; a record of options in the TypeScript.
 - **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
