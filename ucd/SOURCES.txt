@@ -32,4 +32,5 @@ https://www.unicode.org/Public/<version>/security/ from 17.0.0.
 18.0.0/PropList.txt                   https://www.unicode.org/Public/18.0.0/ucd/PropList.txt
 18.0.0/PropertyValueAliases.txt       https://www.unicode.org/Public/18.0.0/ucd/PropertyValueAliases.txt
 18.0.0/ScriptExtensions.txt           https://www.unicode.org/Public/18.0.0/ucd/ScriptExtensions.txt
+18.0.0/Scripts.txt                    https://www.unicode.org/Public/18.0.0/ucd/Scripts.txt
 18.0.0/confusables.txt                https://www.unicode.org/Public/18.0.0/security/confusables.txt
