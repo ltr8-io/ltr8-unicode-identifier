@@ -1,0 +1,587 @@
+"""What a parser of identifiers answers, worked out twice from the standards and from ``ucd/``.
+
+``scan`` goes through a text from the left, with Python's ``unicodedata`` for the forms. ``grammar``
+shares no rule with it: its forms are UAX #15's algorithm, its ``NFKC_Casefold`` the definition
+UAX #44 gives the property, its shape a regular expression written from UAX31-D1, and its joiner
+contexts the regular expressions of UTS #39 section 3.1.1.1. A character's properties are read from
+``ucd/``, and its decomposition is Python's, which no version changes for a character assigned.
+
+``judge`` answers where the two agree and stops where they do not. ``unstable`` says what in a case
+turns on the version of Unicode.
+"""
+
+from __future__ import annotations
+
+import functools
+import itertools
+import re
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+
+UCD = Path(__file__).resolve().parent.parent.parent / "ucd"
+NEWEST = "18.0"
+OLDEST = "15.0"
+VERSIONS = (OLDEST, "15.1", "16.0", "17.0", NEWEST)
+ZWNJ, ZWJ = 0x200C, 0x200D
+SIZE = 0x110000
+FORMS = ("NONE", "NFC", "NFD", "NFKC", "NFKD", "NFKC_CASEFOLD", "ASCII_CASEFOLD")
+BASES = ("XID", "ID", "ASCII", "NONE")
+REASONS = (
+    "EMPTY",
+    "NOT_START_CHARACTER",
+    "JOINER_OUT_OF_CONTEXT",
+    "MEDIAL_AFTER_MEDIAL",
+    "NOT_IDENTIFIER_CHARACTER",
+    "MEDIAL_AT_END",
+)
+DEFAULT_LENGTH, GREATEST_LENGTH = 256, 2048
+MARKS_IN_A_ROW = 30
+HANGUL_S, HANGUL_L, HANGUL_V, HANGUL_T = 0xAC00, 0x1100, 0x1161, 0x11A7
+HANGUL_LS, HANGUL_VS, HANGUL_TS = 19, 21, 28
+
+
+# The data files
+
+
+def newest(name: str) -> str:
+    """A file that ``ucd/`` holds at the newest version alone."""
+    return f"{NEWEST}.0/{name}"
+
+
+def rows(name: str):
+    with (UCD / name).open(encoding="utf-8-sig") as lines:
+        for line in lines:
+            data = line.split("#")[0].strip()
+            if data:
+                yield [cell.strip() for cell in data.split(";")]
+
+
+def span(cell: str) -> range:
+    first, _, last = cell.partition("..")
+    return range(int(first, 16), int(last or first, 16) + 1)
+
+
+@functools.cache
+def members(file: str, value: str) -> frozenset[int]:
+    """The code points a file gives a value in its second cell."""
+    return frozenset(itertools.chain(*(span(r[0]) for r in rows(file) if r[1] == value)))
+
+
+@functools.cache
+def values(file: str, default: str) -> dict[int, str]:
+    table = {c: r[1] for r in rows(file) for c in span(r[0]) if r[1] != default}
+    return _Defaulting(default, table)
+
+
+class _Defaulting(dict):
+    def __init__(self, default, table):
+        super().__init__(table)
+        self.default = default
+
+    def __missing__(self, key):
+        return self.default
+
+
+def category(c: int, version: str = NEWEST) -> str:
+    return values(f"{version}.0/DerivedGeneralCategory.txt", "Cn")[c]
+
+
+def has(name: str, version: str = NEWEST) -> frozenset[int]:
+    return members(f"{version}.0/DerivedCoreProperties.txt", name)
+
+
+def combining(c: int) -> int:
+    return int(values(newest("DerivedCombiningClass.txt"), "0")[c])
+
+
+def script(c: int) -> str:
+    return values(newest("Scripts.txt"), "Unknown")[c]
+
+
+@functools.cache
+def shaping() -> dict[int, str]:
+    return {int(r[0], 16): r[2] for r in rows(newest("ArabicShaping.txt"))}
+
+
+def joining(c: int) -> str:
+    return shaping().get(c) or ("T" if category(c) in ("Mn", "Me", "Cf") else "U")
+
+
+def vowel_dependent(c: int) -> bool:
+    return c in members(newest("IndicSyllabicCategory.txt"), "Vowel_Dependent")
+
+
+@functools.cache
+def folds() -> dict[int, str]:
+    out = {}
+    for r in rows(newest("DerivedNormalizationProps.txt")):
+        if r[1] == "NFKC_CF":
+            out.update(dict.fromkeys(span(r[0]), "".join(chr(int(h, 16)) for h in r[2].split())))
+    return out
+
+
+# A parser's options
+
+
+@dataclass(frozen=True)
+class Options:
+    """A parser's options, each with the default that ``../cases/README.md`` gives it."""
+
+    start_base: str = "XID"
+    continue_base: str = "XID"
+    start_add: str = ""
+    continue_add: str = ""
+    medial: str = ""
+    exclude: str = ""
+    normalization: str = "NFC"
+    min_length: int = 0
+    max_length: int = DEFAULT_LENGTH
+
+    def starts(self, c: int, version: str) -> bool:
+        return not holds(self.exclude, c) and (
+            holds(self.start_add, c) or in_base(self.start_base, "Start", c, version)
+        )
+
+    def continues(self, c: int, version: str) -> bool:
+        return not holds(self.exclude, c) and (
+            holds(self.continue_add, c) or in_base(self.continue_base, "Continue", c, version)
+        )
+
+    def joins(self, c: int) -> bool:
+        return holds(self.medial, c)
+
+
+def holds(text: str, c: int) -> bool:
+    return chr(c) in text
+
+
+def in_base(base: str, place: str, c: int, version: str) -> bool:
+    if base == "NONE" or (base == "ASCII" and c > 0x7F):
+        return False
+    return c in has(f"{'ID' if base == 'ID' else 'XID'}_{place}", version)
+
+
+def base_start(options: Options, version: str):
+    if options.start_base == "NONE":
+        return ()
+    if options.start_base == "ASCII":
+        return range(0x80)
+    return has(f"{options.start_base}_Start", version)
+
+
+def incoherent(options: Options, version: str = NEWEST) -> bool:
+    """Whether the profile is refused: ``../../docs/answers.md``, An incoherent profile."""
+    white = members(newest("PropList.txt"), "White_Space")
+    ignorable = has("Default_Ignorable_Code_Point")
+
+    def invisible(c: int) -> bool:
+        return c in ignorable or category(c) == "Cc" or (c in white and c != ord(" "))
+
+    medial = [ord(m) for m in options.medial]
+    added = map(ord, options.start_add + options.continue_add + options.medial)
+    candidates = itertools.chain(map(ord, options.start_add), base_start(options, version))
+    return (
+        not any(options.starts(c, version) for c in candidates)
+        or any(options.starts(m, version) or options.continues(m, version) for m in medial)
+        or any(map(invisible, added))
+    )
+
+
+def no_lengths(options: Options) -> bool:
+    return not (
+        0 <= options.min_length <= options.max_length and 1 <= options.max_length <= GREATEST_LENGTH
+    )
+
+
+# The first reading: from the left, with Python's forms
+
+
+def fold(text: str) -> str:
+    """D147's ``toNFKC_Casefold(NFD(text))``, by ``NFKC_CF``'s table."""
+    mapped = "".join(folds().get(ord(c), c) for c in unicodedata.normalize("NFD", text))
+    return unicodedata.normalize("NFC", mapped)
+
+
+def form_by_python(form: str, text: str) -> str:
+    if form == "NONE":
+        return text
+    if form == "ASCII_CASEFOLD":
+        return text.translate({c: c + 32 for c in range(ord("A"), ord("Z") + 1)})
+    return fold(text) if form == "NFKC_CASEFOLD" else unicodedata.normalize(form, text)
+
+
+def one_script(text: str) -> bool:
+    return len({script(ord(c)) for c in text} - {"Common", "Inherited"}) <= 1
+
+
+def permitted_by_scan(text: str, at: int, newer: bool) -> bool:
+    """Whether a joiner is in a context of UTS #39 3.1.1.1, ``newer`` taking A1 as 18.0 has it."""
+    types = [joining(ord(c)) for c in text]
+    cats = [category(ord(c)) for c in text]
+    classes = [combining(ord(c)) for c in text]
+    size = len(text)
+    ends = []
+    after = at + 1
+    if ord(text[at]) == ZWNJ:
+        left, right = at - 1, at + 1
+        while left >= 0 and types[left] == "T":
+            left -= 1
+        while not newer and right < size and types[right] == "T":
+            right += 1
+        if (
+            left >= 0
+            and right < size
+            and types[left] in "LD"
+            and types[right] in "RD"
+            and one_script(text[left : right + 1])
+        ):
+            return True
+        while after < size and cats[after] == "Mn" and classes[after]:
+            after += 1
+        if after < size and cats[after].startswith("L"):
+            ends.append(after + 1)
+    elif after == size or not vowel_dependent(ord(text[after])):
+        ends.append(after)
+    virama = at - 1
+    while ends and virama >= 0:
+        if classes[virama] == 9:
+            letter = virama - 1
+            while letter >= 0 and cats[letter] == "Mn":
+                letter -= 1
+            if letter >= 0 and cats[letter].startswith("L") and one_script(text[letter : ends[0]]):
+                return True
+        if cats[virama] != "Mn" or not classes[virama]:
+            return False
+        virama -= 1
+    return False
+
+
+def scan(options: Options, text: str, version: str, newer: bool) -> tuple:
+    """The answer of a well-formed text of an admitted length: its form, then from the left."""
+    value = form_by_python(options.normalization, text)
+    if not value:
+        return value, "EMPTY", 0
+    after_medial = False
+    for at, character in enumerate(value):
+        c = ord(character)
+        if at == 0:
+            if not options.starts(c, version):
+                return value, "NOT_START_CHARACTER", 0
+        elif options.continues(c, version):
+            if c in (ZWNJ, ZWJ) and not permitted_by_scan(value, at, newer):
+                return value, "JOINER_OUT_OF_CONTEXT", at
+            after_medial = False
+        elif options.joins(c):
+            if after_medial:
+                return value, "MEDIAL_AFTER_MEDIAL", at
+            after_medial = True
+        else:
+            return value, "NOT_IDENTIFIER_CHARACTER", at
+    if after_medial:
+        return value, "MEDIAL_AT_END", len(value) - 1
+    return value, None, None
+
+
+# The second reading: the algorithms and the expressions as the standards write them
+
+
+@functools.cache
+def decomposition(c: int, compatible: bool) -> tuple[int, ...]:
+    """A character's full decomposition: UAX #15, and the Unicode Standard's 3.12 for Hangul."""
+    s = c - HANGUL_S
+    if 0 <= s < HANGUL_LS * HANGUL_VS * HANGUL_TS:
+        final = (HANGUL_T + s % HANGUL_TS,) if s % HANGUL_TS else ()
+        rest = s // HANGUL_TS
+        return HANGUL_L + rest // HANGUL_VS, HANGUL_V + rest % HANGUL_VS, *final
+    parts = unicodedata.decomposition(chr(c)).split()
+    if parts and parts[0].startswith("<"):
+        parts = parts[1:] if compatible else []
+    if not parts:
+        return (c,)
+    return tuple(itertools.chain(*(decomposition(int(p, 16), compatible) for p in parts)))
+
+
+@functools.cache
+def primary_composites() -> dict[tuple[int, int], int]:
+    excluded = members(newest("DerivedNormalizationProps.txt"), "Full_Composition_Exclusion")
+    pairs = {}
+    for c in range(SIZE):
+        parts = unicodedata.decomposition(chr(c)).split()
+        if len(parts) == 2 and not parts[0].startswith("<") and c not in excluded:
+            pairs[int(parts[0], 16), int(parts[1], 16)] = c
+    return pairs
+
+
+def pair(a: int, b: int) -> int | None:
+    lead, vowel = a - HANGUL_L, b - HANGUL_V
+    if 0 <= lead < HANGUL_LS and 0 <= vowel < HANGUL_VS:
+        return HANGUL_S + (lead * HANGUL_VS + vowel) * HANGUL_TS
+    syllable, final = a - HANGUL_S, b - HANGUL_T
+    if (
+        0 <= syllable < HANGUL_LS * HANGUL_VS * HANGUL_TS
+        and syllable % HANGUL_TS == 0
+        and 0 < final < HANGUL_TS
+    ):
+        return a + final
+    return primary_composites().get((a, b))
+
+
+def form_by_algorithm(form: str, text: str) -> str:
+    """UAX #15's four forms: decompose, put the marks in order, compose."""
+    compatible = form in ("NFKC", "NFKD")
+    cps = [d for c in text for d in decomposition(ord(c), compatible)]
+    ordered: list[int] = []
+    for starter, group in itertools.groupby(cps, lambda c: combining(c) == 0):
+        run = list(group)
+        ordered.extend(run if starter else sorted(run, key=combining))
+    if form in ("NFD", "NFKD"):
+        return "".join(map(chr, ordered))
+    out: list[int] = []
+    starter_at = None
+    last = 0
+    for c in ordered:
+        ccc = combining(c)
+        blocked = starter_at is None or (last >= ccc and starter_at != len(out) - 1)
+        joined = None if blocked else pair(out[starter_at], c)
+        if joined is not None:
+            out[starter_at] = joined
+            continue
+        if ccc == 0:
+            starter_at = len(out)
+        out.append(c)
+        last = ccc
+    return "".join(map(chr, out))
+
+
+@functools.cache
+def fold_of(c: str) -> str:
+    """``NFKC_CF`` of a character as UAX #44 derives it: fold, normalize and remove what is default
+    ignorable, until nothing changes."""
+    ignorable = has("Default_Ignorable_Code_Point")
+    text = c
+    while True:
+        folded = form_by_algorithm("NFKC", form_by_algorithm("NFKD", text).casefold())
+        folded = "".join(x for x in folded if ord(x) not in ignorable)
+        if folded == text:
+            return text
+        text = folded
+
+
+def form_again(form: str, text: str) -> str:
+    if form == "NONE":
+        return text
+    if form == "ASCII_CASEFOLD":
+        return "".join(c.lower() if c.isascii() else c for c in text)
+    if form == "NFKC_CASEFOLD":
+        mapped = "".join(map(fold_of, form_by_algorithm("NFD", text)))
+        return form_by_algorithm("NFC", mapped)
+    return form_by_algorithm(form, text)
+
+
+# UTS #39 3.1.1.1's classes, each a character of a rendering, and its expressions over them. In the
+# conjunct's, V is a virama that is no nonspacing mark and v one that is; m is a nonspacing mark of
+# another class than 0, n one of class 0, L a letter, d a dependent vowel, j the joiner.
+A1 = re.compile("[LD]T*jT*[RD]")
+A1_OF_18 = re.compile("[LD]T*j[RD]")
+A2 = re.compile("L[mnvd]*[Vv][mv]*j[mv]*L")
+B = re.compile("L[mnvd]*[Vv][mv]*j")
+
+
+def conjunct(c: int) -> str:
+    if category(c).startswith("L"):
+        return "L"
+    mark = category(c) == "Mn"
+    if combining(c) == 9:
+        return "v" if mark else "V"
+    if mark:
+        return "m" if combining(c) else "n"
+    return "x"
+
+
+def permitted_by_expression(text: str, at: int, newer: bool) -> bool:
+    cursive = "".join(joining(ord(c)) for c in text)
+    cursive = cursive[:at] + "j" + cursive[at + 1 :]
+    syllable = "".join(conjunct(ord(c)) for c in text)
+    syllable = syllable[:at] + "j" + syllable[at + 1 :]
+    if ord(text[at]) == ZWNJ:
+        tried = [(A1_OF_18 if newer else A1, cursive), (A2, syllable)]
+    elif at + 1 < len(text) and vowel_dependent(ord(text[at + 1])):
+        return False
+    else:
+        tried = [(B, syllable)]
+    return any(
+        expression.fullmatch(rendering, first, last) and one_script(text[first:last])
+        for expression, rendering in tried
+        for first in range(at)
+        for last in range(at + 1, len(text) + 1)
+    )
+
+
+# UAX31-D1: Start Continue* (Medial Continue+)*, and the longest text that could still become one.
+D1 = re.compile("s[cj]*(?:m[cj]+)*")
+OPENING = re.compile("(?:s[cj]*(?:m[cj]+)*m?)?")
+AT_FAULT = {
+    "k": "JOINER_OUT_OF_CONTEXT",
+    "m": "MEDIAL_AFTER_MEDIAL",
+    "x": "NOT_IDENTIFIER_CHARACTER",
+}
+
+
+def grammar(options: Options, text: str, version: str, newer: bool) -> tuple:
+    value = form_again(options.normalization, text)
+
+    def place(at: int) -> str:
+        c = ord(value[at])
+        if at == 0:
+            return "s" if options.starts(c, version) else "x"
+        if options.continues(c, version):
+            if c in (ZWNJ, ZWJ):
+                return "j" if permitted_by_expression(value, at, newer) else "k"
+            return "c"
+        return "m" if options.joins(c) else "x"
+
+    places = "".join(map(place, range(len(value))))
+    if D1.fullmatch(places):
+        return value, None, None
+    reached = OPENING.match(places).end()
+    if reached < len(places):
+        return value, AT_FAULT[places[reached]] if reached else "NOT_START_CHARACTER", reached
+    return (value, "MEDIAL_AT_END", reached - 1) if places else (value, "EMPTY", 0)
+
+
+# The answer
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What a parser answers: the identifier, a reason, its index and the value the index is into,
+    or a constraint."""
+
+    value: str | None = None
+    reason: str | None = None
+    index: int | None = None
+    constraint: str | None = None
+
+
+def octets_of(text: str) -> int:
+    return len(text.encode("utf-8", "surrogatepass"))
+
+
+def length_refused(options: Options, length: int) -> Answer | None:
+    if length < options.min_length:
+        return Answer(constraint="min_length")
+    if length > options.max_length:
+        return Answer(constraint="max_length")
+    return None
+
+
+def ill_formed(index: int) -> Answer:
+    return Answer(
+        reason="NOT_IDENTIFIER_CHARACTER" if index else "NOT_START_CHARACTER", index=index
+    )
+
+
+def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True) -> Answer:
+    """What a parser of ``options`` answers of ``text``, with the sets of ``version`` and, where
+    ``newer``, A1 as UTS #39 has it from 18.0. It stops where the two readings part."""
+    refused = length_refused(options, octets_of(text))
+    if refused:
+        return refused
+    lone = next((i for i, c in enumerate(text) if 0xD800 <= ord(c) <= 0xDFFF), None)
+    if lone is not None:
+        return ill_formed(lone)
+    first = scan(options, text, version, newer)
+    second = grammar(options, text, version, newer)
+    if first != second:
+        raise ValueError(f"the readings part on {text!a} under {options}: {first} and {second}")
+    value, reason, index = first
+    if reason is None:
+        return Answer(value=value)
+    return Answer(reason=reason, index=index, value=value if value != text else None)
+
+
+def judge_octets(options: Options, octets: bytes) -> Answer:
+    """What it answers of octets that are no UTF-8: a refusal, of the length or of the first octet
+    that is part of no character."""
+    refused = length_refused(options, len(octets))
+    if refused:
+        return refused
+    try:
+        octets.decode("utf-8")
+    except UnicodeDecodeError as e:
+        return ill_formed(e.start)
+    raise ValueError(f"{octets.hex()} is UTF-8")
+
+
+# What turns on the version
+
+
+def noncharacter(c: int) -> bool:
+    return c & 0xFFFE == 0xFFFE or 0xFDD0 <= c <= 0xFDEF
+
+
+@functools.cache
+def character_unstable(c: int) -> str | None:
+    """What a character is in one version of Unicode carried here and not in another, or None. The
+    two joiners are the one exception, which the capability ``joiners`` marks."""
+    found = {category(c, v) for v in VERSIONS}
+    if len(found) > 1:
+        return f"U+{c:04X} has the categories {sorted(found)}"
+    if found == {"Cn"} and not noncharacter(c):
+        return f"U+{c:04X} is assigned in no version, and may be"
+    if c in (ZWNJ, ZWJ):
+        return None
+    for name in ("ID_Start", "ID_Continue", "XID_Start", "XID_Continue",
+                 "Default_Ignorable_Code_Point"):  # fmt: skip
+        # ``ucd/`` has the two ends. UAX #31's stability policy takes no character out of the first
+        # four again, so the ends suffice for them; the last is held at the ends alone.
+        if (c in has(name, OLDEST)) != (c in has(name)):
+            return f"U+{c:04X} is of {name} in one version and not in another"
+    return None
+
+
+def characters(options: Options, text: str) -> set[int]:
+    """Every character a case rests on: the options', the text's, its form's and those between."""
+    out = set(options.start_add + options.continue_add + options.medial + options.exclude + text)
+    if not any(0xD800 <= ord(c) <= 0xDFFF for c in text):
+        for form in ("NFD", "NFKD", options.normalization):
+            out |= set(form_by_python(form, text))
+    return {ord(c) for c in out if not 0xD800 <= ord(c) <= 0xDFFF}
+
+
+def marks_in_a_row(text: str) -> int:
+    longest = run = 0
+    for c in text:
+        run = run + 1 if combining(ord(c)) else 0
+        longest = max(longest, run)
+    return longest
+
+
+def rests_on_a_joiner(options: Options, text: str) -> bool:
+    """What marks the capability ``joiners``, from a case's content alone."""
+    return (
+        (holds(text, ZWNJ) or holds(text, ZWJ))
+        and options.continue_base in ("XID", "ID")
+        and options.normalization != "NFKC_CASEFOLD"
+    )
+
+
+def unstable(options: Options, text: str) -> str | None:
+    """What in a case turns on the version of Unicode, or on what a port is let answer otherwise."""
+    for c in sorted(characters(options, text)):
+        fault = character_unstable(c)
+        if fault:
+            return fault
+    if no_lengths(options) or incoherent(options):
+        return None
+    if octets_of(text) <= options.max_length:
+        long = marks_in_a_row(unicodedata.normalize("NFKD", text))
+        if long > MARKS_IN_A_ROW:
+            return f"{long} marks in a row, which golang.org/x/text cuts"
+    answer = judge(options, text)
+    if judge(options, text, newer=False) != answer:
+        return "it rests on A1 of UTS #39 3.1.1.1 as one version has it and another has not"
+    if not rests_on_a_joiner(options, text) and judge(options, text, OLDEST) != answer:
+        return "it rests on a joiner that is XID_Continue from 15.1, and is not marked so"
+    return None

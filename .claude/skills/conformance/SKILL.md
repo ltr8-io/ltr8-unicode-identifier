@@ -63,6 +63,12 @@ A rule is never added to make a run pass.
 A defect the comparison missed, found some other way, becomes a text: added in `corpus.mjs`, at the
 end, with `node conformance/corpus.mjs` to regenerate. The comparison then holds every port to it.
 
+A defect of the parser of identifiers becomes a stated case too, which each port's own test then
+reads: added in `conformance/tools/write_cases.py`, at the end of its group, where its answer is one
+from Unicode 15.0 to 18.0.
+[`conformance/cases/README.md`](../../../conformance/cases/README.md) says how its answer is worked
+out. It is never copied from a port.
+
 ## 5. A new driver
 
 `conformance/README.md`, A driver. It is done when the comparison passes against the other ports,

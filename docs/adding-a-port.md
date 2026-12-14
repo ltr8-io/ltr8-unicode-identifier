@@ -6,9 +6,10 @@ platform answers them.
 **A new port is written from this repository**: the contract, which is [`answers.md`](answers.md)
 and [`parser.md`](parser.md), the names in [`surface.md`](surface.md), the differences in
 [`differences.md`](differences.md), and the standards they name. No port is the reference, and no
-answer is taken from another port's code. The driver of another port, in `conformance/drivers/`, is
-this repository's and may be read. A question that these do not answer is an issue here, and is
-answered here for every port.
+answer is taken from another port's code. The cases of the parser, in
+[`conformance/cases/`](../conformance/cases/README.md), are the contract's too. The driver of
+another port, in `conformance/drivers/`, is this repository's and may be read. A question that these
+do not answer is an issue here, and is answered here for every port.
 
 ## Before any code
 
@@ -88,12 +89,32 @@ issues, the wiki and Projects off, the creation of pull requests restricted to c
 `main` protected so that it takes only a pull request whose CI jobs passed. Its package's issues
 URL is this repository's.
 
+## Joining the suite
+
+The port has a test that reads every case of
+[`conformance/cases/`](../conformance/cases/README.md) and asks it of its parser, its reader. That
+README is all that its author needs.
+
+- It reads the suite at a commit of this repository, pinned by its full SHA in the port: the pin
+  that its tables are generated from. A script of the port fetches it, in CI as on a desk. A suite
+  that was not fetched fails the test.
+- It runs on every host that the port's CI has. It skips no case but those of a capability the port
+  declares it lacks there. The declaration is a row of [`differences.md`](differences.md),
+  Capability declarations.
+- It asserts how many cases it ran and how many it skipped.
+- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant` makes the
+  copy, and the contract's section The tools has the command.
+- The port's own tests hold what no case states: every question but the parser's, by
+  [`answers.md`](answers.md), and what the cases leave out, which their README lists.
+
+The cases are of the parser. Nothing here states an answer of a profile's violation, a skeleton, a
+level or a collision with its text, so those wait for the comparison.
+
 ## Joining the comparison
 
-This repository has no stated cases. What holds a port to the others is the comparison, which runs
-two ports or more on hosts of one Unicode version, on a desk and in no port's CI. Until its driver
-runs, a port is held by its own tests of [`answers.md`](answers.md) and [`parser.md`](parser.md)
-alone, so its writer writes the driver early.
+The comparison runs two ports or more on hosts of one Unicode version, on a desk and in no port's
+CI. The port's writer writes the port and its reader. Its driver, and what the comparison lacks for
+it, are written here once the port is.
 
 1. A driver, `conformance/drivers/<language>/`, that answers what
    [`conformance/README.md`](../conformance/README.md) lists, as it says to write it. It calls the
@@ -108,7 +129,8 @@ Every difference found is one of three: a defect in the new port, a defect in an
 an issue, or a deliberate one, which is an entry of [`differences.md`](differences.md) with its rule
 in `compare.mjs`.
 
-**A port is one of the ports when the comparison ends `0`.**
+**A port is one of the ports when its reader passes every case it is asked, and the comparison ends
+`0`.**
 
 ## Joining the project
 

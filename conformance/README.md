@@ -1,7 +1,20 @@
 # Conformance
 
-The same questions asked of every port, on hosts of one Unicode version, and the answers compared.
-It is what "the ports agree" means, and it has found what reading two ports side by side had not.
+Two things hold a port to its answers.
+
+- **The stated cases**, [`cases/`](cases/README.md), are of the parser of identifiers alone: a text
+  and the answer, worked out from the standards. Each port's own test reads them, on every host it
+  has, with no other port beside it. [`tools/`](tools/) writes and checks them.
+- **The comparison** is of everything else too: the same questions asked of every port, on hosts of
+  one Unicode version, and the answers compared. It says where two ports differ.
+
+The rest of this page is the comparison. Together they are what "the ports agree" means.
+
+```bash
+python3 conformance/tools/check.py   # the cases, with no port: their form, and every answer again
+```
+
+The comparison has found what reading two ports side by side had not.
 
 ```bash
 conformance/run.sh                   # every port under drivers/
@@ -222,4 +235,5 @@ naming it, added together.
 
 A mistake every port shares, a behaviour outside the corpus, and anything on a host of a version
 not run. It says that two ports differ, and not which is right. It is run with another port beside
-it, so a port's own CI does not run it. See the issues labelled `conformance`.
+it, so a port's own CI does not run it. The stated cases answer the first and the last of these for
+the parser, and for nothing else. See the issues labelled `conformance`.

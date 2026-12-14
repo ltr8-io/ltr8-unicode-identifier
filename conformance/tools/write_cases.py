@@ -1,0 +1,665 @@
+"""Writes the suite's families into ``../cases/`` and its disputed cases into ``../disputed/``.
+
+usage: write_cases.py [--check]
+
+Every answer is ``judge.py``'s, which works each out twice and stops where the two part. A case is
+written only where its answer is the same from Unicode 15.0 to 18.0, or, for one that rests on a
+joiner, from 15.1. No answer is a port's.
+
+``--check`` writes nothing, and exits 1 if a file differs from what this script would write.
+"""
+
+from __future__ import annotations
+
+import itertools
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import judge  # noqa: E402
+import ltr8cases as lc  # noqa: E402
+
+XID, ID, ASCII, NONE = judge.BASES
+CASEFOLD = "NFKC_CASEFOLD"
+ASCII_ONLY = {"start_base": ASCII, "continue_base": ASCII}
+BARE = {"start_base": NONE, "continue_base": NONE}
+BY_ID = {"start_base": ID, "continue_base": ID}
+DOTTED = {"medial": "-."}
+SPACED = {"medial": " ", "normalization": "NONE"}
+
+
+class Writer:
+    def __init__(self):
+        self.families: list[lc.Family] = []
+        self.counters: dict[str, int] = {}
+        self.asked: dict[str, str] = {}
+
+    def family(self, name: str, about: str) -> None:
+        self.families.append(lc.Family(name, about, []))
+
+    def add(self, group: str, case: dict) -> None:
+        family = self.families[-1]
+        question = repr([case.get(k) for k in ("options", "input", "octets")])
+        if question in self.asked:
+            raise ValueError(f"{family.name}.{group}: {self.asked[question]} asks the same")
+        key = f"{family.name}.{group}"
+        self.counters[key] = self.counters.get(key, 0) + 1
+        self.asked[question] = f"{key}.{self.counters[key]}"
+        family.cases.append({"id": self.asked[question], "format": "identifier", **case})
+
+    def read(self, group: str, text: str, **options) -> None:
+        """A case of a text, whose answer is worked out, and refused if it is no stable one."""
+        made = judge.Options(**options)
+        fault = judge.unstable(made, text)
+        if fault or judge.no_lengths(made) or judge.incoherent(made):
+            raise ValueError(f"{group}: {text!a} under {options}: {fault or 'no parser'}")
+        case = {**stated(options), "input": lc.text(text)}
+        self.add(group, {**case, **answer(judge.judge(made, text))})
+
+    def reads(self, group: str, texts, **options) -> None:
+        for text in texts:
+            self.read(group, text, **options)
+
+    def octets(self, group: str, octets: bytes, **options) -> None:
+        answered = answer(judge.judge_octets(judge.Options(**options), octets))
+        self.add(group, {**stated(options), "octets": octets.hex(), **answered})
+
+    def refuse(self, group: str, *, lengths: bool = False, **options) -> None:
+        """Options that make no parser: for their lengths alone, or for their profile alone."""
+        made = judge.Options(**options)
+        fault = judge.unstable(made, "")
+        if fault or judge.no_lengths(made) is not lengths or judge.incoherent(made) is lengths:
+            raise ValueError(f"{group}: {options}: {fault or 'a parser, or refused for another'}")
+        self.add(group, {**stated(options), "refused": {"options": True}})
+
+
+def stated(options: dict) -> dict:
+    texts = ("start_add", "continue_add", "medial", "exclude")
+    held = {k: lc.text(v) if k in texts else v for k, v in options.items()}
+    return {"options": held} if held else {}
+
+
+def answer(a: judge.Answer) -> dict:
+    if a.constraint:
+        return {"refused": {"constraint": a.constraint}}
+    if a.reason is None:
+        return {"accepted": a.value}
+    refused = {"reason": a.reason, "index": a.index}
+    if a.value is not None:
+        refused["value"] = a.value
+    return {"refused": refused}
+
+
+# The families
+
+
+def shapes(w: Writer) -> None:
+    w.family(
+        "shapes",
+        "Every text to three characters over one that starts, one that only continues, a medial"
+        " one and one of none.",
+    )
+    for size in range(4):
+        for text in itertools.product("a1-!", repeat=size):
+            w.read(f"of-{size}", "".join(text), medial="-")
+
+
+def properties(w: Writer) -> None:
+    w.family(
+        "properties",
+        "Characters that start an identifier, only continue one or do neither, by XID and by ID,"
+        " in scripts and categories of many kinds.",
+    )
+    starts = (
+        "aZ\u00aa\u00b5\u00ba\u00e9\u01c0\u02bc\u0391\u03c9\u0414\u0531\u05d0\u0627\u0915\u0e01\u0e40\u10d0\u1100"
+        "\u13a0\u1401\u16ee\u1780\u2118\u212e\u2160\u3005\u3007\u3042\u30a2\u3105\u4e00\u9fff\ua000\uac00\ud7a3"
+        "\U00010000\U00010400\U0001d400\U00020000\U0002f800\U00011f12"
+    )
+    w.reads("start", starts, normalization="NONE")
+    only_continue = (
+        "09_\u00b7\u0300\u0387\u0660\u0903\u0966\u0e31\u0e50\u1369\u19da\u203f\u2040\u20d0\u3099\ufe00\uff10"
+        "\U00011f41\U0001d7ce\U0001e8d0\U000e0100"
+    )
+    for c in only_continue:
+        w.read("continue-first", c, normalization="NONE")
+    for c in only_continue:
+        w.read("continue", "a" + c, normalization="NONE")
+    neither = (
+        "\u0000\u0009\u000a\u0020!$-.\u007f\u0085\u00a0\u00a7\u00ad\u00d7\u037e\u0488\u055a\u061c\u06dd"
+        "\u2028\u2044\u2060\u20ac\u2190\u2460\u2e2f\u3000\u303f\ue000\ufe73\ufeff\ufffd\uffff\U0001f600"
+        "\U0001ffff\U000e0001\U0010ffff"
+    )
+    for c in neither:
+        w.read("neither-first", c, normalization="NONE")
+    for c in neither:
+        w.read("neither", "a" + c, normalization="NONE")
+    # ID has the characters whose compatibility forms are no identifier, and XID leaves them out.
+    for c in "\u037a\u0e33\u0eb3\u309b\u309c\ufc5e\ufdfa\ufe70\ufe7e\uff9e\uff9f":
+        for name, options in (("id", BY_ID), ("xid", {})):
+            w.read(f"{name}-first", c, normalization="NONE", **options)
+            w.read(name, "a" + c, normalization="NONE", **options)
+
+
+def profiles(w: Writer) -> None:
+    w.family(
+        "profiles",
+        "The bases, the additions, the medial characters and the exclusions of a profile, alone"
+        " and together.",
+    )
+    probes = ("a", "Z", "_", "a_", "a1", "1a", "\u00e9", "a\u00e9", "a\u0301", "")
+    w.reads("ascii", probes, normalization="NONE", **ASCII_ONLY)
+    w.reads("ascii-start", ("a\u00e9", "\u00e9a", "a1", "_a"), start_base=ASCII)
+    w.reads(
+        "ascii-continue", ("a\u00e9", "\u00e9a", "\u00e91", "\u00e9\u00e9"), continue_base=ASCII
+    )
+    w.reads("id-start", ("\u309ba", "a\u309b"), start_base=ID)
+    w.reads("id-continue", ("\u309ba", "a\u309b"), continue_base=ID)
+    w.reads("bare", ("$", "$$", "$0", "0", "a", "$a", ""), start_add="$", continue_add="$0", **BARE)
+    # A character added to one place is not added to the other.
+    w.reads("start-only", ("$", "$a", "$$", "a$"), start_add="$")
+    w.reads("start-only-bare", ("$", "$$"), start_add="$", **BARE)
+    w.reads("continue-only", ("$", "a$", "a$b", "a$$", "$a"), continue_add="$")
+    w.reads("start-underscore", ("_", "__", "_1", "a_"), start_add="_")
+    w.reads("start-digit", ("1", "1a", "\u0661"), start_add="1")
+    w.reads("start-space", (" ", " a", "a ", "  "), start_add=" ")
+    w.reads("continue-space", (" ", "a ", "a  b", " a"), continue_add=" ")
+    emoji = "\U0001f600"
+    w.reads("astral-start", (emoji, emoji + "a", "a" + emoji, "\U0001f601"), start_add=emoji)
+    w.reads("astral-continue", ("a" + emoji, emoji, "a\U0001f601"), continue_add=emoji)
+    w.reads(
+        "astral-medial",
+        (f"a{emoji}b", f"a{emoji}", f"a{emoji}{emoji}b", f"\U00020000{emoji}\U00020000!"),
+        medial=emoji,
+    )
+    # A list is the set of its characters: neither its order nor a repetition counts.
+    w.reads("set", ("a.b", "a-b", "a-.b"), medial="-.-")
+    w.reads("set-again", ("a.b", "a-b", "a-.b"), medial=".-")
+    # An exclusion is taken from a base and from an addition, and not from the medial characters.
+    w.reads("exclude", ("a", "ba", "b", "bc"), exclude="a")
+    w.reads("exclude-continue", ("a_b", "a", "_"), exclude="_")
+    w.reads("exclude-added", ("$", "a$", "a"), start_add="$", continue_add="$", exclude="$")
+    w.reads(
+        "exclude-to-medial", ("a\u00b7b", "a\u00b7", "\u00b7a"), medial="\u00b7", exclude="\u00b7"
+    )
+    w.reads("exclude-astral", ("\U00020000", "a\U00020000", "\U00020001"), exclude="\U00020000")
+    # Added already, so that the addition changes nothing.
+    w.reads("added-twice", ("a", "ba", "1"), start_add="a", continue_add="1a")
+    w.reads("medials", ("a.b-c", "a.-b", "a.b.c-", ".a", "a..b", "a-1", "a-_"), **DOTTED)
+    w.reads("medial-space", ("a b", "a  b", " a", "a ", "a b c"), **SPACED)
+    w.reads("medial-letter", ("a\u2019b", "a\u2019", "a'b"), medial="\u2019")
+
+
+def forms(w: Writer) -> None:
+    w.family(
+        "forms",
+        "The value each of the seven forms makes of a text: composed and decomposed characters,"
+        " marks to put in order, Hangul, compatibility forms and case folding.",
+    )
+    texts = {
+        "composed": "\u00e9\u00e8",
+        "decomposed": "e\u0301",
+        "order": "q\u0307\u0323",
+        "order-blocked": "a\u0323\u0302\u0301",
+        "singleton": "\u212b\u2126\u212a",
+        "excluded": "\u0958",
+        "four-part": "\u1fa7",
+        "hangul": "\ud55c\uae00",
+        "jamo": "\u1112\u1161\u11ab\u1100\u1173\u11af",
+        "lv-and-t": "\uac00\u11a8",
+        "astral-marks": "\U000110a5\U000110ba",
+        "astral-compatible": "\U0001d400\U0001d7d9",
+        "astral-ideograph": "\U0002f800a",
+        "ligature": "\ufb01\ufb05",
+        "full-width": "\uff21\uff42\uff11",
+        "half-width": "\uff76\uff9e",
+        "square": "\u3316",
+        "superscript": "x\u00b2",
+        "roman": "\u2163",
+        "capitals": "ABC",
+        "mixed-case": "a\u00c9Z_",
+        "sharp-s": "stra\u00dfe\u1e9e",
+        "long-s": "\u017f\u1e9b",
+        "sigma": "\u03a3\u03c3\u03c2",
+        "dotted-i": "\u0130",
+        "dotless-i": "\u0131I",
+        "apostrophe-n": "\u0149",
+        "iota-subscript": "\u03b1\u0345\u0301",
+        "iota-subscript-spelled-otherwise": "\u03b1\u0301\u0345",
+        "cherokee-small": "\uab70\u13f8",
+        "cherokee-capital": "\u13a0\u13f0",
+        "georgian-capital": "\u1c90",
+        "deseret": "\U00010400\U00010428",
+        "ignorable": "a\u034fb\ufe0f",
+    }
+    for form in judge.FORMS:
+        for name, text in texts.items():
+            w.read(f"{form.lower().replace('_', '-')}.{name}", text, normalization=form)
+
+
+def values(w: Writer) -> None:
+    w.family(
+        "values",
+        "Texts that a form changes and the profile refuses: the index is into the value the"
+        " refusal carries, and there is none where the form changed nothing.",
+    )
+    w.reads(
+        "nfc",
+        ("e\u0301!", "!e\u0301", "e\u0301e\u0301!", "\u0958!", "\u00e9!", "\U000110a5\U000110ba!"),
+    )
+    w.reads("nfc-mark-first", ("\u0323\u0307a", "\u0307\u0323a", "\u0344"))
+    w.reads("nfd", ("\u00e9!", "!\u00e9", "e\u0301!", "\uac01!"), normalization="NFD")
+    w.reads(
+        "nfkc",
+        (
+            "a\ufdfa",  # a letter's eighteen characters, a space among them
+            "\ufdfa!",
+            "\ufb01!",
+            "\ufb01-",
+            "a\u3000b",
+            "a b",
+            "\u00a8",
+            "\u037a",
+            "\u00bd",
+            "a\u00bd",
+            "\u2460a",
+            "\U0001d7d9a",
+            "\U0001d400\u2047",
+        ),
+        normalization="NFKC",
+    )
+    w.reads("nfkd", ("\ufb01\u00e9!", "\u309b", "a\u2025"), normalization="NFKD")
+    w.reads(
+        "medial-made",
+        (
+            "a\uff0eb",
+            "a\uff0e",
+            "a\uff0e.b",
+            "\uff0ea",
+            "a\u2025b",
+            "a\u2024b",
+            "a\ufe52\ufe63b",
+            "a..b",
+        ),
+        normalization="NFKC",
+        medial=".-",
+    )
+    w.reads(
+        "empty-made", ("\u00ad", "\u200b\u2060\ufeff", "\u034f\ufe0f", ""), normalization=CASEFOLD
+    )
+    w.reads(
+        "shorter",
+        ("\u00ad1", "a\u00ad!", "\u00ad\u00ada\u00ad-", "a\u200d!", "\u200ca\u200c"),
+        normalization=CASEFOLD,
+    )
+    w.reads(
+        "folded", ("A!", "\u00c9\u00df!", "\u0130!", "1A", "a!", "\u1e9e-a"), normalization=CASEFOLD
+    )
+    w.reads(
+        "ascii-folded", ("A!", "\u00c9!", "\u00c9A!", "a!", "1A"), normalization="ASCII_CASEFOLD"
+    )
+    # The profile is asked of the value, so a set that holds what the form never leaves admits nothing.
+    w.reads("set-of-capitals", ("a", "A", "Aa"), exclude="a", normalization="ASCII_CASEFOLD")
+    w.reads(
+        "set-of-composed", ("e\u0301", "\u00e9", "\u00e9a"), exclude="\u00e9", normalization="NFD"
+    )
+    w.reads("set-of-mark", ("e\u0301", "\u00e9", "q\u0301"), exclude="\u0301")
+    w.reads("medial-before-end", ("e\u0301-", "e\u0301--e", "e\u0301-e\u0301"), medial="-")
+
+
+def joiners(w: Writer) -> None:
+    w.family(
+        "joiners",
+        "U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every"
+        " version from 15.1 has the contexts.",
+    )
+    # A1, a ZWNJ between two letters that would join. The figures' words, then each joining type.
+    w.read("a1", "\u0646\u0627\u0645\u0647\u200c\u0627\u06cc")
+    for before, after in itertools.product("\u0628\u0627\u0621", repeat=2):
+        w.read("a1-types", f"{before}\u200c{after}")
+    # U+A872, of Phags-pa, joins to the left alone, and U+A840 on both sides.
+    for pair in ("\ua872\u200c\ua840", "\ua840\u200c\ua872", "\ua872\u200c\ua873"):
+        w.read("a1-types", pair)
+    w.reads(
+        "a1-marks-before",
+        ("\u0628\u064e\u200c\u0628", "\u0628\u064e\u0651\u200c\u0627", "\u0627\u064e\u200c\u0628"),
+    )
+    w.reads("a1-no-neighbour", ("\u0628\u200c", "\u0628\u200c!", "\u0628\u200c1", "a\u200c\u0628"))
+    w.reads(
+        "a1-scripts",
+        ("\u0628\u200c\u0712", "\u0712\u200c\u0628", "\u0712\u200c\u0712", "\u0640\u200c\u0712"),
+    )
+    w.reads("a1-not-zwj", ("\u0628\u200d\u0628", "\u0628\u064e\u200d\u0628"))
+    # A2, a ZWNJ after a virama and before a letter.
+    w.read("a2", "\u0d26\u0d43\u0d15\u0d4d\u200c\u0d38\u0d3e\u0d15\u0d4d\u0d37\u0d3f")
+    w.reads(
+        "a2-marks",
+        (
+            "\u0915\u094d\u200c\u0937",
+            "\u0915\u093c\u094d\u200c\u0937",
+            "\u0915\u094d\u0951\u200c\u0937",
+            "\u0915\u094d\u200c\u0951\u0937",
+            "\u0915\u0941\u094d\u200c\u0937",
+            "\u0915\u094d\u0941\u200c\u0937",
+            "\u0915\u094d\u200c\u0941\u0937",
+        ),
+    )
+    w.reads(
+        "a2-no-neighbour",
+        (
+            "\u0915\u094d\u200c",
+            "\u0915\u094d\u200c1",
+            "\u0915\u094d\u200c\u0966",
+            "\u0915\u200c\u0937",
+            "\u093e\u094d\u200c\u0937",
+        ),
+    )
+    w.reads(
+        "a2-scripts",
+        ("\u0915\u094d\u200c\u0995", "\u0915\u094d\u200ca", "\u0995\u09cd\u200c\u0995"),
+    )
+    # B, a ZWJ after a virama and not before a vowel sign.
+    w.read("b", "\u0dc1\u0dca\u200d\u0dbb\u0dd3\u0dbd\u0d82\u0d9a\u0dcf")
+    w.reads(
+        "b-marks",
+        (
+            "\u0915\u094d\u200d",
+            "\u0915\u094d\u200d\u0937",
+            "\u0915\u093c\u094d\u200d\u0937",
+            "\u0915\u094d\u0951\u200d\u0937",
+            "\u0915\u0941\u094d\u200d",
+            "\u0915\u094d\u0941\u200d",
+        ),
+    )
+    w.reads(
+        "b-vowel",
+        ("\u0915\u094d\u200d\u093f", "\u0915\u094d\u200d\u0941", "\u0915\u094d\u200d\u0951"),
+    )
+    w.reads(
+        "b-no-neighbour", ("\u0915\u200d", "\u0915\u200d\u0937", "a\u200db", "\u093e\u094d\u200d")
+    )
+    w.reads("b-scripts", ("\u0915\u09cd\u200d", "\u0915\u094d\u200d\u0995", "\u0915\u094d\u200da"))
+    # A virama that is a spacing mark, as Kawi's is, is one all the same, and no mark of the run.
+    w.reads(
+        "spacing-virama",
+        (
+            "\U00011f12\U00011f41\u200d\U00011f13",
+            "\U00011f12\U00011f41\u200c\U00011f13",
+            "\U00011f12\U00011f41\U00011f41\u200d",
+            # The joiner's context begins at the first virama, and not at the nearest.
+            "\U00011f12\U00011f41\U00011f42\u200d",
+            "\U00011f12\U00011f41\U00011f42\u200c\U00011f13",
+        ),
+    )
+    w.reads(
+        "two",
+        (
+            "\u0915\u094d\u200d\u200c",
+            "\u0915\u094d\u200c\u200d",
+            "\u0915\u094d\u200d\u0937\u200d",
+            "\u0628\u200c\u200c\u0628",
+        ),
+    )
+    # The context is asked of the value, and the index is into it.
+    w.reads("in-value", ("\u0958\u094d\u200d\u0937", "\u0958\u200d\u0937", "e\u0301\u200d"))
+    w.reads("in-value-nfkc", ("\ufe91\u200c\ufe91", "\ufb01\u200c"), normalization="NFKC")
+    w.reads(
+        "no-form", ("\u0915\u094d\u200d\u0937", "\u0915\u200d\u0937"), normalization="NONE", **BY_ID
+    )
+    w.reads(
+        "medial-around",
+        ("\u0915\u094d\u200d-\u0937", "\u0915-\u200d\u0937", "a-\u200db"),
+        medial="-",
+    )
+
+
+def not_joiners(w: Writer) -> None:
+    w.family(
+        "no-joiners",
+        "U+200C and U+200D where no context is asked: before an identifier, under a base that has"
+        " neither, and in a form that removes them.",
+    )
+    w.reads("ascii", ("a\u200db", "a\u200c", "\u200da", "ab\u200c\u200d"), **ASCII_ONLY)
+    w.reads("bare", ("$\u200c", "\u200d"), start_add="$", **BARE)
+    w.reads(
+        "folded",
+        ("a\u200db", "\u0628\u200c\u0628", "\u0915\u094d\u200d\u0937", "\u200c\u200d", "\u200c1"),
+        normalization=CASEFOLD,
+    )
+
+
+def lengths(w: Writer) -> None:
+    w.family(
+        "choice-lengths",
+        "A text's length in octets of its UTF-8 at each edge of the default, of the greatest and"
+        " of lengths between, in characters of one octet to four.",
+    )
+    # A letter of each size: one octet, two, three and four.
+    letters = {1: "a", 2: "\u0436", 3: "\u4e00", 4: "\U00020000"}
+    w.reads("default", ("a" * n for n in (255, 256, 257, 2048, 2049)))
+    for size, letter in letters.items():
+        if size == 1:
+            continue
+        most = 256 // size
+        w.read(f"default-{size}", letter * most + "a" * (256 - most * size))
+        w.read(f"default-{size}", letter * most + "a" * (257 - most * size))
+        w.read(f"default-{size}", letter * (most + 1))
+    for greatest in (1, 2, 3, 4, 5, 255, 257, 1024, 2047, 2048):
+        w.read(f"greatest-{greatest}", "a" * greatest, max_length=greatest)
+        w.read(f"greatest-{greatest}", "a" * (greatest + 1), max_length=greatest)
+    for size, letter in letters.items():
+        if size == 1:
+            continue
+        w.read(f"one-of-{size}", letter, max_length=size)
+        w.read(f"one-of-{size}", letter, max_length=size - 1)
+        w.read(f"one-of-{size}", letter, min_length=size)
+        w.read(f"one-of-{size}", letter, min_length=size + 1)
+        most = 2048 // size
+        w.read(f"upper-{size}", letter * most + "a" * (2048 - most * size), max_length=2048)
+        w.read(f"upper-{size}", letter * most + "a" * (2049 - most * size), max_length=2048)
+    w.reads("least", ("", "a", "ab", "abc"), min_length=2)
+    w.read("least-of-none", "", min_length=0)
+    w.read("least-of-one", "", min_length=1)
+    w.read("least-of-one", "a", min_length=1)
+    w.reads("least-of-default", ("a" * 255, "a" * 256, "a" * 257), min_length=256)
+    w.reads("exact", ("abc", "abcd", "abcde"), min_length=4, max_length=4)
+    w.reads("exact-upper", ("a" * 2047, "a" * 2048, "a" * 2049), min_length=2048, max_length=2048)
+    # The length is judged first, whatever the text holds.
+    w.reads("before-the-text", ("1", "12", "1234", "!!!!"), min_length=2, max_length=3)
+    w.reads("before-the-text-default", ("1" * 256, "1" * 257, "a" * 255 + "!", "a" * 256 + "!"))
+    # It is of the text, and not of the value that its form makes.
+    w.reads("not-the-value", ("e\u0301" * 85, "e\u0301" * 86))
+    w.reads("not-the-value-longer", ("\u3316" * 85, "\u3316" * 86), normalization="NFKC")
+    w.reads(
+        "not-the-value-shorter",
+        ("a" + "\u00ad" * 127, "a" + "\u00ad" * 128),
+        normalization=CASEFOLD,
+    )
+    w.read("not-the-value-small", "e\u0301", max_length=2)
+    w.read("not-the-value-small", "e\u0301", min_length=3)
+    w.read("not-the-value-grown", "\u00e9", max_length=2, normalization="NFD")
+    w.read("not-the-value-grown", "\ufdfa", max_length=3, normalization="NFKC")
+    w.read("not-the-value-emptied", "\u00ad", min_length=2, normalization=CASEFOLD)
+    w.reads("marks", ("q" + "\u0316" * 30,))
+
+
+def surrogates(w: Writer) -> None:
+    w.family(
+        "choice-surrogates",
+        "Texts that hold a lone surrogate, refused at the first of them whatever the profile and"
+        " its form would make of the text.",
+    )
+    high, low = chr(0xD835), chr(0xDC00)
+    w.reads("first", (high, low, high + "a", low + "a", chr(0xD800), chr(0xDBFF), chr(0xDFFF)))
+    w.reads(
+        "later", ("a" + high, "a" + low, "ab" + low + "c", "\U00020000" + high, "\U0001f600" + low)
+    )
+    w.reads("reversed", (low + high, "a" + low + high))
+    # Before anything that the profile refuses, which stands earlier or later.
+    w.reads("before-the-profile", ("1" + high, "!" + low, "a!" + high, "--" + low, high + "!"))
+    w.read("before-the-form", "e\u0301" + high)
+    w.read("before-the-form", "e\u0301!" + low)
+    # What a form removes may have kept two halves apart.
+    w.reads(
+        "halves",
+        (f"{high}\u200c{low}", f"a{high}\u00ad{low}", f"{high}\u200d{low}!", f"\u00ad{high}"),
+        normalization=CASEFOLD,
+    )
+    for form in judge.FORMS:
+        if form not in ("NFC", CASEFOLD):
+            w.read("each-form", "A" + high, normalization=form)
+    # A profile that adds one is made, and its parser refuses it all the same.
+    w.read("added", high, start_add=high)
+    w.read("added", "a" + high, continue_add=high)
+    w.read("added", f"a{high}b", medial=high)
+    w.read("excluded", "a" + high, exclude=high)
+    # One counts three octets, and the length is judged first.
+    w.read("length", high, max_length=3)
+    w.read("length", high, max_length=2)
+    w.read("length", high, min_length=4)
+    w.read("length", "a" + low * 85)
+    w.read("length", "ab" + low * 85)
+
+
+def octets(w: Writer) -> None:
+    w.family(
+        "choice-octets",
+        "Octets that are no UTF-8, refused at the first that is part of no character.",
+    )
+    e = b"\xc3\xa9"
+    bad = {
+        "continuation": b"\x80",
+        "overlong": b"\xc0\xaf",
+        "overlong-three": b"\xe0\x80\xaf",
+        "surrogate": b"\xed\xa0\x80",
+        "surrogate-pair": b"\xed\xa0\xb5\xed\xb0\x80",
+        "past-the-last": b"\xf4\x90\x80\x80",
+        "never": b"\xff",
+        "cut-two": b"\xc3",
+        "cut-three": b"\xe4\xb8",
+        "cut-four": b"\xf0\xa0\x80",
+    }
+    for name, run in bad.items():
+        w.octets(name, run)
+        w.octets(name, b"a" + run)
+        w.octets(name, e + run + b"a")
+    w.octets("before-the-profile", b"1!\xff")
+    w.octets("before-the-form", b"e\xcc\x81!\xff")
+    w.octets("replacement-added", b"a\xff", continue_add="\ufffd")
+    w.octets("folded", b"\xc2\xad\xff", normalization=CASEFOLD)
+    w.octets("length", b"\xff", max_length=1)
+    w.octets("length", b"\xff\xff", max_length=1)
+    w.octets("length", b"\xff", min_length=2)
+    w.octets("length", b"a" * 255 + b"\xff")
+    w.octets("length", b"a" * 256 + b"\xff")
+
+
+def order(w: Writer) -> None:
+    w.family(
+        "first-fault",
+        "Texts with more than one thing wrong, refused for the first from the left.",
+    )
+    w.reads("plain", ("1!", "!1", "a!b?", "a b!", "ab!\U0001f600", "\U00020000!!", "\u0301!"))
+    w.reads(
+        "medials",
+        (
+            "-",
+            "--",
+            "-!",
+            "a-!",
+            "a--!",
+            "a!-",
+            "a!--",
+            "a-b--c!",
+            "a.-",
+            "a-b!-",
+            "-a--",
+            "\U00020000--",
+        ),
+        **DOTTED,
+    )
+    w.reads("nothing-else", (" ", "\t", "\n", "a\n", " a", "a ", "a\u0000", "\ufeffa"))
+
+
+def options(w: Writer) -> None:
+    w.family(
+        "options",
+        "Options that make no parser: a profile that admits nothing or is ambiguous, a character"
+        " that cannot be seen added to one, and lengths that admit nothing.",
+    )
+    w.refuse("empty-start", **BARE)
+    w.refuse("empty-start", start_base=NONE)
+    w.refuse("empty-start", start_base=NONE, continue_add="a")
+    w.refuse("empty-start", start_base=NONE, start_add="ab", exclude="ba")
+    letters = "".join(map(chr, (*range(0x41, 0x5B), *range(0x61, 0x7B))))
+    w.refuse("empty-start", start_base=ASCII, exclude=letters)
+    for text in ("a", "1", "_", "\u00b7", "\u4e00", "\U00020000", "-a", "\u0301"):
+        w.refuse("medial-in-base", medial=text)
+    w.refuse("medial-in-base", medial="_", **ASCII_ONLY)
+    w.refuse("medial-in-base", medial="\u309b", continue_base=ID)
+    w.refuse("medial-added", medial="-", start_add="-")
+    w.refuse("medial-added", medial="-", continue_add="-")
+    w.refuse("medial-added", medial=".-", continue_add="$.")
+    for c in "\u00ad\u200b\u2060\u034f\ufe0f\u3164\U000e0001\u0000\u0009\u000a\u007f\u0085\u00a0\u2003\u2028\u3000":
+        w.refuse("invisible-start", start_add=c)
+        w.refuse("invisible-continue", continue_add="$" + c)
+        # Those that XID_Continue has already would be refused as medial characters for that too.
+        w.refuse("invisible-medial", medial=c, **ASCII_ONLY)
+    for c in "\u200c\u200d":
+        w.refuse("invisible-start", start_add=c)
+        w.refuse("invisible-continue", continue_add=c)
+        w.refuse("invisible-medial", medial=c, **ASCII_ONLY)
+    w.refuse("invisible-excluded", start_add="\u00ad", exclude="\u00ad")
+    for least, greatest in (
+        (None, 0), (None, -1), (None, 2049), (None, 2**31 - 1), (None, -(2**31)),
+        (-1, None), (257, None), (2048, None), (-(2**31), None),
+        (2, 1), (1, 0), (-1, 0), (2049, 2048), (2049, 2049), (0, 0), (-1, 2048), (2**31 - 1, 2048),
+    ):  # fmt: skip
+        given = {"min_length": least, "max_length": greatest}
+        w.refuse("lengths", lengths=True, **{k: v for k, v in given.items() if v is not None})
+
+
+def sampled(w: Writer) -> None:
+    w.family(
+        "sampled",
+        "Texts joined at random from pieces of the other families, under profiles of every form.",
+    )
+    draw = random.Random(3987)
+    pieces = [
+        "a", "Z", "1", "_", "-", ".", " ", "!", "$", "\u00e9", "e\u0301", "\u0323\u0307", "\ufb01",
+        "\u212b", "\u00df", "\u03a3", "\u0345", "\u0661", "\u0628", "\u064e", "\u0915\u094d", "\u0958", "\uac01",
+        "\u1112\u1161\u11ab", "\u3042\u3099", "\uff76\uff9e", "\uff0e", "\u2025", "\u00ad", "\u4e00", "\uff21",
+        "\U00020000", "\U0001D400", "\U00010400", "\U0001F600", "\U0001D7D9",
+    ]  # fmt: skip
+    kinds = [
+        {}, DOTTED, ASCII_ONLY, BY_ID, SPACED, {"start_add": "_$", "continue_add": "$"},
+        {"medial": ".", "exclude": "_1"}, {"max_length": 12}, {"min_length": 4},
+    ]  # fmt: skip
+    made = 0
+    while made < 60:
+        chosen = {"normalization": draw.choice(judge.FORMS), **draw.choice(kinds)}
+        # Half begin with a letter, so that more than the first character is asked.
+        text = draw.choice(("", "a")) + "".join(draw.choices(pieces, k=draw.randint(1, 5)))
+        try:
+            w.read("text", text, **chosen)
+        except ValueError as e:
+            if "asks the same" not in str(e):
+                raise
+            continue
+        made += 1
+
+
+def families() -> tuple[list[lc.Family], list[lc.Family]]:
+    w = Writer()
+    for write in (
+        shapes, properties, profiles, forms, values, joiners, not_joiners, lengths, surrogates,
+        octets, order, options, sampled,
+    ):  # fmt: skip
+        write(w)
+    return w.families, []
+
+
+if __name__ == "__main__":
+    lc.main_write(HERE, families)
