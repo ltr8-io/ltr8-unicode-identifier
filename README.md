@@ -13,8 +13,9 @@ project's documentation is published at https://ltr8.io.
 - **[`conformance/`](conformance/README.md)** — the questions asked of every port and the
   comparison of their answers. It is what "the ports agree" means.
 - **[`docs/`](docs)** — the account across the ports: [what each question is called in each
-  language](docs/surface.md), [where the ports differ on purpose](docs/differences.md), [what a
-  parser of identifiers answers](docs/parser.md), and how to [add a Unicode
+  language](docs/surface.md), [what each one answers](docs/answers.md), [what a parser of
+  identifiers answers](docs/parser.md), [where the ports differ on
+  purpose](docs/differences.md), and how to [add a Unicode
   version](docs/adding-a-unicode-version.md), [add a port](docs/adding-a-port.md) and
   [release](docs/releasing.md).
 - **[The issues](https://github.com/ltr8-io/ltr8-unicode-identifier/issues)** — every report and
@@ -29,6 +30,9 @@ Each port's README says how to install and use it.
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
+
+There is no port in Python, Go or Rust yet. Each is to be written, and
+[`docs/adding-a-port.md`](docs/adding-a-port.md) has what is settled for it.
 
 A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
 version the port carries. A runtime older than that is not supported: a port still answers there,
@@ -80,7 +84,8 @@ say who is wrong.
 ## What every port holds
 
 - **Every answer is the host's Unicode version's**, the host being the JDK, the JavaScript engine,
-  or whatever carries the character data a program runs on. A caller may force a version the port
+  or whatever carries the character data a program runs on: the port's own tables, where a language
+  has none. A caller may force a version the port
   carries, which changes UTS #39's tables and the rules that changed with the version.
 - **A property the host answers is asked of the host.** A table is carried only for what the host
   does not answer, or answers for another version. A table of a newer version than the host's
@@ -93,8 +98,8 @@ say who is wrong.
   its text, and has three beside it that do not.
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
   form is refused, so the name stored is the name compared. A parser of identifiers is the one
-  exception: a caller makes one to have the text normalized, and is answered the name to store. Both
-  ports have one, by
+  exception: a caller makes one to have the text normalized, and is answered the name to store. The
+  Java and the TypeScript have one, by
   [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
   and
   [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
@@ -103,7 +108,9 @@ say who is wrong.
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
   the mapping, and NFD again.
-- **It depends on nothing** but its platform.
+- **It depends on nothing** but its platform. A port in a language whose standard library has no
+  normalization may depend on one package for that alone: `golang.org/x/text` in Go,
+  `unicode-normalization` in Rust.
 
 ## Reporting a problem
 

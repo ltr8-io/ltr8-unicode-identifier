@@ -4,7 +4,7 @@ A parser is made once from a profile and the lengths it admits, and then reads a
 It puts the text in the profile's form, judges what that makes, and answers it: the identifier. This
 is what a port's parser answers. [`surface.md`](surface.md) gives its names.
 
-**Both ports have one.** The Java's came with
+**The Java and the TypeScript have one.** The Java's came with
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),
 and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
@@ -54,6 +54,9 @@ There are four ways in, which agree on every text:
 - one that answers the refusal as a value and raises nothing ("A refusal without an exception",
   below). In the Java it takes a function that makes the value too, and can be bound once.
 
+A language that answers an error as a value needs one way in for all four: a `Result` in Rust, and a
+value with an `error` in Go.
+
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
 or keeps a name uses the value and never the text.
@@ -101,7 +104,10 @@ anybody wrote.
   form changes or the profile refuses.
 - **The value of any other text is in the form**, so a port does not ask. Each port's tests do, of
   random texts.
-- **A port whose strings hold no lone surrogate has nothing to do.**
+- **A port whose text is bytes** refuses the first byte that is part of no UTF-8 character, by the
+  same two rules, at that byte's index. A lone surrogate has no UTF-8, so the bytes that would be
+  one are refused so. Their length is the bytes there are.
+- **A port whose strings hold neither has nothing to do.**
 
 `violation`, `isNormalized` and the forms judge a lone surrogate as they did.
 
@@ -137,9 +143,10 @@ same.
 
 ### The index, and the value
 
-A syntax error always has an index. It is where the character refused starts, counted in UTF-16 code
-units in the two ports there are. `violation` gives an empty text none; a parser gives it 0, or
-where the range starts, the place a character that starts an identifier is wanted.
+A syntax error always has an index. It is where the character refused starts, counted in the unit of
+the port's strings: UTF-16 code units in the Java and the TypeScript, and as
+[`surface.md`](surface.md) says in another. `violation` gives an empty text none; a parser gives it
+0, or where the range starts, the place a character that starts an identifier is wanted.
 
 Normalizing can move a character, so the error also carries the value, and carries it only where it
 is not the text:

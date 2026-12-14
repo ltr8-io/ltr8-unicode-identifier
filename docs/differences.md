@@ -70,6 +70,75 @@ built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD` re
 requires it of each. It allows no parser whose four ways in disagree, and no refusal that carries a
 value equal to the text. The counts above leave the parsers out.
 
+## Ones that ports not yet written would have
+
+There is no Python, Go or Rust port. Each entry here is what one would answer, as far as it is known
+from the language. The writer of the port holds it by a test, corrects the entry, and adds the rule
+it needs to `conformance/compare.mjs` with the port's driver. None has a rule today but the one that
+says so.
+
+### The joiners, in Python 3.12 and Go 1.26
+
+Both carry Unicode 15.0, where U+200C and U+200D are no `XID_Continue` and no `ID_Continue`. Each
+port answers as its host does, as the TypeScript does, and differs from the Java as
+[above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
+and any other port, so it holds these two.
+
+### More than 30 marks in a row, in Go
+
+`golang.org/x/text/unicode/norm` puts a text in UAX #15's Stream-Safe form as it normalizes. After
+the thirtieth of a run of nonspacing marks it puts U+034F COMBINING GRAPHEME JOINER, in every form.
+`a` and 31 of U+0316 is 63 bytes, and is changed. With 30 it is not.
+
+- `IsNormalString` answers false of the text of 31, which the other hosts find in NFC. `violation`
+  refuses it as `NOT_NORMALIZED` in the Go, and passes it in every other port.
+- A parser reads it in every port, within its default length. Its value in the Go has a U+034F in
+  it, which is `XID_Continue`, so the name that it answers is another.
+- The run is cut before its marks are put in order, so two spellings of one name may have two
+  values. `q` with 20 of U+0316 and then 20 of U+0301, and `q` with the same marks the other way
+  about, are one text in NFC in the other ports and two in the Go.
+
+No text of the corpus has such a run, so the comparison does not meet it. It stands until a limit on
+marks settles it ([#34](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/34)), which would
+refuse such a text in every port.
+
+### The version that judges, in Rust
+
+Rust's standard library answers none of the questions, so the port carries every table it reads, of
+the newest version carried here, and is its own host. It judges by 18.0 on every compiler, until a
+release of the port moves it. A Java or a Python judges by its runtime's version, so one program may
+read a name that another refuses, where the name holds a character of a version between.
+
+Normalization is the crate `unicode-normalization`'s, whose version of Unicode is the crate's own. A
+newer one than the port's tables does no harm to a parser: a character that the tables do not assign
+is refused. The comparison runs the port with hosts of 18.0, and with no other.
+
+### Halves of a pair that come together, in Python and Go
+
+Where a form or a skeleton removes the character between the two halves of a surrogate pair, the
+halves come to stand beside each other. In a string of UTF-16 they are then a character, which the
+second step of the form meets as one. In a `str` they stay two surrogates, and in a Go `string` six
+bytes that are no UTF-8. So U+D834, U+200C, U+DD5E in `NFKC_CASEFOLD` is U+1D157, U+1D165 in the
+Java and the TypeScript, and two lone surrogates in the Python and the Go.
+
+No text that is well formed is answered otherwise, and a parser refuses the text before its form is
+applied. One text of the corpus shows it, in six lines: the fold, and the skeletons of 15.1 and
+later. The comparison has no rule for it, and needs one with the driver of either port.
+
+### A text with no UTF-8, in Rust
+
+A `str` holds no lone surrogate and no byte that is no UTF-8, and a `char` is no surrogate. So no
+question but a parser's can be asked of either in the Rust. Of the corpus's 19,074 texts 604 hold a
+lone surrogate. The comparison has no way for a driver to say that it was not asked, and needs one
+with the driver of this port.
+
+### A greatest length of 0, in Go
+
+A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
+refuse it, since no identifier has a length of 0. A Go program states its options in a struct, whose
+fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
+`conformance/lengths.json` show it.
+
 ## The host's rule
 
 A property the host answers is asked of the host, and a refusal the host's data decided says which
@@ -79,7 +148,10 @@ table of a property its host answers.
 
 What a host answers is the port's to say: the JDK answers the identifier properties,
 General_Category, Script and the normalization forms; a JavaScript host answers those and
-`Script_Extensions`, `Default_Ignorable_Code_Point` and `White_Space` as well.
+`Script_Extensions`, `Default_Ignorable_Code_Point` and `White_Space` as well. Of the languages with
+no port yet, Python answers the identifier properties, General_Category and the normalization forms,
+and Go those and Script. Go's forms are `golang.org/x/text`'s, whose tables are of the version that
+the Go building it carries. Rust's standard library answers none, and its port is its own host.
 
 ## Ones that change no answer
 

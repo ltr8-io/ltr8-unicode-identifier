@@ -22,6 +22,19 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
 
+No other port exists. What the driver of each of the three next would do, and the hosts there are to
+compare it with:
+
+| Port   | Its host                              | Where the port is | 15.0 | 15.1 | 16.0 | 17.0 | 18.0 |
+| ------ | ------------------------------------- | ----------------- | ---- | ---- | ---- | ---- | ---- |
+| Python | `PYTHON`, or the `python3` on the path | `PYTHON_PORT`    | 3.12 | 3.13 | 3.14 | 3.15 | none |
+| Go     | the `go` on the path, and `GOTOOLCHAIN` | `GO_PORT`       | 1.26 | none | none | 1.27 | none |
+| Rust   | the port's own tables                 | `RUST_PORT`       | none | none | none | none | any  |
+
+A run with no port named takes every driver there is, and ends `2` where their hosts differ. Once a
+driver of Rust stands here, which is of 18.0 alone, a run on any other version names its ports:
+`conformance/run.sh java typescript python`.
+
 Java 21 carries Unicode 15.0, as Node 20.8.1 does; Java 23 carries 15.1, as Node 21.7.3 does; Java
 24 and 25 carry 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0 and 26.14.0
 do; Java 28 carries 18.0, as a nightly build of Node 28 does, no released Node carrying it. Ask a
@@ -87,9 +100,8 @@ run.sh <mode> <output>    the port's answers for texts, incoherence, codepoints 
 ```
 
 A driver is a program in the port's language that calls the port's public surface and nothing
-else, and writes a line for each answer. The format is the existing drivers': a new one is written
-beside them and held to them by the comparison itself, a wrong format being a difference on every
-line. What matters in it:
+else, and writes a line for each answer, in UTF-8 with a line feed after each. A wrong format is a
+difference on every line. [The lines](#the-lines) has each one. What matters in all:
 
 - A text is written as its UTF-16 code units in hex, `-` for the empty text; a boolean as `1` or
   `0`; an absent answer as `-`.
@@ -109,6 +121,96 @@ line. What matters in it:
   text and the parse given the same two functions to the same answer. `<joiners>` is a boolean for
   each joiner of the value judged, whether it is permitted.
 
+### Units
+
+The output is in UTF-16 whatever the port's strings are: a text is its UTF-16 code units, and an
+index counts them. So a driver of a port whose strings are not UTF-16 converts each text it reads,
+each text it writes and each index.
+
+- An index into a text is the number of UTF-16 code units of what stands before it. A refusal's is
+  into the value where it has one.
+- `ends` and `joiner` have an answer for every UTF-16 index. One between the halves of a pair is of
+  no character of the port's, and a driver writes what a port in UTF-16 answers of it: that index
+  itself in `ends`, no identifier starting there, and `0` in `joiner`.
+- A lone surrogate is a character of a Python `str`. A Go driver makes it the three bytes that UTF-8
+  would give it, `ED A0 80` for U+D800, and reads those three as the surrogate again in what the
+  port answers. Where a violation of the Go is at them, the driver writes the surrogate as its code
+  point.
+- A Rust driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing else
+  of such a text, nor of the code points U+D800 to U+DFFF, and the comparison has no way yet to be
+  told so ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+- A row of `lengths.json` gives lengths as 32-bit integers. Where the type of the port's option
+  cannot hold one, as a negative in an unsigned type, no parser can be made, and the driver writes
+  `no parser`.
+
+### The seven profiles
+
+| | Start, Continue | Start additions | Continue additions | Medial | Excluded | Form |
+| --- | --- | --- | --- | --- | --- | --- |
+| `p0` | `XID`, `XID` | | | | | `NFC` |
+| `p1` | `XID`, `XID` | `_` | | | | `NFKC_CASEFOLD` |
+| `p2` | `ASCII`, `ASCII` | | | `-` `.` | | `NFC` |
+| `p3` | `NONE`, `NONE` | `$` | `$` `0` | `.` | | `NFC` |
+| `p4` | `ID`, `ID` | | | | `_` | `NFD` |
+| `p5` | `XID`, `XID` | | | U+0020 | | `NONE` |
+| `p6` | `XID`, `XID` | | U+01C0 `-` | | | `NFKC` |
+
+The forced versions are `v0` to `v4`, 15.0 to 18.0 in order.
+
+### The lines
+
+`<i>` is a text's number from 0, `<text>` a text as above, `<bits>` six booleans, one of each
+restriction level from `ASCII_ONLY`, and `<violation>` `RULE@index:codePoint` or `-`.
+
+Of `texts`, for each text, in this order:
+
+```
+<i> forms <NONE> | <NFC> | <NFD> | <NFKC> | <NFKD> | <NFKC_CASEFOLD> | <ASCII_CASEFOLD>
+<i> isnorm <seven booleans, whether it is in each form>
+<i> direct <NFC> | <NFD> | <NFKC> | <NFKD> | <NFKC_CASEFOLD> | <ASCII_CASEFOLD> <whether it is NFC>
+    and for each version k:
+<i> v<k> skel <text>
+<i> v<k> level <level> <bits> <bits> <bits> <bits> [<scripts>]
+<i> v<k> p<j> <restricted character, a violation> <level> <bits>          for each profile j
+    and then:
+<i> p<j> <violation> ends <an index of the text's each, joined by commas>  for each profile j
+<i> joiner <a boolean for each index of the text in NFC>
+<i> confusable <five booleans, one a version, with the next text; the last with the first>
+```
+
+`direct` is the same forms by the port's shorter entry points where it has them. The four `<bits>`
+of `level` are what each level admits alone, then with each of three lists of combinations also
+admitted: Latin with Cyrillic; Latin with Greek, and Han with Thai; and one empty combination. The
+level and `<bits>` after a profile are those asked with the profile. `ends` has the end of an
+identifier from every index, the text's length included.
+
+Then, where `<i>` is a multiple of 7, for each list of 5 names and then of 24, for each version:
+
+```
+<i> v<k> collision<5 or 24> <first> > <second> ; <step> ; <step> ...
+```
+
+The names are the texts numbered `<i>`, `<i>` + 3, `<i>` + 6 and on, past the last from the first
+again. What comes before the first `;` is the first two that collide, or `-`. A step is one name
+given to an empty set of names in turn: `<what look-alike answers>/<what add answers>/<size after>`.
+The first is a text or `-`, and the second `<first>><second>` or `-`.
+
+Of `incoherence`, for each declaration: `<i> ok` or `<i> refused`, a space, and the violations
+joined by ` ; `, none after `ok`.
+
+Of `codepoints`, the runs of each of these, from 0 to 10ffff:
+
+- `xids`, `xidc`, `ids`, `idc`; `di`, the default ignorables; `ws`, `pws`; `jt`, the joining type's
+  name; `vir`; and `script`;
+- `allowed<k>`, `scx<k>`, `skel<k>` and `level<k>`, under each version;
+- `nfkccf`, `nfc`, `nfd`, `nfkc` and `nfkd`;
+- `p<j>`, five booleans of each profile: start, continue, medial, any of the three, and added.
+
+The value of `skel<k>` or of a form is `=` where it is the code point itself.
+
+`parser` is the 163 rows of `lengths.json`, then each text under each profile, with a parser of the
+default lengths.
+
 ## A difference
 
 Two ports that differ are not settled here: the comparison says where, and the standard says who.
@@ -119,4 +221,5 @@ naming it, added together.
 ## What it does not show
 
 A mistake every port shares, a behaviour outside the corpus, and anything on a host of a version
-not run. See the issues labelled `conformance`.
+not run. It says that two ports differ, and not which is right. It is run with another port beside
+it, so a port's own CI does not run it. See the issues labelled `conformance`.
