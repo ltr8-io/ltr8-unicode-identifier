@@ -4,135 +4,180 @@ A port is the same questions in its language's idiom. This is the map: a questio
 column is asked of every port, under the name its row gives. A name a port adds or changes is
 added or changed here in the same change.
 
+What each question answers is in [`answers.md`](answers.md), and what a parser answers in
+[`parser.md`](parser.md).
+
 "A `Unicode`" is the object of one Unicode version, the way in to what a version's tables answer.
+
+## The columns that are proposals
+
+**There is a Java and a TypeScript port, and no other.** The columns headed Python, Go and Rust are
+proposals for ports that are not written, in the idiom of
+[ltr8-number](https://github.com/ltr8-io/ltr8-number/blob/main/docs/surface.md)'s in each language.
+The writer of one may change a name, and changes it here too. The questions are not proposals, and
+neither are the answers.
+
+- **`—`** says that the port has no such entry point. A port need not have one for every row.
+- **Python**: the distribution `ltr8-unicode-identifier`, imported as `ltr8.unicode_identifier`. A
+  text is given by position. A question of a `Unicode` or of a profile is a method, and one of
+  neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
+  takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
+  type.
+- **Go**: the module `github.com/ltr8-io/ltr8-unicode-identifier-go`, whose package is `identifier`.
+  A code point is a `rune`. An answer that may be absent comes with a `bool`.
+- **Rust**: the crate `ltr8-unicode-identifier`, with `no_std` and `alloc`. A code point is a
+  `char`. An answer that may be absent is an `Option`, and each enum is `#[non_exhaustive]`.
+
+## A text, and an index into it
 
 A text is a `CharSequence` in the Java and a `string` in the TypeScript. A text that is kept, or
 that configures, is a `String` in the Java: a name in a set, a profile's characters, a version's
 text. So is the one `form.apply` takes.
 
+| Port             | A text                                     | An index counts    | A text that is not well formed |
+| ---------------- | ------------------------------------------ | ------------------ | ------------------------------ |
+| Java             | a `CharSequence`                           | UTF-16 code units  | holds a lone surrogate         |
+| TypeScript       | a `string`                                 | UTF-16 code units  | holds a lone surrogate         |
+| Python, proposed | a `str`                                    | code points        | holds a lone surrogate         |
+| Go, proposed     | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
+| Rust, proposed   | a `&str`, and for a parser alone anything that gives bytes, `AsRef<[u8]>` | bytes of its UTF-8, from the start of the slice | a parser's alone can be: bytes that are no UTF-8 |
+
+A parser refuses a text that is not well formed, at the first place that is not
+([`parser.md`](parser.md), A lone surrogate). No other question refuses one, and each answers of it
+as [`answers.md`](answers.md) says.
+
+- **Python**: the refusal is at the first surrogate. The two halves of a pair beside each other in a
+  `str` are two characters and no pair, so each is a lone one.
+- **Go and Rust**: the refusal is at the first byte that is part of no UTF-8 character, which is
+  where the part before it, all valid, ends. The rule is the one for a lone surrogate. The three
+  bytes that UTF-8 would give a surrogate, `ED A0 80` for U+D800, are such bytes.
+- **An index inside a character**, which a byte's can be, is a caller's error in Rust, which panics,
+  as a slice of a `str` does. The Go answers as of a byte that is no UTF-8: no identifier starts
+  there, and no joiner stands there.
+
 ## The Unicode version
 
-| Question                                   | Java                           | TypeScript                              |
-| ------------------------------------------ | ------------------------------ | --------------------------------------- |
-| The host's version's `Unicode`             | `Unicode.runtime()`            | `unicodeRuntime()`                      |
-| One version's `Unicode`, whatever the host | `Unicode.ofVersion(version)`   | `unicodeOf(version)`                    |
-| The newest carried                         | `Unicode.latest()`             | `unicodeLatest()`                       |
-| A version from its text, `"16.0"`          | `UnicodeVersion.of(text)`      | `unicodeVersionOf(text)`                |
-| The versions carried                       | `UnicodeVersion.values()`      | `UNICODE_VERSIONS`                      |
-| Which version a `Unicode` is of            | `unicode.version()`            | `unicode.version`                       |
-| What the host carries, and how it was told | —                              | `hostUnicodeVersion()`, `detectUnicodeVersion(…)`, `describeHostUnicode()`, `hostJudgement(…)` |
+| Question                                   | Java                           | TypeScript                              | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------ | ------------------------------ | --------------------------------------- | --- | --- | --- |
+| The host's version's `Unicode`             | `Unicode.runtime()`            | `unicodeRuntime()`                      | `Unicode.runtime()` | `Runtime()` | `Unicode::latest()`: the port's tables are its host |
+| One version's `Unicode`, whatever the host | `Unicode.ofVersion(version)`   | `unicodeOf(version)`                    | `Unicode.of(version)` | `Of(version)`, a `*Unicode` | `Unicode::of(version)` |
+| The newest carried                         | `Unicode.latest()`             | `unicodeLatest()`                       | `Unicode.latest()` | `Latest()` | `Unicode::latest()` |
+| A version from its text, `"16.0"`          | `UnicodeVersion.of(text)`      | `unicodeVersionOf(text)`                | the text is the version; `Unicode.of` refuses another with `ValueError` | `ParseVersion(text)`, and an `error` | `text.parse::<UnicodeVersion>()`, a `Result` |
+| The versions carried                       | `UnicodeVersion.values()`      | `UNICODE_VERSIONS`                      | `UNICODE_VERSIONS` | `Versions()` | `UnicodeVersion::ALL` |
+| Which version a `Unicode` is of            | `unicode.version()`            | `unicode.version`                       | `unicode.version` | `unicode.Version()` | `unicode.version()` |
+| What the host carries, and how it was told | —                              | `hostUnicodeVersion()`, `detectUnicodeVersion(…)`, `describeHostUnicode()`, `hostJudgement(…)` | `unicodedata.unidata_version`, the standard library's | `unicode.Version`, the standard library's | — |
 
 ## Character properties
 
 Asked of the host, so of the host's version, and of no `Unicode`.
 
-| Question                                 | Java                                 | TypeScript                       |
-| ---------------------------------------- | ------------------------------------ | -------------------------------- |
-| `XID_Start`, `XID_Continue`              | `Unicode.isXidStart`, `isXidContinue` | `isXidStart`, `isXidContinue`    |
-| `ID_Start`, `ID_Continue`                | `Unicode.isIdStart`, `isIdContinue`  | `isIdStart`, `isIdContinue`      |
-| `Default_Ignorable_Code_Point`           | `Unicode.isDefaultIgnorable`         | `isDefaultIgnorable`             |
-| `White_Space`, `Pattern_White_Space`     | `Unicode.isWhitespace`, `isPatternWhitespace` | `isWhitespace`, `isPatternWhitespace` |
-| `Joining_Type`                           | `Unicode.joiningType` → `JoiningType` | `joiningType` → its name         |
-| `Canonical_Combining_Class=Virama`       | `Unicode.isVirama`                   | `isVirama`                       |
-| The joiners                              | `Unicode.ZWNJ`, `Unicode.ZWJ`        | `ZWNJ`, `ZWJ`                    |
-| Whether a joiner stands in a permitted context (UTS #39 §3.1.1.1) | `Unicode.joinerPermitted(text, index)` | `joinerPermitted(text, index)` |
-| The same within a range of a text        | `Unicode.joinerPermitted(text, from, to, index)` | —                    |
-| The script of a code point               | `Character.UnicodeScript.of`, the JDK's | `scriptOf(codePoint)`          |
-| A script from its name                   | `Character.UnicodeScript.forName`, the JDK's | `scriptNamed(name)`       |
+| Question                                 | Java                                 | TypeScript                       | Python, proposed | Go, proposed | Rust, proposed |
+| ---------------------------------------- | ------------------------------------ | -------------------------------- | --- | --- | --- |
+| `XID_Start`, `XID_Continue`              | `Unicode.isXidStart`, `isXidContinue` | `isXidStart`, `isXidContinue`    | `is_xid_start`, `is_xid_continue` | `IsXIDStart`, `IsXIDContinue` | `is_xid_start`, `is_xid_continue` |
+| `ID_Start`, `ID_Continue`                | `Unicode.isIdStart`, `isIdContinue`  | `isIdStart`, `isIdContinue`      | `is_id_start`, `is_id_continue` | `IsIDStart`, `IsIDContinue` | `is_id_start`, `is_id_continue` |
+| `Default_Ignorable_Code_Point`           | `Unicode.isDefaultIgnorable`         | `isDefaultIgnorable`             | `is_default_ignorable` | `IsDefaultIgnorable` | `is_default_ignorable` |
+| `White_Space`, `Pattern_White_Space`     | `Unicode.isWhitespace`, `isPatternWhitespace` | `isWhitespace`, `isPatternWhitespace` | `is_whitespace`, `is_pattern_whitespace` | `IsWhitespace`, `IsPatternWhitespace` | `is_whitespace`, `is_pattern_whitespace` |
+| `Joining_Type`                           | `Unicode.joiningType` → `JoiningType` | `joiningType` → its name         | `joining_type` → its name | `JoiningTypeOf` → `JoiningType` | `joining_type` → `JoiningType` |
+| `Canonical_Combining_Class=Virama`       | `Unicode.isVirama`                   | `isVirama`                       | `is_virama` | `IsVirama` | `is_virama` |
+| The joiners                              | `Unicode.ZWNJ`, `Unicode.ZWJ`        | `ZWNJ`, `ZWJ`                    | `ZWNJ`, `ZWJ`, each a `str` | `ZWNJ`, `ZWJ`, each a `rune` | `ZWNJ`, `ZWJ`, each a `char` |
+| Whether a joiner stands in a permitted context (UTS #39 §3.1.1.1) | `Unicode.joinerPermitted(text, index)` | `joinerPermitted(text, index)` | `joiner_permitted(text, index)` | `JoinerPermitted(text, index)` | `joiner_permitted(text, index)` |
+| The same within a range of a text        | `Unicode.joinerPermitted(text, from, to, index)` | —                    | — | a slice of the text | a slice of the text |
+| The script of a code point               | `Character.UnicodeScript.of`, the JDK's | `scriptOf(codePoint)`          | `script_of(character)` | `ScriptOf(r)` | `Script::of(character)` |
+| A script from its name                   | `Character.UnicodeScript.forName`, the JDK's | `scriptNamed(name)`       | `script_named(name)` → its name or `None` | `ScriptNamed(name)`, and whether there is one | `name.parse::<Script>()`, a `Result` |
 
 ## Normalization forms
 
-The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_CASEFOLD` in both.
+The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_CASEFOLD`.
 
-| Question                        | Java                                    | TypeScript                 |
-| ------------------------------- | --------------------------------------- | -------------------------- |
-| Text in a form                  | `form.apply(text)`                      | `normalize(form, text)`    |
-| Whether text is in a form       | `form.isNormalized(text)`               | `isNormalized(form, text)` |
-| The same of a range of a text   | `form.isNormalized(text, from, to)`     | —                          |
-| NFC, NFKC, NFKC_Casefold        | `Unicode.nfc`, `nfkc`, `nfkcCasefold`   | `nfc`, `nfkc`, `nfkcCasefold` |
-| NFD, NFKD, the ASCII fold       | `Normalization.NFD.apply`, and so on    | `nfd`, `nfkd`, `asciiCasefold` |
-| Whether text is NFC             | `Normalization.NFC.isNormalized(text)`  | `isNfc(text)`              |
+| Question                        | Java                                    | TypeScript                 | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------- | --------------------------------------- | -------------------------- | --- | --- | --- |
+| Text in a form                  | `form.apply(text)`                      | `normalize(form, text)`    | `normalize(form, text)` | `form.Apply(text)` | `form.apply(text)` → `Cow<str>` |
+| Whether text is in a form       | `form.isNormalized(text)`               | `isNormalized(form, text)` | `is_normalized(form, text)` | `form.IsNormalized(text)` | `form.is_normalized(text)` |
+| The same of a range of a text   | `form.isNormalized(text, from, to)`     | —                          | — | a slice of the text | a slice of the text |
+| NFC, NFKC, NFKC_Casefold        | `Unicode.nfc`, `nfkc`, `nfkcCasefold`   | `nfc`, `nfkc`, `nfkcCasefold` | `normalize('NFC', text)`, and so on | `NFC.Apply(text)`, and so on | `Normalization::Nfc.apply(text)`, and so on |
+| NFD, NFKD, the ASCII fold       | `Normalization.NFD.apply`, and so on    | `nfd`, `nfkd`, `asciiCasefold` | `normalize('NFD', text)`, and so on | `NFD.Apply(text)`, and so on | `Normalization::Nfd.apply(text)`, and so on |
+| Whether text is NFC             | `Normalization.NFC.isNormalized(text)`  | `isNfc(text)`              | `is_normalized('NFC', text)` | `NFC.IsNormalized(text)` | `Normalization::Nfc.is_normalized(text)` |
 
 ## Identifier profiles (UAX #31)
 
-The bases are `XID`, `ID`, `ASCII` and `NONE` in both.
+The bases are `XID`, `ID`, `ASCII` and `NONE`.
 
-| Question                                   | Java                                         | TypeScript                               |
-| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
-| A profile, refused if incoherent           | `Unicode.identifierProfile()…build()`        | `identifierProfile(declaration)`         |
-| A profile unchecked                        | —                                            | `identifierProfileOf(declaration)`       |
-| What is incoherent about one               | `builder.incoherence()`                      | `profileIncoherence(profile)`            |
-| What a profile is made of                  | `startBase()`, `continueBase()`, `startAdd()`, `continueAdd()`, `medial()`, `exclude()`, `normalization()` | the members of the same names |
-| What is wrong with a text as an identifier | `profile.violation(text)`                    | `identifierViolation(profile, text)`     |
-| The same of a range of a text              | `profile.violation(text, from, to)`          | —                                        |
-| Where an identifier starting at an index ends | `profile.identifierEnd(text, from)`       | `identifierEnd(profile, text, from)`     |
-| The same in text that ends at an index     | `profile.identifierEnd(text, from, to)`      | —                                        |
-| Whether a code point starts, continues, joins | `profile.isStart`, `isContinue`, `isMedial` | `profileStart`, `profileContinue`, `profileMedial` |
-| Whether a code point is in any of its sets | `profile.isIdentifierCharacter(codePoint)`   | `profileAdmits(profile, codePoint)`      |
-| Whether the profile itself adds a code point | `profile.adds(codePoint)`                  | `profileAdds(profile, codePoint)`        |
-| A refusal                                  | `Violation(rule, index, codePoint, message)` | a record of the same four members        |
+| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
+| A profile, refused if incoherent           | `Unicode.identifierProfile()…build()`        | `identifierProfile(declaration)`         | `IdentifierProfile(...)`, every part by keyword | `NewProfile(ProfileOptions{...})`, and an `error`; `Profile{}` is the default one | `IdentifierProfile::builder()` ... `.build()`, a `Result`; `IdentifierProfile::default()` |
+| A profile unchecked                        | —                                            | `identifierProfileOf(declaration)`       | — | — | — |
+| What is incoherent about one               | `builder.incoherence()`                      | `profileIncoherence(profile)`            | `error.violations`, of the `IncoherentProfileError` raised | `Violations`, of the `*ProfileError` | `error.violations()`, of the `IncoherentProfile` |
+| What a profile is made of                  | `startBase()`, `continueBase()`, `startAdd()`, `continueAdd()`, `medial()`, `exclude()`, `normalization()` | the members of the same names | `start_base`, `continue_base`, `start_add`, `continue_add`, `medial`, `exclude`, `normalization` | `StartBase`, `ContinueBase`, `StartAdd`, `ContinueAdd`, `Medial`, `Exclude`, `Normalization`, fields of `ProfileOptions`, which `profile.Options()` answers | `start_base()`, `continue_base()`, `start_add()`, `continue_add()`, `medial()`, `exclude()`, `normalization()` |
+| What is wrong with a text as an identifier | `profile.violation(text)`                    | `identifierViolation(profile, text)`     | `profile.violation(text)` → a `Violation` or `None` | `profile.Violation(text)`, and whether there is one | `profile.violation(text)` → `Option<Violation>` |
+| The same of a range of a text              | `profile.violation(text, from, to)`          | —                                        | — | a slice of the text | a slice of the text |
+| Where an identifier starting at an index ends | `profile.identifierEnd(text, from)`       | `identifierEnd(profile, text, from)`     | `profile.identifier_end(text, index)` | `profile.IdentifierEnd(text, from)` | `profile.identifier_end(text, from)` |
+| The same in text that ends at an index     | `profile.identifierEnd(text, from, to)`      | —                                        | — | a slice of the text | a slice of the text |
+| Whether a code point starts, continues, joins | `profile.isStart`, `isContinue`, `isMedial` | `profileStart`, `profileContinue`, `profileMedial` | `profile.is_start`, `is_continue`, `is_medial` | `profile.IsStart`, `IsContinue`, `IsMedial` | `profile.is_start`, `is_continue`, `is_medial` |
+| Whether a code point is in any of its sets | `profile.isIdentifierCharacter(codePoint)`   | `profileAdmits(profile, codePoint)`      | `profile.is_identifier_character(character)` | `profile.IsIdentifierCharacter(r)` | `profile.is_identifier_character(character)` |
+| Whether the profile itself adds a code point | `profile.adds(codePoint)`                  | `profileAdds(profile, codePoint)`        | `profile.adds(character)` | `profile.Adds(r)` | `profile.adds(character)` |
+| A refusal                                  | `Violation(rule, index, codePoint, message)` | a record of the same four members        | `Violation`: `rule`, `index`, `code_point`, `message`, `None` where there is no index or code point | `Violation{Rule, Index, CodePoint}`, -1 where there is none, and `String()` | `Violation`: `rule`, `index`, `code_point`, each of the last two an `Option`, and `Display` |
 
 ## Security mechanisms (UTS #39), of a `Unicode`
 
 The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_RESTRICTIVE`,
-`MINIMALLY_RESTRICTIVE` and `UNRESTRICTED` in both.
+`MINIMALLY_RESTRICTIVE` and `UNRESTRICTED`.
 
-| Question                                      | Java                                             | TypeScript                             |
-| --------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
-| `Identifier_Status=Allowed`                   | `isIdentifierAllowed(codePoint)`                 | the same                               |
-| A skeleton                                    | `skeleton(text)`                                 | the same                               |
-| Whether two texts are confusable              | `confusable(first, second)`                      | the same                               |
-| A set of names that reports a look-alike      | `confusableScope()` → `add`, `lookAlike`, `size` | the same                               |
-| The first two names of a list that collide    | `firstCollision(names)`                          | the same                               |
-| The first character a profile admits and UTS #39 restricts | `restrictedCharacter(text, profile)` | the same                              |
-| `Script_Extensions`                           | `scriptExtensions(codePoint)`                    | the same                               |
-| The scripts of a text                         | `scripts(text)`                                  | the same                               |
-| The restriction level of a text               | `restrictionLevel(text)`, `restrictionLevel(text, profile)` | `restrictionLevel(text, profile?)` |
-| Whether a level admits a text                 | `admits(level, text)`, with combinations of scripts also admitted, or with a profile | `admits(level, text, also?)` |
-| The same of a range of a text                 | `restrictedCharacter`, `scripts`, `restrictionLevel` and `admits` with `from, to` after the text | — |
-| What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` |
-| The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   |
+| Question                                      | Java                                             | TypeScript                             | Python, proposed | Go, proposed | Rust, proposed |
+| --------------------------------------------- | ------------------------------------------------ | -------------------------------------- | --- | --- | --- |
+| `Identifier_Status=Allowed`                   | `isIdentifierAllowed(codePoint)`                 | the same                               | `is_identifier_allowed(character)` | `IsIdentifierAllowed(r)` | `is_identifier_allowed(character)` |
+| A skeleton                                    | `skeleton(text)`                                 | the same                               | `skeleton(text)` | `Skeleton(text)` | `skeleton(text)` |
+| Whether two texts are confusable              | `confusable(first, second)`                      | the same                               | `confusable(first, second)` | `Confusable(first, second)` | `confusable(first, second)` |
+| A set of names that reports a look-alike      | `confusableScope()` → `add`, `lookAlike`, `size` | the same                               | `confusable_scope()` → `add`, `look_alike`, `len()` | `NewConfusableScope()` → `Add`, `LookAlike`, `Len` | `confusable_scope()` → `add`, `look_alike`, `len` |
+| The first two names of a list that collide    | `firstCollision(names)`                          | the same                               | `first_collision(names)` | `FirstCollision(names)`, and whether there is one | `first_collision(names)` |
+| The first character a profile admits and UTS #39 restricts | `restrictedCharacter(text, profile)` | the same                              | `restricted_character(text, profile)` | `RestrictedCharacter(text, profile)`, and whether there is one | `restricted_character(text, &profile)` |
+| `Script_Extensions`                           | `scriptExtensions(codePoint)`                    | the same                               | `script_extensions(character)` → a `frozenset` | `ScriptExtensions(r)` → a sorted `[]Script` | `script_extensions(character)` |
+| The scripts of a text                         | `scripts(text)`                                  | the same                               | `scripts(text)` → a `frozenset` | `Scripts(text)` → a sorted `[]Script` | `scripts(text)` |
+| The restriction level of a text               | `restrictionLevel(text)`, `restrictionLevel(text, profile)` | `restrictionLevel(text, profile?)` | `restriction_level(text, profile=None)` | `RestrictionLevel(text)`, `RestrictionLevelIn(text, profile)` | `restriction_level(text)`, `restriction_level_in(text, &profile)` |
+| Whether a level admits a text                 | `admits(level, text)`, with combinations of scripts also admitted, or with a profile | `admits(level, text, also?)` | `admits(level, text)`, with `also=` or `profile=`, and never both | `Admits(level, text)`, `AdmitsAlso(level, text, also)`, `AdmitsIn(level, text, profile)` | `admits(level, text)`, `admits_also(level, text, also)`, `admits_in(level, text, &profile)` |
+| The same of a range of a text                 | `restrictedCharacter`, `scripts`, `restrictionLevel` and `admits` with `from, to` after the text | — | — | a slice of the text | a slice of the text |
+| What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` | `restricts_scripts(level)`, `restricts_characters(level)` | `level.RestrictsScripts()`, `RestrictsCharacters()` | `level.restricts_scripts()`, `restricts_characters()` |
+| The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   | `RESTRICTION_LEVELS` | the order of the constants | the order of `RestrictionLevel`; `RestrictionLevel::ALL` |
 
 ## A parser of identifiers
 
-[`parser.md`](parser.md) says what it answers. The Java has it by
+The Java has it by
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
 and the TypeScript by
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
 and no release holds it yet.
 
-| Question                                   | Java                                         | TypeScript                               |
-| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
-| A parser of a profile                      | `IdentifierParser.builder(profile)…build()`  | `identifierParser({ profile, … })`       |
-| The least length of a text in UTF-8 bytes, 0 by default | `.minLength(int)`                            | `minLength`                              |
-| The greatest, 256 by default and 2,048 at most | `.maxLength(int)`                        | `maxLength`                              |
-| The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          |
-| The identifier, or nothing                 | `parser.tryParse(text)` → `Optional<String>` | `parser.tryParse(text)` → `string` or `undefined` |
-| Whether a text reads                       | `parser.isValid(text)`                       | `parser.isValid(text)`                   |
-| The same of a range of a text              | each of `parse`, `tryParse`, `isValid` and `read` with `from, to` after the text | —                                        |
-| A value of the caller's own                | `parser.parse(text, value, refusal)` → `T`, what `value` makes of the identifier | —              |
-| The refusal, answered without an exception | the same call, what `refusal` answers where the text is refused | `parser.refusal(text)` → a record, or `undefined` where the text reads |
-| The parser with those two functions bound once | `parser.reader(value, refusal)`, then `reader.read(text)` | —                           |
-| The refusal that raises as `parse` does    | `IdentifierRefusal.throwing()`               | —                                        |
-| The words of a refusal, for a message of the caller's | `IdentifierRefusal.detail(text, from, to, rule, index, value)`, and `e.detail()` | — |
-| What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in |
-| Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          |
-| Where                                      | `e.index()`                                  | `error.index`                            |
-| The value the index is into, where normalizing changed the text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` |
-| Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` |
+| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
+| A parser of a profile                      | `IdentifierParser.builder(profile)…build()`  | `identifierParser({ profile, … })`       | `IdentifierParser(profile, ...)`, the lengths by keyword | `NewParser(profile, ParserOptions{...})`, and an `error` | `IdentifierParser::builder(profile)` ... `.build()`, a `Result` |
+| The least length of a text in UTF-8 bytes, 0 by default | `.minLength(int)`                            | `minLength`                              | `min_length` | `MinLength`, a field of `ParserOptions` | `min_length(usize)` |
+| The greatest, 256 by default and 2,048 at most | `.maxLength(int)`                        | `maxLength`                              | `max_length` | `MaxLength`, a field of `ParserOptions`, whose 0 is one not set | `max_length(usize)` |
+| The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          | `parser.parse(text)` → `str` | `parser.Parse(text)`, a `string` and an `error` | `parser.parse(text)` → `Result<Cow<str>, IdentifierError>` |
+| The identifier, or nothing                 | `parser.tryParse(text)` → `Optional<String>` | `parser.tryParse(text)` → `string` or `undefined` | `parser.try_parse(text)` → `str` or `None` | the `error` is `nil` where it reads | `.ok()` of the `Result`, the language's |
+| Whether a text reads                       | `parser.isValid(text)`                       | `parser.isValid(text)`                   | `parser.is_valid(text)` | `parser.Valid(text)` | `.is_ok()` of the `Result`, the language's |
+| The same of a range of a text              | each of `parse`, `tryParse`, `isValid` and `read` with `from, to` after the text | —                                        | `pos` and `endpos` of each of `parse`, `try_parse`, `is_valid` and `refusal` | a slice of the text | a slice of the text or of its bytes |
+| A value of the caller's own                | `parser.parse(text, value, refusal)` → `T`, what `value` makes of the identifier | —              | — | — | — |
+| The refusal, answered without an exception | the same call, what `refusal` answers where the text is refused | `parser.refusal(text)` → a record, or `undefined` where the text reads | `parser.refusal(text)` → the error itself, not raised, or `None` where the text reads | the `error` of `Parse` | the `Err` of `parse` |
+| The parser with those two functions bound once | `parser.reader(value, refusal)`, then `reader.read(text)` | —                           | — | — | — |
+| The refusal that raises as `parse` does    | `IdentifierRefusal.throwing()`               | —                                        | — | — | — |
+| The words of a refusal, for a message of the caller's | `IdentifierRefusal.detail(text, from, to, rule, index, value)`, and `e.detail()` | — | `str(error)` | `err.Error()` | `Display` of the error |
+| What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in | `parser.profile`, `min_length`, `max_length` | `parser.Profile()`, `MinLength()`, `MaxLength()` | `parser.profile()`, `min_length()`, `max_length()` |
+| Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          | `error.rule` | `err.Rule` | `rule`, a `Rule` |
+| Where                                      | `e.index()`                                  | `error.index`                            | `error.index` | `err.Index` | `index` |
+| The value the index is into, where normalizing changed the text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.value`, or `None` | `err.Value`, where `err.HasValue` | `value`, an `Option<String>` |
+| Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `err.Constraint`: `MinLength`, `MaxLength` | `constraint`: `Constraint::MinLength`, `MaxLength` |
 
 A text is a `CharSequence` in the Java, as of every question that judges one.
 
-| Value                              | Java                                                       | TypeScript                                |
-| ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
-| A parser                           | `IdentifierParser`                                         | `IdentifierParser`                        |
-| What it is made with               | `IdentifierParser.Builder`                                 | `IdentifierParserOptions`                 |
-| The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` |
-| The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` |
-| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    |
-| What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      |
-| A parser with its functions bound  | `IdentifierReader<T>`: `read(text)`, `read(text, from, to)`, `parser()` | —                            |
-| A refusal without an exception     | `IdentifierRefusal<T>`, a function of the caller's: `syntax(text, from, to, rule, index, value)`, and `constraint(text, from, to, constraint)`, which throws unless overridden | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, or `IdentifierConstraintRefusal`, `{ constraint }` |
+| Value                              | Java                                                       | TypeScript                                | Python, proposed | Go, proposed | Rust, proposed |
+| ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --- | --- | --- |
+| A parser                           | `IdentifierParser`                                         | `IdentifierParser`                        | `IdentifierParser` | `Parser` | `IdentifierParser` |
+| What it is made with               | `IdentifierParser.Builder`                                 | `IdentifierParserOptions`                 | the keywords of `IdentifierParser` | `ParserOptions` | `IdentifierParserBuilder` |
+| The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` | `IdentifierSyntaxError`, an `IdentifierError`, which is a `ValueError` | `*ParseError` | `IdentifierError::Syntax` |
+| The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` | `IdentifierConstraintError`, an `IdentifierError` | `*ConstraintError` | `IdentifierError::Constraint` |
+| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    | `Constraint` | `Constraint` | `Constraint` |
+| What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      | — | — | — |
+| A parser with its functions bound  | `IdentifierReader<T>`: `read(text)`, `read(text, from, to)`, `parser()` | —                            | — | — | — |
+| A refusal without an exception     | `IdentifierRefusal<T>`, a function of the caller's: `syntax(text, from, to, rule, index, value)`, and `constraint(text, from, to, constraint)`, which throws unless overridden | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, or `IdentifierConstraintRefusal`, `{ constraint }` | the same two errors, not raised | the same two errors | the same `IdentifierError` |
 
 ## The types
 
@@ -142,22 +187,22 @@ name as a string, and where the Java has a class or a record the TypeScript has 
 The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
 `JOINER_OUT_OF_CONTEXT`, `MEDIAL_AFTER_MEDIAL`, `NOT_IDENTIFIER_CHARACTER`, `MEDIAL_AT_END`,
 `RESTRICTED_CHARACTER`, `EMPTY_START_SET`, `MEDIAL_ALSO_START_OR_CONTINUE` and
-`INVISIBLE_ADDITION` in both.
+`INVISIBLE_ADDITION`.
 
-| Value                                       | Java                                      | TypeScript                                    |
-| ------------------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| The object of one Unicode version           | `Unicode`                                 | `Unicode`                                     |
-| A version carried                           | `UnicodeVersion`                          | `UnicodeVersion`, its text: `'16.0'`          |
-| What detecting the host's version finds     | —                                         | `DetectedUnicodeVersion`: `version`, `carried` |
-| A normalization form                        | `Normalization`                           | `Normalization`                               |
-| A base                                      | `IdentifierProfile.Base`                  | `IdentifierBase`                              |
-| A profile                                   | `IdentifierProfile`                       | `IdentifierProfile`                           |
-| What a profile is declared by               | `IdentifierProfile.Builder`               | `IdentifierProfileDeclaration`                |
-| A refusal                                   | `Violation`                               | `Violation`                                   |
-| The rule a refusal names                    | `Violation.Rule`                          | `ViolationRule`                               |
-| A joining type                              | `JoiningType`                             | `JoiningType`                                 |
-| A restriction level                         | `RestrictionLevel`                        | `RestrictionLevel`                            |
-| A script                                    | `Character.UnicodeScript`, the JDK's      | `ScriptId`, its long name: `'Old_Italic'`     |
-| A combination of scripts a caller also admits | `Set<Character.UnicodeScript>`          | `ScriptCombination`, a list of `ScriptId`     |
-| A set of names that reports a look-alike    | `ConfusableScope`                         | `ConfusableScope`                             |
-| Two names that collide                      | `ConfusableScope.Collision(first, second)` | `ConfusableCollision`, the same two members  |
+| Value                                       | Java                                      | TypeScript                                    | Python, proposed | Go, proposed | Rust, proposed |
+| ------------------------------------------- | ----------------------------------------- | --------------------------------------------- | --- | --- | --- |
+| The object of one Unicode version           | `Unicode`                                 | `Unicode`                                     | `Unicode` | `Unicode` | `Unicode` |
+| A version carried                           | `UnicodeVersion`                          | `UnicodeVersion`, its text: `'16.0'`          | `UnicodeVersion`, its text: `'16.0'` | `Version`, its text: `"16.0"` | `UnicodeVersion`: `V16_0` |
+| What detecting the host's version finds     | —                                         | `DetectedUnicodeVersion`: `version`, `carried` | — | — | — |
+| A normalization form                        | `Normalization`                           | `Normalization`                               | `Normalization`, its name: `'NFC'` | `Normalization`: `NFC`, the zero value, `NFD`, `NFKC`, `NFKD`, `NFKCCasefold`, `ASCIICasefold`, `NoNormalization` | `Normalization`: `Nfc`, `NfkcCasefold`, `None` and so on |
+| A base                                      | `IdentifierProfile.Base`                  | `IdentifierBase`                              | `Base`, its name: `'XID'` | `Base`: `XID`, the zero value, `ID`, `ASCII`, `NoBase` | `Base`: `Xid`, `Id`, `Ascii`, `None` |
+| A profile                                   | `IdentifierProfile`                       | `IdentifierProfile`                           | `IdentifierProfile` | `Profile` | `IdentifierProfile` |
+| What a profile is declared by               | `IdentifierProfile.Builder`               | `IdentifierProfileDeclaration`                | the keywords of `IdentifierProfile` | `ProfileOptions` | `IdentifierProfileBuilder` |
+| A refusal                                   | `Violation`                               | `Violation`                                   | `Violation` | `Violation` | `Violation` |
+| The rule a refusal names                    | `Violation.Rule`                          | `ViolationRule`                               | `Rule`, its name: `'EMPTY'` | `Rule`: `RuleEmpty`, whose text is the name above | `Rule`: `Empty`, whose `Display` is the name above |
+| A joining type                              | `JoiningType`                             | `JoiningType`                                 | `JoiningType`, its name | `JoiningType`: `DualJoining`, whose text is the name | `JoiningType`: `DualJoining` |
+| A restriction level                         | `RestrictionLevel`                        | `RestrictionLevel`                            | `RestrictionLevel`, its name | `RestrictionLevel`: `ASCIIOnly`, whose text is the name | `RestrictionLevel`: `AsciiOnly` |
+| A script                                    | `Character.UnicodeScript`, the JDK's      | `ScriptId`, its long name: `'Old_Italic'`     | `str`, its long name: `'Old_Italic'` | `Script`, its long name: `"Old_Italic"` | `Script`, whose `name()` is its long name |
+| A combination of scripts a caller also admits | `Set<Character.UnicodeScript>`          | `ScriptCombination`, a list of `ScriptId`     | a collection of script names | `[]Script` | `&[Script]` |
+| A set of names that reports a look-alike    | `ConfusableScope`                         | `ConfusableScope`                             | `ConfusableScope` | `ConfusableScope` | `ConfusableScope` |
+| Two names that collide                      | `ConfusableScope.Collision(first, second)` | `ConfusableCollision`, the same two members  | `Collision`: `first`, `second` | `Collision{First, Second}` | `Collision`: `first`, `second` |

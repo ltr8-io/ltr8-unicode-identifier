@@ -14,11 +14,14 @@ steps in that port's `CLAUDE.md`. What is common is here.
   data files and the list of differences as they stand there.
 - **A prerelease is a port's own** and claims no alignment with the others. Its spelling is its
   ecosystem's: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
-- **A new port joins at the current project version**, once the comparison passes.
+- **A new port joins at the current project version**, once the comparison passes. Python, Go and
+  Rust have no port yet.
 
 ## The rules every port keeps
 
-- **A published version is permanent**, on Maven Central and on npm alike. No step of a release is
+- **A published version is permanent**, on Maven Central and on npm alike, and on every registry a
+  new port joins. A Go module has no registry step at all: a pushed tag is the release, so its tag
+  waits until every port of the project is ready. No step of a release is
   taken without the owner's word for that version of that port, and the word for one port is not
   the word for the next.
 - **Only the owner publishes.** What an agent does ends at a version held by the registry and

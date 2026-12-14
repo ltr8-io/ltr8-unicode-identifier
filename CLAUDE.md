@@ -24,7 +24,8 @@ history and release steps. Its issues are here.
 | TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` | `@ltr8/unicode-identifier`, npm                  |
 
 A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository
-`ltr8-io/ltr8-unicode-identifier-<language>`.
+`ltr8-io/ltr8-unicode-identifier-<language>`. Python, Go and Rust are to be written. None has a
+repository yet, and `docs/adding-a-port.md` is what their writers are sent to.
 
 ## What is here, and what is not
 
@@ -33,6 +34,7 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
 | `ucd/` — the Unicode data files, byte for byte                  | its tables, generated from them            |
 | `conformance/` — the questions, the drivers, the comparison     | its own tests                              |
 | `docs/surface.md` — each question's name in each language       | its public surface and its README          |
+| `docs/answers.md` — what each question answers                  | the code that answers it                   |
 | `docs/differences.md` — where ports differ on purpose           | its design, in its `CLAUDE.md`             |
 | `docs/parser.md` — what a parser of identifiers answers         | its parser                                 |
 | `docs/adding-a-unicode-version.md`, `docs/adding-a-port.md`     | how its build does each                    |
@@ -90,6 +92,9 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
   | ------------------ | ------------------------------------------------------ |
   | `port: java`       | Affects the Java port                                  |
   | `port: typescript` | Affects the TypeScript port                            |
+  | `port: python`     | Affects the Python port                                |
+  | `port: go`         | Affects the Go port                                    |
+  | `port: rust`       | Affects the Rust port                                  |
   | `all ports`        | Affects every port                                     |
   | `conformance`      | The conformance suite or a disagreement between ports  |
   | `hub`              | The hub itself: its documents, its process             |
@@ -144,8 +149,8 @@ skills are documentation. Before the pull request is opened:
    shown to catch it: plant the difference, watch the run end `1`, restore.
 4. **A rule in `compare.mjs` and its entry in `docs/differences.md` are one change**, each naming
    the other, and the rule allows no more than the entry says.
-5. **`README.md`, `docs/surface.md` and `docs/differences.md` say what is so.** A port's name, a
-   version carried, a release and a comparison run each change them.
+5. **`README.md`, `docs/surface.md`, `docs/answers.md` and `docs/differences.md` say what is so.** A
+   port's name, an answer, a version carried, a release and a comparison run each change them.
 6. **The open issues are swept** (`gh issue list`): one the change settles is named in the commit,
    and one it makes false is edited.
 7. **Prose is in the present tense and wrapped at 100 characters**, and nothing added names a
