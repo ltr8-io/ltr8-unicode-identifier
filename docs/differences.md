@@ -147,8 +147,9 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 | Go, not written | `lone_surrogates`: its text is bytes; and `joiners` on 1.26 |
 | Rust, not written | `lone_surrogates`: its text is bytes |
 
-No port has a reader yet. The Java and the TypeScript were asked every case that they are not said
-to lack, and answered each as it is stated, on hosts of each version carried.
+The Java and the TypeScript have a reader, which their CI runs on every host it has: `HubVectorsTest`
+and `test/hub/identifier.test.ts`. Each answers every case it is asked as it is stated. The other
+three have none until they are written.
 
 ## The host's rule
 
