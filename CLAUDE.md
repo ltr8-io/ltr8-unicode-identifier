@@ -33,6 +33,7 @@ repository yet, and `docs/adding-a-port.md` is what their writers are sent to.
 | --------------------------------------------------------------- | ------------------------------------------ |
 | `ucd/` — the Unicode data files, byte for byte                  | its tables, generated from them            |
 | `conformance/` — the questions, the drivers, the comparison     | its own tests                              |
+| `conformance/cases/`, `tools/` — the parser's stated cases      | its reader of them, at a pinned commit     |
 | `docs/surface.md` — each question's name in each language       | its public surface and its README          |
 | `docs/answers.md` — what each question answers                  | the code that answers it                   |
 | `docs/differences.md` — where ports differ on purpose           | its design, in its `CLAUDE.md`             |
@@ -147,13 +148,17 @@ skills are documentation. Before the pull request is opened:
 3. **`conformance/run.sh`, for a change to the comparison, a driver or the corpus**, with the
    hosts that ran and the Unicode version they carry. A change that should catch a difference is
    shown to catch it: plant the difference, watch the run end `1`, restore.
-4. **A rule in `compare.mjs` and its entry in `docs/differences.md` are one change**, each naming
+4. **`python3 conformance/tools/check.py`, for a change to the stated cases, their tools or
+   `ucd/`.** A case is added in `write_cases.py`, at the end of its group, and the families written
+   again; no id moves. An answer is worked out from the standards and never taken from a port. Where
+   a port answers otherwise, the case is right until the standard says it is not.
+5. **A rule in `compare.mjs` and its entry in `docs/differences.md` are one change**, each naming
    the other, and the rule allows no more than the entry says.
-5. **`README.md`, `docs/surface.md`, `docs/answers.md` and `docs/differences.md` say what is so.** A
+6. **`README.md`, `docs/surface.md`, `docs/answers.md` and `docs/differences.md` say what is so.** A
    port's name, an answer, a version carried, a release and a comparison run each change them.
-6. **The open issues are swept** (`gh issue list`): one the change settles is named in the commit,
+7. **The open issues are swept** (`gh issue list`): one the change settles is named in the commit,
    and one it makes false is edited.
-7. **Prose is in the present tense and wrapped at 100 characters**, and nothing added names a
+8. **Prose is in the present tense and wrapped at 100 characters**, and nothing added names a
    person, a credential or a machine's own path.
 
 The commit ends `Closes #N` where the issue names no port (`hub`, `conformance`) and the change
@@ -186,6 +191,7 @@ and GitHub's setting that restricts pull-request creation to collaborators enfor
 ```bash
 JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh   # the comparison
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
+python3 conformance/tools/check.py     # the stated cases: their form, and every answer again
 scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists, and every port pins main
 gh issue list --milestone X.Y.Z        # what a project version waits on
 ```
@@ -216,7 +222,10 @@ carries and refuses hosts that differ.
   why, never what. An edit deletes what it makes untrue.
 - Markdown is wrapped at 100 characters, tables excepted.
 - A data file under `ucd/` is never edited: it is the file unicode.org serves, or it is wrong.
-- `conformance/corpus.txt` is generated; a text is added in `corpus.mjs`, at the end.
+- `conformance/corpus.txt` is generated; a text is added in `corpus.mjs`, at the end. So are the
+  families of `conformance/cases/`, by `write_cases.py`.
+- `conformance/tools/ltr8cases.py`, `ruff.toml` and the contract in `conformance/cases/README.md`
+  are ltr8-io-standards', copied byte for byte. A change to them is made there.
 - A driver calls its port's public surface and nothing else.
 - Nothing here names a person, a credential, or a machine's own paths beyond the sibling
   directories.

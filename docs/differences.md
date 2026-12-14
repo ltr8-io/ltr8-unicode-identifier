@@ -137,7 +137,25 @@ with the driver of this port.
 A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
 refuse it, since no identifier has a length of 0. A Go program states its options in a struct, whose
 fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
-`conformance/lengths.json` show it.
+`conformance/lengths.json` show it, and three of the stated cases, which
+[`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences, has the rule
+for.
+
+## Capability declarations
+
+A port declares each capability of the stated cases it cannot ask, and its reader skips the cases
+that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) lists them.
+
+| Port | Declares it lacks |
+| --- | --- |
+| Java | `octets`: its parser reads a `CharSequence` |
+| TypeScript | `octets`: its parser reads a `string`; and `joiners` on a host of 15.0 |
+| Python, not written | `octets`: its parser reads a `str`; and `joiners` on 3.12 |
+| Go, not written | `lone_surrogates`: its text is bytes; and `joiners` on 1.26 |
+| Rust, not written | `lone_surrogates`: its text is bytes |
+
+No port has a reader yet. The Java and the TypeScript were asked every case that they are not said
+to lack, and answered each as it is stated, on hosts of each version carried.
 
 ## The host's rule
 

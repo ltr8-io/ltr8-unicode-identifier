@@ -2,7 +2,8 @@
 
 A parser is made once from a profile and the lengths it admits, and then reads a text in one call.
 It puts the text in the profile's form, judges what that makes, and answers it: the identifier. This
-is what a port's parser answers. [`surface.md`](surface.md) gives its names.
+is what a port's parser answers. [`surface.md`](surface.md) gives its names, and
+[`conformance/cases/`](../conformance/cases/README.md) states its answers, text by text.
 
 **The Java and the TypeScript have one.** The Java's came with
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),

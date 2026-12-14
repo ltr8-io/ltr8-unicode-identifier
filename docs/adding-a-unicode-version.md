@@ -29,6 +29,9 @@ own flow.
    (`FORCED` in `conformance/compare.mjs`, and each driver's own list), so the new one is forced
    once every port carries it. Texts holding characters the version adds go at the end of the
    corpus.
+4. **The stated cases**: the version joins `VERSIONS` in `conformance/tools/judge.py`, and
+   `NEWEST` moves to it. `python3 conformance/tools/check.py` then names each case whose answer the
+   version changes. Such a case is taken out, and the README of the cases says what is left out.
 
 ## In each port
 
