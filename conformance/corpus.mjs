@@ -65,6 +65,13 @@ for (const cps of [
   [0x11700, 0x1171e, 0x1172b, 0x200c, 0x11700], [0x11700, 0x1172b, 0x200c, 0x11700],
   [0x11700, 0x1171e, 0x1172b, 0x200d],
 ]) texts.push(str(cps));
+// Halves of a pair with a character between them that NFKC_CASEFOLD removes. In all but the
+// last two the pair they become has a form of its own that the text was not given, so the value is not in the form and a
+// parser refuses it (docs/parser.md). U+1D15E is decomposed by the NFC that ends the form, and U+20000 is its own form.
+for (const cps of [
+  [0xd835, 0x200c, 0xdc00], [0x61, 0xd835, 0xad, 0xdc00, 0x62], [0xd801, 0x200d, 0xdc00], [0xdb40, 0x200c, 0xdc01],
+  [0xd835, 0xdb40, 0x200c, 0xdc01, 0xdc00], [0xd834, 0x200c, 0xdd5e], [0xd840, 0x200c, 0xdc00],
+]) texts.push(str(cps));
 const line = (t) => (t.length === 0 ? '-' : Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16)).join(' '));
 const written = texts.map(line).join('\n') + '\n';
 if (process.argv[2] === '--check') {

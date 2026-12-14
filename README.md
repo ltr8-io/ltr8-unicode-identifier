@@ -14,9 +14,9 @@ project's documentation is published at https://ltr8.io.
   comparison of their answers. It is what "the ports agree" means.
 - **[`docs/`](docs)** — the account across the ports: [what each question is called in each
   language](docs/surface.md), [where the ports differ on purpose](docs/differences.md), [what a
-  parser of identifiers answers](docs/parser.md), which no port has yet, and how to
-  [add a Unicode version](docs/adding-a-unicode-version.md), [add a port](docs/adding-a-port.md)
-  and [release](docs/releasing.md).
+  parser of identifiers answers](docs/parser.md), and how to [add a Unicode
+  version](docs/adding-a-unicode-version.md), [add a port](docs/adding-a-port.md) and
+  [release](docs/releasing.md).
 - **[The issues](https://github.com/ltr8-io/ltr8-unicode-identifier/issues)** — every report and
   all the outstanding work, for every port.
 
@@ -92,9 +92,13 @@ say who is wrong.
   entry, with the platform's own exception. The parser's `parse` is the one way in that throws for
   its text, and has three beside it that do not.
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
-  form is refused, so the name stored is the name compared. A parser of identifiers, which no port
-  has yet, is the one exception: a caller makes one to have the text normalized, and is answered the
-  name to store.
+  form is refused, so the name stored is the name compared. A parser of identifiers is the one
+  exception: a caller makes one to have the text normalized, and is answered the name to store. Both
+  ports have one, by
+  [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
+  and
+  [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
+  and no release holds it yet.
 - **`NFKC_Casefold` is the Unicode Standard's identifier caseless match** (§3.13, D147): the
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
