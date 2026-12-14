@@ -100,6 +100,10 @@ The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_C
 | NFD, NFKD, the ASCII fold       | `Normalization.NFD.apply`, and so on    | `nfd`, `nfkd`, `asciiCasefold` | `normalize('NFD', text)`, and so on | `NFD.Apply(text)`, and so on | `Normalization::Nfd.apply(text)`, and so on |
 | Whether text is NFC             | `Normalization.NFC.isNormalized(text)`  | `isNfc(text)`              | `is_normalized('NFC', text)` | `NFC.IsNormalized(text)` | `Normalization::Nfc.is_normalized(text)` |
 
+Go's `Apply` and `IsNormalized` answer by UAX #15 for a run of marks of any length, as every port
+does. `golang.org/x/text/unicode/norm` cuts a run after 30, and
+[`adding-a-port.md`](adding-a-port.md#a-long-run-of-marks-in-go) says how the port answers past it.
+
 ## Identifier profiles (UAX #31)
 
 The bases are `XID`, `ID`, `ASCII` and `NONE`.

@@ -256,6 +256,51 @@ def forms(w: Writer) -> None:
             w.read(f"{form.lower().replace('_', '-')}.{name}", text, normalization=form)
 
 
+def long_runs(w: Writer) -> None:
+    w.family(
+        "long-runs",
+        "Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, which a"
+        " library may cut: they are put in order and composed as a short run is.",
+    )
+    below, above, graphemes = "\u0316", "\u0301", "\u034f"
+    texts = {
+        "one-class": "q" + below * 31,
+        "host-name": "q" + below * 55,
+        "order": "q" + below * 20 + above * 20,
+        "order-otherwise": "q" + above * 20 + below * 20,
+        "by-turns": "q" + (above + below) * 27 + above,
+        # Each is a letter and a mark, or marks alone, so the run is longer than it is written.
+        "of-a-letter": "\u00e9" + below * 30,
+        "of-two": "q" + "\u0344" * 16,
+        "of-two-after": below * 29 + "\u0344",
+        # The mark that composes is the run's last, and moves to its front or past what is there.
+        "composes": "e" + below * 31 + above,
+        "composes-twice": "u" + below * 31 + "\u0308" + above,
+        "kana": "\u304b" + below * 31 + "\u3099",
+        "kana-half-width": "\uff76" + "\uff9e" * 31,
+        "hangul": "\u1100\u1161" + below * 31 + "\u11a8",
+        "hangul-vowel": "\u1100" + below * 31 + "\u1161",
+        "hangul-syllable": "\uac01" + above * 16 + below * 16,
+    }
+    for form in ("NFC", "NFD", "NFKC", "NFKD", CASEFOLD):
+        for name, text in texts.items():
+            w.read(f"{form.lower().replace('_', '-')}.{name}", text, normalization=form)
+    otherwise = texts["order-otherwise"]
+    w.read("none", otherwise, normalization="NONE")
+    # U+034F is of class 0, so it stands between two runs. A text may hold one of its own.
+    w.reads("grapheme-joiner", (f"q{above * 20}{graphemes}{below * 20}", "q" + graphemes * 31))
+    w.read("grapheme-joiner", otherwise + graphemes + otherwise[1:])
+    # The form of it takes out what stood between two runs, and they are one.
+    w.read("folded", "q" + above * 20 + "\u00ad" + below * 20, normalization=CASEFOLD)
+    w.read("folded", "q" + above * 20 + graphemes + below * 20, normalization=CASEFOLD)
+    # The index is into the value, where the form put the run in order, or else into the text.
+    w.reads("refused", (otherwise + "!", "q" + below * 31 + "!", "e" + below * 31 + above + "!"))
+    w.reads("mark-first", (below * 31, otherwise[1:]))
+    # A run as long as a text may be.
+    w.read("greatest", "q" + (above + below) * 511 + above, max_length=2048)
+    w.read("greatest", "\u0344" * 1024, max_length=2048, start_add="\u0308")
+
+
 def values(w: Writer) -> None:
     w.family(
         "values",
@@ -719,7 +764,7 @@ def sampled(w: Writer) -> None:
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
     w = Writer()
     for write in (
-        shapes, properties, profiles, forms, values, joiners, not_joiners, lengths, surrogates,
+        shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, surrogates,
         octets, order, options, sampled,
     ):  # fmt: skip
         write(w)

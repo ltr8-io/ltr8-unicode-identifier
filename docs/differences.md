@@ -84,25 +84,6 @@ port answers as its host does, as the TypeScript does, and differs from the Java
 [above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
 and any other port, so it holds these two.
 
-### More than 30 marks in a row, in Go
-
-`golang.org/x/text/unicode/norm` puts a text in UAX #15's Stream-Safe form as it normalizes. After
-the thirtieth of a run of nonspacing marks it puts U+034F COMBINING GRAPHEME JOINER, in every form.
-`a` and 31 of U+0316 is 63 bytes, and is changed. With 30 it is not.
-
-- `IsNormalString` answers false of the text of 31, which the other hosts find in NFC. `violation`
-  refuses it as `NOT_NORMALIZED` in the Go, and passes it in every other port.
-- A parser reads it in every port, within its default length. Its value in the Go has a U+034F in
-  it, which is `XID_Continue`, so the name that it answers is another. The port leaves it there: the
-  value is what `norm` makes.
-- The run is cut before its marks are put in order, so two spellings of one name may have two
-  values. `q` with 20 of U+0316 and then 20 of U+0301, and `q` with the same marks the other way
-  about, are one text in NFC in the other ports and two in the Go.
-
-No text of the corpus has such a run, so the comparison does not meet it. It stands until a limit on
-marks settles it ([#34](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/34)), which would
-refuse such a text in every port.
-
 ### The version that judges, in Rust
 
 Rust's standard library answers none of the questions, so the port carries every table it reads, of

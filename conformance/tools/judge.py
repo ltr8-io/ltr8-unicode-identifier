@@ -42,7 +42,6 @@ REASONS = (
     "MEDIAL_AT_END",
 )
 DEFAULT_LENGTH, GREATEST_LENGTH = 256, 2048
-MARKS_IN_A_ROW = 30
 HANGUL_S, HANGUL_L, HANGUL_V, HANGUL_T = 0xAC00, 0x1100, 0x1161, 0x11A7
 HANGUL_LS, HANGUL_VS, HANGUL_TS = 19, 21, 28
 
@@ -689,14 +688,6 @@ def characters(options: Options, text: str) -> set[int]:
     return {ord(c) for c in out if not 0xD800 <= ord(c) <= 0xDFFF}
 
 
-def marks_in_a_row(text: str) -> int:
-    longest = run = 0
-    for c in text:
-        run = run + 1 if combining(ord(c)) else 0
-        longest = max(longest, run)
-    return longest
-
-
 def rests_on_a_joiner(options: Options, text: str) -> bool:
     """What marks the capability ``joiners``, from a case's content alone."""
     return (
@@ -714,10 +705,6 @@ def unstable(options: Options, text: str) -> str | None:
             return fault
     if no_lengths(options) or incoherent(options):
         return None
-    if octets_of(text) <= options.max_length:
-        long = marks_in_a_row(unicodedata.normalize("NFKD", text))
-        if long > MARKS_IN_A_ROW:
-            return f"{long} marks in a row, which golang.org/x/text cuts"
     answer = judge(options, text)
     if judge(options, text, newer=False) != answer:
         return "it rests on A1 of UTS #39 3.1.1.1 as one version has it and another has not"
