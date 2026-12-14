@@ -141,6 +141,15 @@ def properties(w: Writer) -> None:
         for name, options in (("id", BY_ID), ("xid", {})):
             w.read(f"{name}-first", c, normalization="NONE", **options)
             w.read(name, "a" + c, normalization="NONE", **options)
+    # The same characters by ID, which a host may not answer and a port then derives.
+    asked = [(f"a{c}" if at else c, at) for c in only_continue + neither for at in (0, 1)]
+    w.reads("id-start", starts, normalization="NONE", **BY_ID)
+    for text, at in asked:
+        w.read("id-other" if at else "id-other-first", text, normalization="NONE", **BY_ID)
+    # Default ignorable and assigned in no version, and one that is a letter and Pattern_Syntax.
+    for c in "\u2065\U000e0fff":
+        w.read("unassigned-first", c, normalization="NONE")
+        w.read("unassigned", "a" + c, normalization="NONE")
 
 
 def profiles(w: Writer) -> None:
@@ -190,6 +199,14 @@ def profiles(w: Writer) -> None:
     w.reads("medials", ("a.b-c", "a.-b", "a.b.c-", ".a", "a..b", "a-1", "a-_"), **DOTTED)
     w.reads("medial-space", ("a b", "a  b", " a", "a ", "a b c"), **SPACED)
     w.reads("medial-letter", ("a\u2019b", "a\u2019", "a'b"), medial="\u2019")
+    # What is seen by nobody may be excluded, and a character with no meaning of its own added.
+    for c in "\u00ad\u0000\u200b\u0080\u2003":
+        w.read("exclude-invisible", "a", exclude=c)
+        w.read("exclude-invisible", "a" + c, exclude=c)
+    for c in "\ue000\U0010fffd\uffff\ufffd":
+        w.read("added-private", c, start_add=c)
+        w.read("added-private", "a" + c, continue_add=c)
+        w.read("added-private", f"a{c}b", medial=c)
 
 
 def forms(w: Writer) -> None:
@@ -292,6 +309,12 @@ def values(w: Writer) -> None:
     w.reads(
         "shorter",
         ("\u00ad1", "a\u00ad!", "\u00ad\u00ada\u00ad-", "a\u200d!", "\u200ca\u200c"),
+        normalization=CASEFOLD,
+    )
+    # The fold removes what is default ignorable, assigned or not.
+    w.reads(
+        "unassigned-removed",
+        ("a\u2065", "\u2065", "a\u2065!", "a\U000e0fff", "a\U000e0000b"),
         normalization=CASEFOLD,
     )
     w.reads(
@@ -413,6 +436,43 @@ def joiners(w: Writer) -> None:
         ("\u0915\u094d\u200d-\u0937", "\u0915-\u200d\u0937", "a-\u200db"),
         medial="-",
     )
+    # A letter is one of any category L, and Common and Inherited are no second script.
+    w.reads(
+        "letters",
+        (
+            "\u0915\u094d\u200c\u02bc",
+            "\u02bc\u094d\u200c\u0915",
+            "\u02bc\u094d\u200d",
+            "\u0e46\u0e3a\u200d",
+            "\u0915\u094d\u200c\u02bc\u200c",
+            "\u0915\u094d\u200c\u2160",
+        ),
+    )
+    # U+0640 is Join_Causing, which is neither of the sides of A1.
+    w.reads("a1-join-causing", ("\u0628\u200c\u0640", "\u0640\u200c\u0628", "\u0640\u200c\u0640"))
+    # What is Transparent for its category alone: a nonspacing mark, an enclosing one and a format.
+    w.read("a1-transparent", "\u0628\u0670\u200c\u0628")
+    for c in "\u20dd\ufff9":
+        w.read("a1-transparent", f"\u0628{c}\u200c\u0628", continue_add=c)
+    # U+11301 is of the Script Grantha, and Tamil is in its Script_Extensions alone.
+    w.reads(
+        "scripts-not-extensions",
+        ("\u0b95\U00011301\u0bcd\u200c\u0b95", "\u0b95\U00011301\u0bcd\u200d"),
+    )
+    # An exclusion reaches a joiner, whose context is then not asked.
+    for joiner, other in (("\u200c", "\u200d"), ("\u200d", "\u200c")):
+        in_context = f"\u0915\u094d{joiner}\u0937"
+        w.read("excluded", in_context, exclude=joiner)
+        w.read("excluded", f"a{joiner}b", exclude=joiner)
+        w.read("excluded", in_context, exclude=other)
+    # A context is asked of the value as it is, and not of its NFC: U+0B94 is a letter, and its NFD
+    # a letter and a spacing mark.
+    for form in ("NFC", "NFD", "NONE"):
+        w.reads(
+            f"of-{form.lower()}",
+            ("\u0b94\u0bcd\u200c\u0b95", "\u0b94\u0bcd\u200d", "\u0b92\u0bd7\u0bcd\u200c\u0b95"),
+            normalization=form,
+        )
 
 
 def not_joiners(w: Writer) -> None:
@@ -612,6 +672,11 @@ def options(w: Writer) -> None:
         w.refuse("invisible-continue", continue_add=c)
         w.refuse("invisible-medial", medial=c, **ASCII_ONLY)
     w.refuse("invisible-excluded", start_add="\u00ad", exclude="\u00ad")
+    # Controls that are no white space, and default ignorable code points that are not assigned.
+    for c in "\u0001\u001f\u0080\u009f\u2065\U000e0fff":
+        w.refuse("control-or-unassigned-start", start_add=c)
+        w.refuse("control-or-unassigned-continue", continue_add="$" + c)
+        w.refuse("control-or-unassigned-medial", medial=c)
     for least, greatest in (
         (None, 0), (None, -1), (None, 2049), (None, 2**31 - 1), (None, -(2**31)),
         (-1, None), (257, None), (2048, None), (-(2**31), None),

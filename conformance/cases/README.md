@@ -354,8 +354,8 @@ A parser is not made, and the case is `{"options": true}`, where:
 
 - no character is Start;
 - a medial character is Start or Continue;
-- a character of `start_add`, `continue_add` or `medial` is default ignorable, a control, or a
-  `White_Space` other than U+0020, excluded or not;
+- a character of `start_add`, `continue_add` or `medial` is default ignorable, a control, which is
+  one whose `General_Category` is `Cc`, or a `White_Space` other than U+0020, excluded or not;
 - `min_length` is below 0, `max_length` is outside 1 to 2,048, or `min_length` is above
   `max_length`, set or by default.
 
@@ -372,8 +372,10 @@ number.
 the capability `joiners` marks, which are the same from 15.1. So a port runs the suite on every host
 it has, and no case names a version. The checker holds each character that a case rests on, those of
 its options and its value among them, to one category and one answer in all five versions. One that
-no version assigns is used only where it is a noncharacter, which none will assign. A later version
-may still change an answer, as 15.1 made U+30FB `XID_Continue`, and the case is then taken out
+no version assigns is used only where it is a noncharacter, which none will assign, or default
+ignorable, as U+2065 is: such a code point is refused as an addition, and removed by
+`NFKC_CASEFOLD`, before it is assigned as after. A later version may still change an answer, as 15.1
+made U+30FB `XID_Continue`, and the case is then taken out
 ([`../../docs/adding-a-unicode-version.md`](../../docs/adding-a-unicode-version.md)).
 
 ### What is left out
@@ -405,7 +407,7 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `joiners` | 78 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
+| `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
 | `lone_surrogates` | 39 | its string cannot hold a lone surrogate, or its text is octets |
 | `octets` | 39 | its parser reads no octets |
 
@@ -424,21 +426,22 @@ lacks it nowhere.
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
-| [`joiners`](joiners.json) | 78 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
+| [`joiners`](joiners.json) | 107 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
-| [`options`](options.json) | 90 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
-| [`profiles`](profiles.json) | 106 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together | UAX #31 D1 and section 2.4 |
-| [`properties`](properties.json) | 206 | Characters that start an identifier, only continue one or do neither, by XID and by ID, in scripts and categories of many kinds | UAX #31 section 2, Table 2; `ucd/` |
+| [`options`](options.json) | 108 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
+| [`profiles`](profiles.json) | 128 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together | UAX #31 D1 and section 2.4 |
+| [`properties`](properties.json) | 372 | Characters that start an identifier, only continue one or do neither, by XID and by ID, in scripts and categories of many kinds | UAX #31 section 2, Table 2; `ucd/` |
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
-| [`values`](values.json) | 69 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,136 | | |
+| [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
+| Total | 1,376 | | |
 
 ## The choices
 
 | Choice | Cases |
 |---|---|
 | An exclusion is taken out of Start and Continue, and not out of the medial characters (`docs/answers.md`, Identifier profiles) | `profiles.exclude-to-medial.1`, `profiles.exclude-to-medial.2`, `profiles.exclude-to-medial.3` |
+| A joiner's context is asked of the value as it is. UTS #39 section 3.1.1.1 asks it of the text's NFC, which is another answer where the form is `NFD`, `NFKD` or `NONE`: U+0B94, U+0BCD, U+200C, U+0B95 is read under `NFC`, and under `NFD` refused at 3 (`docs/answers.md`, A violation) | `joiners.of-nfc.1`, `joiners.of-nfd.1`, `joiners.of-nfd.2`, `joiners.of-nfd.3`, `joiners.of-none.3` |
 | A character added and excluded too is judged as added (`docs/answers.md`, An incoherent profile) | `options.invisible-excluded.1` |
 
 The standards give what is an identifier, what a form makes and where a joiner is permitted. They
@@ -450,13 +453,20 @@ Every answer is worked out twice by [`../tools/judge.py`](../tools/judge.py), fr
 from `ucd/`, and a case is written only where the two agree. None is taken from a port.
 
 - **One reading** goes through the text from the left, by the rules above. Its forms are Python's
-  `unicodedata`, and its `NFKC_Casefold` the table of `NFKC_CF`.
+  `unicodedata`, its `NFKC_Casefold` the table of `NFKC_CF`, and its bases the sets that
+  `DerivedCoreProperties.txt` lists.
 - **The other** has UAX #15's algorithm for the forms, the derivation that UAX #44 gives `NFKC_CF`,
-  a regular expression of UAX31-D1, and UTS #39 section 3.1.1.1's own expressions.
+  the derivations of the bases from `General_Category` and `PropList.txt` that UAX #31 gives, a
+  regular expression of UAX31-D1, and UTS #39 section 3.1.1.1's own expressions. It has its own
+  reader of `ucd/`, and its own account of the additions and the exclusions, of one script, of a
+  vowel sign and of the joining type of a character that `ArabicShaping.txt` does not list.
 
-They share the files of `ucd/` and the decomposition of a character, which is Python's. The first
-two steps, a length and a text that is not well formed, and the incoherence of a profile have one
-implementation, which is no check of itself.
+They share what follows, so the two agreeing is no check of it:
+
+- the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
+- what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
+- the first two steps, a length and a text that is not well formed;
+- which options make no parser.
 
 ## Disputed cases
 

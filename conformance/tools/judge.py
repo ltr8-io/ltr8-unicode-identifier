@@ -1,10 +1,15 @@
 """What a parser of identifiers answers, worked out twice from the standards and from ``ucd/``.
 
-``scan`` goes through a text from the left, with Python's ``unicodedata`` for the forms. ``grammar``
-shares no rule with it: its forms are UAX #15's algorithm, its ``NFKC_Casefold`` the definition
-UAX #44 gives the property, its shape a regular expression written from UAX31-D1, and its joiner
-contexts the regular expressions of UTS #39 section 3.1.1.1. A character's properties are read from
-``ucd/``, and its decomposition is Python's, which no version changes for a character assigned.
+``scan`` goes through a text from the left, with Python's ``unicodedata`` for the forms and the sets
+that ``DerivedCoreProperties.txt`` lists. ``grammar`` is written apart from it. Its forms are
+UAX #15's algorithm, its ``NFKC_Casefold`` the definition UAX #44 gives the property, its sets the
+derivations UAX #31 gives them, its shape a regular expression written from UAX31-D1, and its joiner
+contexts the regular expressions of UTS #39 section 3.1.1.1. It reads ``ucd/`` by a reader of its
+own.
+
+The two share the files of ``ucd/``, and the decomposition and the full case fold that Python gives
+a character. What comes before the form, a text's length and whether it is well formed, has one
+implementation, and so has whether options make a parser.
 
 ``judge`` answers where the two agree and stops where they do not. ``unstable`` says what in a case
 turns on the version of Unicode.
@@ -12,6 +17,7 @@ turns on the version of Unicode.
 
 from __future__ import annotations
 
+import bisect
 import functools
 import itertools
 import re
@@ -283,7 +289,126 @@ def scan(options: Options, text: str, version: str, newer: bool) -> tuple:
     return value, None, None
 
 
-# The second reading: the algorithms and the expressions as the standards write them
+# The second reading: the algorithms, derivations and expressions as the standards write them
+
+ROW = re.compile(r"^([0-9A-F]+)(?:\.\.([0-9A-F]+))?\s*;([^;#\n]*)(?:;([^;#\n]*))?", re.MULTILINE)
+# What ``Other_ID_Continue`` gained at 15.1, of characters that were there already.
+JOINED_AT_15_1 = (ZWNJ, ZWJ, 0x30FB, 0xFF65)
+
+
+@functools.cache
+def spans(name: str, value: str | None = None) -> list[tuple[int, int, str, str]]:
+    """A file's rows in order: the first and last code point and two cells. With ``value``, those
+    whose first cell it is, for a file that lists a code point under more than one."""
+    found = ROW.findall((UCD / name).read_text(encoding="utf-8-sig"))
+    read = [(int(a, 16), int(b or a, 16), x.strip(), y.strip()) for a, b, x, y in found]
+    return sorted(row for row in read if value is None or row[2] == value)
+
+
+def row_of(name: str, c: int, value: str | None = None) -> tuple[int, int, str, str] | None:
+    rows_of = spans(name, value)
+    at = bisect.bisect_right(rows_of, c, key=lambda row: row[0]) - 1
+    return rows_of[at] if at >= 0 and c <= rows_of[at][1] else None
+
+
+def cell(name: str, c: int, default: str) -> str:
+    row = row_of(name, c)
+    return row[2] if row else default
+
+
+def listed(value: str, c: int) -> bool:
+    return row_of(newest("PropList.txt"), c, value) is not None
+
+
+@functools.cache
+def general_category(c: int, version: str = NEWEST) -> str:
+    return cell(f"{version}.0/DerivedGeneralCategory.txt", c, "Cn")
+
+
+@functools.cache
+def combining_class(c: int) -> int:
+    return int(cell(newest("DerivedCombiningClass.txt"), c, "0"))
+
+
+def joining_type(c: int) -> str:
+    """The file's, or the one its header gives the characters it leaves out."""
+    row = row_of(newest("ArabicShaping.txt"), c)
+    if row:
+        return row[3]
+    return "T" if general_category(c) in {"Mn", "Me", "Cf"} else "U"
+
+
+@functools.cache
+def default_ignorable(c: int) -> bool:
+    """``Default_Ignorable_Code_Point`` as the header of its part of the file derives it."""
+    if listed("White_Space", c) or listed("Prepended_Concatenation_Mark", c):
+        return False
+    if 0xFFF9 <= c <= 0xFFFB or 0x13430 <= c <= 0x13440:
+        return False
+    return (
+        general_category(c) == "Cf"
+        or listed("Other_Default_Ignorable_Code_Point", c)
+        or listed("Variation_Selector", c)
+    )
+
+
+def id_start(c: int, version: str) -> bool:
+    """``ID_Start`` as UAX #31's Table 2 derives it."""
+    if listed("Pattern_Syntax", c) or listed("Pattern_White_Space", c):
+        return False
+    letter = general_category(c, version) in {"Lu", "Ll", "Lt", "Lm", "Lo", "Nl"}
+    return letter or listed("Other_ID_Start", c)
+
+
+def id_continue(c: int, version: str) -> bool:
+    """``ID_Continue`` as the same table derives it."""
+    if listed("Pattern_Syntax", c) or listed("Pattern_White_Space", c):
+        return False
+    if id_start(c, version) or general_category(c, version) in {"Mn", "Mc", "Nd", "Pc"}:
+        return True
+    return listed("Other_ID_Continue", c) and not (version == OLDEST and c in JOINED_AT_15_1)
+
+
+def xid_start(c: int, version: str) -> bool:
+    """``XID_Start``: of ``ID_Start``, what NFKC leaves the start of an identifier."""
+    if not id_start(c, version):
+        return False
+    first, *rest = map(ord, form_by_algorithm("NFKC", chr(c)))
+    return id_start(first, version) and all(id_continue(x, version) for x in rest)
+
+
+def xid_continue(c: int, version: str) -> bool:
+    """``XID_Continue``: of ``ID_Continue``, what NFKC leaves the rest of one."""
+    made = form_by_algorithm("NFKC", chr(c))
+    return id_continue(c, version) and all(id_continue(ord(x), version) for x in made)
+
+
+# What each base admits, first as Start and then as Continue.
+BASES_AGAIN = {
+    "XID": (xid_start, xid_continue),
+    "ID": (id_start, id_continue),
+    "ASCII": (
+        lambda c, version: re.fullmatch("[A-Za-z]", chr(c)) is not None,
+        lambda c, version: re.fullmatch("[A-Za-z0-9_]", chr(c)) is not None,
+    ),
+    "NONE": (lambda c, version: False, lambda c, version: False),
+}
+
+
+@functools.cache
+def admits(base: str, added: str, taken: str, place: int, c: int, version: str) -> bool:
+    """Whether a set of a profile holds a character: its base and its additions, less what is
+    excluded."""
+    if c in map(ord, taken):
+        return False
+    return c in map(ord, added) or BASES_AGAIN[base][place](c, version)
+
+
+def of_one_script(text: str) -> bool:
+    """Whether every character that has a script of its own has the same one."""
+    found = [cell(newest("Scripts.txt"), ord(c), "Unknown") for c in text]
+    particular = [s for s in found if s not in ("Common", "Inherited")]
+    return all(s == particular[0] for s in particular)
 
 
 @functools.cache
@@ -332,16 +457,16 @@ def form_by_algorithm(form: str, text: str) -> str:
     compatible = form in ("NFKC", "NFKD")
     cps = [d for c in text for d in decomposition(ord(c), compatible)]
     ordered: list[int] = []
-    for starter, group in itertools.groupby(cps, lambda c: combining(c) == 0):
+    for starter, group in itertools.groupby(cps, lambda c: combining_class(c) == 0):
         run = list(group)
-        ordered.extend(run if starter else sorted(run, key=combining))
+        ordered.extend(run if starter else sorted(run, key=combining_class))
     if form in ("NFD", "NFKD"):
         return "".join(map(chr, ordered))
     out: list[int] = []
     starter_at = None
     last = 0
     for c in ordered:
-        ccc = combining(c)
+        ccc = combining_class(c)
         blocked = starter_at is None or (last >= ccc and starter_at != len(out) - 1)
         joined = None if blocked else pair(out[starter_at], c)
         if joined is not None:
@@ -358,11 +483,10 @@ def form_by_algorithm(form: str, text: str) -> str:
 def fold_of(c: str) -> str:
     """``NFKC_CF`` of a character as UAX #44 derives it: fold, normalize and remove what is default
     ignorable, until nothing changes."""
-    ignorable = has("Default_Ignorable_Code_Point")
     text = c
     while True:
         folded = form_by_algorithm("NFKC", form_by_algorithm("NFKD", text).casefold())
-        folded = "".join(x for x in folded if ord(x) not in ignorable)
+        folded = "".join(x for x in folded if not default_ignorable(ord(x)))
         if folded == text:
             return text
         text = folded
@@ -381,41 +505,51 @@ def form_again(form: str, text: str) -> str:
 
 # UTS #39 3.1.1.1's classes, each a character of a rendering, and its expressions over them. In the
 # conjunct's, V is a virama that is no nonspacing mark and v one that is; m is a nonspacing mark of
-# another class than 0, n one of class 0, L a letter, d a dependent vowel, j the joiner.
+# another class than 0, n one of class 0, L a letter, j the joiner, and D, which is rendered after
+# a joiner alone, a dependent vowel.
 A1 = re.compile("[LD]T*jT*[RD]")
 A1_OF_18 = re.compile("[LD]T*j[RD]")
-A2 = re.compile("L[mnvd]*[Vv][mv]*j[mv]*L")
-B = re.compile("L[mnvd]*[Vv][mv]*j")
+A2 = re.compile("L[mnv]*[Vv][mv]*j[mv]*L")
+B = re.compile("L[mnv]*[Vv][mv]*j(?!D)")
 
 
 def conjunct(c: int) -> str:
-    if category(c).startswith("L"):
+    if general_category(c).startswith("L"):
         return "L"
-    mark = category(c) == "Mn"
-    if combining(c) == 9:
+    mark = general_category(c) == "Mn"
+    if combining_class(c) == 9:
         return "v" if mark else "V"
     if mark:
-        return "m" if combining(c) else "n"
+        return "m" if combining_class(c) else "n"
     return "x"
 
 
+def dependent(c: int) -> str:
+    vowel = cell(newest("IndicSyllabicCategory.txt"), c, "Other") == "Vowel_Dependent"
+    return "D" if vowel else "x"
+
+
 def permitted_by_expression(text: str, at: int, newer: bool) -> bool:
-    cursive = "".join(joining(ord(c)) for c in text)
-    cursive = cursive[:at] + "j" + cursive[at + 1 :]
-    syllable = "".join(conjunct(ord(c)) for c in text)
-    syllable = syllable[:at] + "j" + syllable[at + 1 :]
-    if ord(text[at]) == ZWNJ:
-        tried = [(A1_OF_18 if newer else A1, cursive), (A2, syllable)]
-    elif at + 1 < len(text) and vowel_dependent(ord(text[at + 1])):
-        return False
+    cps = list(map(ord, text))
+    before, after = cps[:at], cps[at + 1 :]
+
+    def rendered(kind, kind_after) -> str:
+        return "".join(map(kind, before)) + "j" + "".join(map(kind_after, after))
+
+    if cps[at] == ZWNJ:
+        tried = [
+            (A1_OF_18 if newer else A1, rendered(joining_type, joining_type)),
+            (A2, rendered(conjunct, conjunct)),
+        ]
     else:
-        tried = [(B, syllable)]
-    return any(
-        expression.fullmatch(rendering, first, last) and one_script(text[first:last])
-        for expression, rendering in tried
-        for first in range(at)
-        for last in range(at + 1, len(text) + 1)
-    )
+        tried = [(B, rendered(conjunct, dependent))]
+    for expression, rendering in tried:
+        for first in range(at):
+            # From one first character an expression has one end at most.
+            found = expression.match(rendering, first)
+            if found and of_one_script(text[first : found.end()]):
+                return True
+    return False
 
 
 # UAX31-D1: Start Continue* (Medial Continue+)*, and the longest text that could still become one.
@@ -431,15 +565,20 @@ AT_FAULT = {
 def grammar(options: Options, text: str, version: str, newer: bool) -> tuple:
     value = form_again(options.normalization, text)
 
+    start = functools.partial(admits, options.start_base, options.start_add, options.exclude, 0)
+    follow = functools.partial(
+        admits, options.continue_base, options.continue_add, options.exclude, 1
+    )
+
     def place(at: int) -> str:
         c = ord(value[at])
         if at == 0:
-            return "s" if options.starts(c, version) else "x"
-        if options.continues(c, version):
+            return "s" if start(c, version) else "x"
+        if follow(c, version):
             if c in (ZWNJ, ZWJ):
                 return "j" if permitted_by_expression(value, at, newer) else "k"
             return "c"
-        return "m" if options.joins(c) else "x"
+        return "m" if re.search(re.escape(chr(c)), options.medial) else "x"
 
     places = "".join(map(place, range(len(value))))
     if D1.fullmatch(places):
@@ -528,7 +667,7 @@ def character_unstable(c: int) -> str | None:
     found = {category(c, v) for v in VERSIONS}
     if len(found) > 1:
         return f"U+{c:04X} has the categories {sorted(found)}"
-    if found == {"Cn"} and not noncharacter(c):
+    if found == {"Cn"} and not noncharacter(c) and c not in has("Default_Ignorable_Code_Point"):
         return f"U+{c:04X} is assigned in no version, and may be"
     if c in (ZWNJ, ZWJ):
         return None
