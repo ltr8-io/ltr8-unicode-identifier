@@ -386,9 +386,6 @@ made U+30FB `XID_Continue`, and the case is then taken out
   ([#28](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/28)), so a case would hold a port
   to an answer that is to change. Each case here is answered alike by both. A port tests U+0628,
   U+200C, U+064E, U+0628 for itself, which it permits today.
-- **More than 30 marks in a row**, which `golang.org/x/text` cuts
-  ([`../../docs/differences.md`](../../docs/differences.md)), until
-  [#34](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/34) is settled. One case has 30.
 - **A character that only some of the five versions assign**, or that one of them gives another
   answer: U+30FB and U+FF65 are `XID_Continue` from 15.1. The comparison of ports asks them.
 - **What the case format cannot state**: an option of the wrong type, a parser of no profile, a
@@ -427,6 +424,7 @@ lacks it nowhere.
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
 | [`joiners`](joiners.json) | 107 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
+| [`long-runs`](long-runs.json) | 88 | Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, which a library may cut: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147 |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
 | [`options`](options.json) | 108 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
 | [`profiles`](profiles.json) | 128 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together | UAX #31 D1 and section 2.4 |
@@ -434,7 +432,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,376 | | |
+| Total | 1,464 | | |
 
 ## The choices
 

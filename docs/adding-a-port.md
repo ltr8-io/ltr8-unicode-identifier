@@ -44,7 +44,7 @@ do not answer is an issue here, and is answered here for every port.
 | `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties, less on 3.12 the four characters that [`answers.md`](answers.md) names, which `Other_ID_Continue` gained at 15.1 | the same, from `unicode`'s tables | a table |
 | `General_Category` | `unicodedata.category` | `unicode`'s tables | a table, which the port answers from |
 | `Bidi_Class` | not asked: `unicodedata` has it | a table, which the port answers from: `unicode` has none | a table, which the port answers from |
-| NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm` | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
+| NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm`, and [past 30 marks](#a-long-run-of-marks-in-go) the port's own | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
 | `NFKC_Casefold` | from `str.casefold` and NFKC, or a table | from `cases.Fold`, which is wrong for 172 Cherokee letters, or a table | a table |
 | `Default_Ignorable_Code_Point` | a table | from `unicode`'s tables | a table |
 | Script | a table | `unicode.Scripts` | a table |
@@ -58,6 +58,40 @@ gives is tested over every code point against `ucd/`, on each version whose file
 
 What the language does that a writer has to know is in [`differences.md`](differences.md), Ones that
 ports not yet written would have.
+
+### A long run of marks, in Go
+
+`golang.org/x/text/unicode/norm` puts a text in UAX #15's Stream-Safe form as it normalizes. After
+30 characters in a row of a class other than 0, counted in the text decomposed, it puts U+034F
+COMBINING GRAPHEME JOINER, in every form and through every function. It cuts the run before it puts
+the marks in order, so `q` with 20 of U+0301 and then 20 of U+0316, and `q` with the same marks the
+other way about, come out as two texts and not one. `IsNormalString` answers false of `q` with 31 of
+U+0316, which is in NFC. The port answers by UAX #15 for a run of any length.
+
+1. **Which texts.** The port asks `norm` first. `norm` puts U+034F in where it cuts and nowhere
+   else, and no form takes one out, so its answer stands where it holds as many of U+034F as the
+   text does. A text is in a form where `IsNormalString` says so, or else where the port's form of
+   it is the same text.
+2. **Apart.** Each character of the text is decomposed alone, by `norm.NFD` or, for the two
+   compatibility forms, `norm.NFKD`, which no character is long enough to have cut. Alone is also
+   how `norm` takes a Hangul syllable apart, for which `Properties` has no decomposition. A byte
+   that is of no character stays as it is, with the class 0.
+3. **In order.** Each run of characters whose `Properties(...).CCC()` is not 0 is sorted by it, with
+   a stable sort whose time does not grow with the square of the run. `slices.SortStableFunc` is
+   one.
+4. **Together**, for NFC and NFKC, by the standard's algorithm. A character is tried with the last
+   one of class 0 where nothing stands between them, or where the nearest that does has a lower
+   class. The two are composed where `norm.NFC` makes one character of them, which holds the
+   exclusions and Hangul.
+
+`NFKC_CASEFOLD` goes through the port's NFD and NFC, and a skeleton through its NFD, so neither asks
+`norm` itself. The family `long-runs` of [`conformance/cases/`](../conformance/cases/README.md) has
+such texts in five forms.
+
+This was tried with v0.45.0 on Go 1.26 and 1.27, against the normalization of `conformance/tools/`:
+346,456 answers of the four forms on 1.27, 219,292 of them ones that `norm` cuts, and on 1.26 the
+213,468 whose characters it has. None differed. A text of 2,048 bytes that is all marks takes 0.07
+to 0.25 ms, and one of 1 MiB about 512 times that.
 
 ## The repository
 
