@@ -6,6 +6,10 @@ added or changed here in the same change.
 
 "A `Unicode`" is the object of one Unicode version, the way in to what a version's tables answer.
 
+A text is a `CharSequence` in the Java and a `string` in the TypeScript. A text that is kept, or
+that configures, is a `String` in the Java: a name in a set, a profile's characters, a version's
+text. So is the one `form.apply` takes.
+
 ## The Unicode version
 
 | Question                                   | Java                           | TypeScript                              |
@@ -32,6 +36,7 @@ Asked of the host, so of the host's version, and of no `Unicode`.
 | `Canonical_Combining_Class=Virama`       | `Unicode.isVirama`                   | `isVirama`                       |
 | The joiners                              | `Unicode.ZWNJ`, `Unicode.ZWJ`        | `ZWNJ`, `ZWJ`                    |
 | Whether a joiner stands in a permitted context (UTS #39 §3.1.1.1) | `Unicode.joinerPermitted(text, index)` | `joinerPermitted(text, index)` |
+| The same within a range of a text        | `Unicode.joinerPermitted(text, from, to, index)` | —                    |
 | The script of a code point               | `Character.UnicodeScript.of`, the JDK's | `scriptOf(codePoint)`          |
 | A script from its name                   | `Character.UnicodeScript.forName`, the JDK's | `scriptNamed(name)`       |
 
@@ -43,6 +48,7 @@ The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_C
 | ------------------------------- | --------------------------------------- | -------------------------- |
 | Text in a form                  | `form.apply(text)`                      | `normalize(form, text)`    |
 | Whether text is in a form       | `form.isNormalized(text)`               | `isNormalized(form, text)` |
+| The same of a range of a text   | `form.isNormalized(text, from, to)`     | —                          |
 | NFC, NFKC, NFKC_Casefold        | `Unicode.nfc`, `nfkc`, `nfkcCasefold`   | `nfc`, `nfkc`, `nfkcCasefold` |
 | NFD, NFKD, the ASCII fold       | `Normalization.NFD.apply`, and so on    | `nfd`, `nfkd`, `asciiCasefold` |
 | Whether text is NFC             | `Normalization.NFC.isNormalized(text)`  | `isNfc(text)`              |
@@ -58,7 +64,9 @@ The bases are `XID`, `ID`, `ASCII` and `NONE` in both.
 | What is incoherent about one               | `builder.incoherence()`                      | `profileIncoherence(profile)`            |
 | What a profile is made of                  | `startBase()`, `continueBase()`, `startAdd()`, `continueAdd()`, `medial()`, `exclude()`, `normalization()` | the members of the same names |
 | What is wrong with a text as an identifier | `profile.violation(text)`                    | `identifierViolation(profile, text)`     |
+| The same of a range of a text              | `profile.violation(text, from, to)`          | —                                        |
 | Where an identifier starting at an index ends | `profile.identifierEnd(text, from)`       | `identifierEnd(profile, text, from)`     |
+| The same in text that ends at an index     | `profile.identifierEnd(text, from, to)`      | —                                        |
 | Whether a code point starts, continues, joins | `profile.isStart`, `isContinue`, `isMedial` | `profileStart`, `profileContinue`, `profileMedial` |
 | Whether a code point is in any of its sets | `profile.isIdentifierCharacter(codePoint)`   | `profileAdmits(profile, codePoint)`      |
 | Whether the profile itself adds a code point | `profile.adds(codePoint)`                  | `profileAdds(profile, codePoint)`        |
@@ -81,7 +89,7 @@ The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_
 | The scripts of a text                         | `scripts(text)`                                  | the same                               |
 | The restriction level of a text               | `restrictionLevel(text)`, `restrictionLevel(text, profile)` | `restrictionLevel(text, profile?)` |
 | Whether a level admits a text                 | `admits(level, text)`, with combinations of scripts also admitted, or with a profile | `admits(level, text, also?)` |
-| The same of a range of a text                 | `admits`, `restrictionLevel`, `scripts` with `from, to` | —                               |
+| The same of a range of a text                 | `restrictedCharacter`, `scripts`, `restrictionLevel` and `admits` with `from, to` after the text | — |
 | What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` |
 | The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   |
 

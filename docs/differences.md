@@ -83,8 +83,10 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
 
 ## Ones that change no answer
 
-- **A range of a text.** The Java judges `text[from, to)` as well as a whole text, for a level, the
-  scripts and an admission. The TypeScript judges a whole text.
+- **A range of a text.** The Java judges `text[from, to)` as well as a whole text, wherever it
+  judges one, and as it judges the substring: it reads the range in place, in any `CharSequence`,
+  and an index it answers is into the larger text. The TypeScript judges a whole `string`, and reads
+  from an index only to find where an identifier ends.
 - **How a profile is made.** A builder in the Java; a declaration, a plain record, in the
   TypeScript, whose `start` and `continue` are the words a format's schema uses for what the
   profile calls `startBase` and `continueBase`. The TypeScript also builds a profile unchecked

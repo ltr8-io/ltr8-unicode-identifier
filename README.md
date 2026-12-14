@@ -54,7 +54,7 @@ The project version is 1.0.1, released by every port.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
-| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | nothing                         |
+| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | Text as a `CharSequence`, and a range of it |
 | TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
 
 This table is the record of what is released, and is changed with each release.
