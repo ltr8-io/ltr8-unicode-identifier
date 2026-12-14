@@ -34,6 +34,7 @@ A new port's directory is `../ltr8-unicode-identifier-<language>` and its reposi
 | `conformance/` — the questions, the drivers, the comparison     | its own tests                              |
 | `docs/surface.md` — each question's name in each language       | its public surface and its README          |
 | `docs/differences.md` — where ports differ on purpose           | its design, in its `CLAUDE.md`             |
+| `docs/parser.md` — what a parser of identifiers answers         | its parser, once it has one                |
 | `docs/adding-a-unicode-version.md`, `docs/adding-a-port.md`     | how its build does each                    |
 | `docs/releasing.md` — the rules every release keeps             | its release steps and its registry         |
 | `.claude/skills/` — the brief for a worker, and the comparison  | no skill: its `CLAUDE.md` holds its checks |

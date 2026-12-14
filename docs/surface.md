@@ -85,6 +85,36 @@ The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_
 | What a level restricts                        | `level.restrictsScripts()`, `restrictsCharacters()` | `restrictsScripts(level)`, `restrictsCharacters(level)` |
 | The levels in order                           | `RestrictionLevel.values()`                      | `RESTRICTION_LEVELS`                   |
 
+## A parser of identifiers
+
+**Proposed, and held by no port yet.** A port takes these names in the change that gives it the
+parser, or changes them here in the same change. [`parser.md`](parser.md) says what it answers.
+
+| Question                                   | Java                                         | TypeScript                               |
+| ------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
+| A parser of a profile                      | `IdentifierParser.builder(profile)…build()`  | `identifierParser({ profile, … })`       |
+| The least length of a text, 0 by default   | `.minLength(int)`                            | `minLength`                              |
+| The greatest, 256 by default and 2,048 at most | `.maxLength(int)`                        | `maxLength`                              |
+| The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          |
+| The identifier, or nothing                 | `parser.tryParse(text)` → `Optional<String>` | `parser.tryParse(text)` → `string` or `undefined` |
+| Whether a text reads                       | `parser.isValid(text)`                       | `parser.isValid(text)`                   |
+| The same three of a range of a text        | each with `from, to` after the text          | —                                        |
+| What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in |
+| Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          |
+| Where                                      | `e.index()`                                  | `error.index`                            |
+| The value the index is into, where normalizing changed the text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` |
+| Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` |
+
+A text is a `CharSequence` in the Java, as of every question that judges one.
+
+| Value                              | Java                                                       | TypeScript                                |
+| ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| A parser                           | `IdentifierParser`                                         | `IdentifierParser`                        |
+| What it is made with               | `IdentifierParser.Builder`                                 | `IdentifierParserOptions`                 |
+| The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` |
+| The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` |
+| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    |
+
 ## The types
 
 A value a question takes or gives. Where the Java has an enum the TypeScript has the constant's

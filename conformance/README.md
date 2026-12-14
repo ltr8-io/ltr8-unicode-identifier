@@ -37,7 +37,7 @@ JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/ru
 ```
 
 A run takes about a minute and writes each port's answers to `conformance/out/`, which is not
-committed: 65 MB a port.
+committed: 65 MB a port, and 6 MB more of one that has a parser of identifiers.
 
 ## What is asked
 
@@ -52,11 +52,28 @@ committed: 65 MB a port.
 - **`codepoints`** — of every code point: the properties, `Identifier_Status` and
   `Script_Extensions` under each forced version, the skeleton, the level and the folds of the code
   point alone, and its place in each profile.
+- **`parser`** — of each row of `lengths.json` and each text of `corpus.txt` under each of the seven
+  profiles: what a parser of identifiers answers through each of its three ways in
+  ([`docs/parser.md`](../docs/parser.md)), and where a joiner of the value is permitted.
 
 The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port carries.
 
 `corpus.txt` is 19,057 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
+
+`lengths.json` is 72 rows about a parser's lengths, written by hand, one object a line: the number
+of a profile in the drivers' list, the `minLength` and `maxLength` the parser is made with, each
+absent where the parser takes its default, and a text as runs of
+`<UTF-16 code unit in hex>*<how many>`. They stand at each edge of each limit and one past it, and
+some options make no parser. A row is added at the end, and is within its limits, or past them, in
+code points, in UTF-16 units and in octets of UTF-8 alike.
+
+### A port without a parser
+
+A port gains the parser in a change of its own. Until then its driver writes the one line `none` for
+the mode `parser`. The comparison then compares that port in every other mode, says at its end that
+the port has none, and ends as it would. Once two ports have it they are compared in it, and nothing
+here changes for that.
 
 ## A driver
 
@@ -65,7 +82,7 @@ A port is compared through `drivers/<port>/run.sh`:
 ```
 run.sh build              builds the port, as it stands in its working tree
 run.sh version <output>   one line: the host's Unicode version, "16.0"
-run.sh <mode> <output>    the port's answers for texts, incoherence or codepoints
+run.sh <mode> <output>    the port's answers for texts, incoherence, codepoints or parser
 ```
 
 A driver is a program in the port's language that calls the port's public surface and nothing
@@ -81,6 +98,11 @@ line. What matters in it:
   joined by commas.
 - In `codepoints` a property is written as its runs: `name first last value`, in hex, a line for
   each run of code points with one answer.
+- In `parser` a line is `length <row>` or `<text> p<profile>`, then `<parse> | <try> | <valid> |
+  <joiners>`, or `no parser` where the options make none. `<parse>` is `= ` and the value;
+  `RULE@index`, followed by ` of ` and the value where the refusal has one; or `MIN_LENGTH` or
+  `MAX_LENGTH`. `<try>` is `= ` and the value, or `-`. `<joiners>` is a boolean for each joiner of
+  the value judged, whether it is permitted.
 
 ## A difference
 

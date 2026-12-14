@@ -16,7 +16,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$HERE/out"
-MODES="texts incoherence codepoints"
+MODES="texts incoherence codepoints parser"
 
 if [ "$#" -gt 0 ]; then
   PORTS=("$@")

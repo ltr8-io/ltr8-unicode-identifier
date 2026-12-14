@@ -24,11 +24,15 @@ const lines = (port, mode) =>
 const forcedIsNotTheHosts = (index) => FORCED[Number(index)] !== HOST;
 const involves = (pair, port) => pair.includes(port);
 
+/** A text from its UTF-16 code units in hex, `-` for the empty one. */
+const textOf = (units) =>
+  units === '-' ? '' : String.fromCharCode(...units.split(' ').map((unit) => parseInt(unit, 16)));
+
 /** The texts of corpus.txt, the number of each being its line's. */
 const TEXTS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'corpus.txt'), 'utf8')
   .split('\n')
   .filter((line) => line.length > 0)
-  .map((line) => (line === '-' ? '' : String.fromCharCode(...line.split(' ').map((unit) => parseInt(unit, 16)))));
+  .map(textOf);
 
 /** The code points on which two ports' runs of one property differ. */
 function differing(mine, theirs) {
@@ -48,6 +52,10 @@ function differing(mine, theirs) {
   }
   return found;
 }
+
+/** Whether a port has no parser of identifiers, which its driver says with one line in place of its answers. */
+const hasNoParser = (port) => lines(port, 'parser').join() === 'none';
+const lacksParser = (pair) => pair.some(hasNoParser);
 
 const scriptExtensionsDiffering = new Map();
 
@@ -89,9 +97,23 @@ function joinersOf(port, number) {
   return places(TEXTS[number]).map((at, nth) => ({ at, permitted: answers[composed[nth]] === '1' }));
 }
 
+/** A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners. */
+function parsed(line) {
+  const of = /^(\d+) p\d (?:= (?<read>[^|]+)|(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))?) \| (?:-|= \k<read>) \| [01] \| (?<joiners>[01]*)$/.exec(line);
+  if (of === null) return undefined;
+  const { read, rule, at, value, joiners } = of.groups;
+  const judged = read ?? value;
+  return {
+    rule,
+    at: Number(at),
+    judged: judged === undefined ? TEXTS[Number(of[1])] : textOf(judged),
+    permitted: [...joiners].map((each) => each === '1'),
+  };
+}
+
 /**
- * The differences that are deliberate. `texts(pair, a, b)` says whether a line's difference is this rule's, and
- * `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
+ * The differences that are deliberate. `texts(pair, a, b)` and `parser(pair, a, b)` say whether a line's difference
+ * is this rule's, and `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
  * `required(pair)`, where a rule has it, gives the questions on which the two must differ so, by mode. One of them
  * on which nothing differs is reported.
  */
@@ -124,7 +146,9 @@ const RULES = [
     required(pair) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return {};
       const profiles = ['p0', 'p1', 'p4', 'p5', 'p6'];
-      return { texts: profiles, codepoints: ['xidc', 'idc', ...profiles] };
+      // NFKC_Casefold removes a joiner, so a parser of the one profile in that form never meets one.
+      const parsers = lacksParser(pair) ? [] : profiles.filter((each) => each !== 'p1');
+      return { texts: profiles, codepoints: ['xidc', 'idc', ...profiles], parser: parsers };
     },
     // Where the Java meets a joiner as a Continue character the other port refuses it, and ends a name there. A
     // refusal or an end at any other place is reported. So is a Java that passes a joiner out of context, or that
@@ -155,6 +179,20 @@ const RULES = [
         .split(',')
         .map(Number)
         .every((end, from) => end === ends[from] || (end > from && end < ends[from] && stoppedByJoiner(text, end)));
+    },
+    // The same of a parser, over the value it judged: the other port refuses the first joiner of it, and the Java
+    // reads it or refuses something later, every joiner before that in a permitted context.
+    parser(pair, a, b) {
+      if (HOST !== '15.0' || !involves(pair, 'java')) return false;
+      const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map(parsed);
+      if (java === undefined || other === undefined) return false;
+      if (java.judged !== other.judged || java.permitted.join() !== other.permitted.join()) return false;
+      const joiners = [...other.judged.matchAll(/[\u200c\u200d]/g)].map((match) => match.index);
+      if (other.rule !== 'NOT_IDENTIFIER_CHARACTER' || other.at !== joiners[0]) return false;
+      const until = java.rule === undefined ? java.judged.length : java.at;
+      if (until < other.at || joiners.some((at, nth) => at < until && !java.permitted[nth])) return false;
+      const refused = joiners.indexOf(until);
+      return refused < 0 || (java.rule === 'JOINER_OUT_OF_CONTEXT' && !java.permitted[refused]);
     },
     codepoints(pair, property, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java') || !/^(xidc|idc|p\d)$/.test(property)) return false;
@@ -188,7 +226,7 @@ function compareAligned(pair, mode, a, b) {
   let count = 0;
   for (let i = 0; i < a.length; i++) {
     if (a[i] === b[i]) continue;
-    const rule = mode === 'texts' ? RULES.find((each) => each.texts(pair, a[i], b[i])) : undefined;
+    const rule = RULES.find((each) => each[mode]?.(pair, a[i], b[i]));
     if (rule !== undefined) {
       allow(rule, pair, mode, a[i].split(' ')[1]);
       continue;
@@ -237,6 +275,7 @@ for (let i = 0; i < PORTS.length; i++) {
     compareAligned(pair, 'texts', lines(pair[0], 'texts'), lines(pair[1], 'texts'));
     compareAligned(pair, 'incoherence', lines(pair[0], 'incoherence'), lines(pair[1], 'incoherence'));
     compareCodePoints(pair, lines(pair[0], 'codepoints'), lines(pair[1], 'codepoints'));
+    if (!lacksParser(pair)) compareAligned(pair, 'parser', lines(pair[0], 'parser'), lines(pair[1], 'parser'));
     for (const rule of RULES) {
       for (const [mode, questions] of Object.entries(rule.required?.(pair) ?? {})) {
         const alike = questions.filter((each) => !matched.has(`${rule.name} ${pair.join()} ${mode} ${each}`));
@@ -253,6 +292,9 @@ console.log(`\nHosts of Unicode ${HOST}: ${PORTS.join(', ')}.`);
 for (const rule of RULES) {
   const count = allowed.get(rule.name) ?? 0;
   if (count > 0) console.log(`  ${count} differences are deliberate: ${rule.entry} (docs/differences.md).`);
+}
+for (const port of PORTS.filter(hasNoParser)) {
+  console.log(`  The ${port} has no parser of identifiers, and was not compared in it (docs/parser.md).`);
 }
 if (unexpected > 0) {
   console.log(`  ${unexpected} comparisons found what docs/differences.md does not say.`);

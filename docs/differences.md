@@ -63,6 +63,11 @@ on hosts of 15.0 a run fails where either property, or any of the five profiles 
 built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
 seven properties over every code point. On hosts of any other version the rule allows nothing.
 
+A parser of identifiers differs in the same way, where both ports have one: the TypeScript's refuses
+the value at its first joiner, and the Java's reads it, or refuses it later. The rule allows that of
+the four profiles built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD`
+removing it, and requires it of each. The counts above are of ports that have none.
+
 ## The host's rule
 
 A property the host answers is asked of the host, and a refusal the host's data decided says which
@@ -99,3 +104,23 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
   `scriptNamed`, which stand where the Java reads the JDK's.
 - **Equality and text.** The Java's values have `equals`, `hashCode` and `toString`; the
   TypeScript's are plain records, frozen.
+
+### Of a parser of identifiers
+
+No port has one yet ([`parser.md`](parser.md)). These are the differences it is proposed with, and
+none changes an answer.
+
+- **How a parser is made.** A builder in the Java; a record of options in the TypeScript.
+- **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
+  normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
+  whole text.
+- **Whether a refusal has a value.** `Optional<String>` in the Java; `undefined` in the TypeScript
+  where there is none. They have one for the same texts.
+- **Options that make no parser.** `IllegalArgumentException` in the Java, and
+  `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
+  is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
+  since a `NaN` would admit every text.
+- **What a length counts.** The unit a language counts a string in, and the two ports' is the same:
+  a UTF-16 code unit. A port in a language that counts code points or octets would part from them
+  near a limit, for a text beyond ASCII. No text of `lengths.json` turns on that: each is within its
+  limit, or past it, in all three.

@@ -17,6 +17,14 @@ JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 
 if [ "$1" = "build" ]; then
   (cd "$PORT" && ./gradlew --quiet classes)
+elif [ "$1" = "parser" ]; then
+  # A port with no parser of identifiers says so, in place of its answers.
+  if [ -f "$PORT/build/classes/java/main/io/ltr8/unicode/identifier/IdentifierParser.class" ]; then
+    "$JAVA" -cp "$PORT/build/classes/java/main" "$HERE/ParserDriver.java" \
+      "$2" "$CONFORMANCE/corpus.txt" "$CONFORMANCE/lengths.json"
+  else
+    echo none > "$2"
+  fi
 else
   "$JAVA" -cp "$PORT/build/classes/java/main" "$HERE/Driver.java" \
     "$1" "$2" "$CONFORMANCE/corpus.txt" "$CONFORMANCE/declarations.json"

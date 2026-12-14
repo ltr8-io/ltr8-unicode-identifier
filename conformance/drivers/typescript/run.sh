@@ -22,5 +22,6 @@ fi
 if [ "$1" = "build" ]; then
   (cd "$PORT" && npm run --silent build >/dev/null)
 else
-  node "$HERE/driver.mjs" "$PORT" "$1" "$2" "$CONFORMANCE/corpus.txt" "$CONFORMANCE/declarations.json"
+  node "$HERE/driver.mjs" "$PORT" "$1" "$2" "$CONFORMANCE/corpus.txt" "$CONFORMANCE/declarations.json" \
+    "$CONFORMANCE/lengths.json"
 fi
