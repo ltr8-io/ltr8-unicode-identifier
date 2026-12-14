@@ -111,10 +111,10 @@ function profileOfBoth(a, b) {
 
 /**
  * A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners.
- * Undefined where the parser's three ways in disagree, or where a refusal carries a value that is the text.
+ * Undefined where the parser's four ways in disagree, or where a refusal carries a value that is the text.
  */
 function parsed(line) {
-  const of = /^(\d+) p\d (?:= (?<read>[^|]+) \| = \k<read> \| 1|(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))? \| - \| 0) \| (?<joiners>[01]*)$/.exec(line);
+  const of = /^(\d+) p\d (?:= (?<read>[^|]+) \| = \k<read> \| 1 \| -|(?<refused>(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))?) \| - \| 0 \| \k<refused>) \| (?<joiners>[01]*)$/.exec(line);
   if (of === null) return undefined;
   const { read, rule, at, value, joiners } = of.groups;
   if (value !== undefined && textOf(value) === TEXTS[Number(of[1])]) return undefined;

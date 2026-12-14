@@ -53,7 +53,7 @@ committed: 65 MB a port, and 6 MB more of one that has a parser of identifiers.
   `Script_Extensions` under each forced version, the skeleton, the level and the folds of the code
   point alone, and its place in each profile.
 - **`parser`** — of each row of `lengths.json` and each text of `corpus.txt` under each of the seven
-  profiles: what a parser of identifiers answers through each of its three ways in
+  profiles: what a parser of identifiers answers through each of its four ways in
   ([`docs/parser.md`](../docs/parser.md)), and where a joiner of the value is permitted.
 
 The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port carries.
@@ -61,12 +61,13 @@ The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port car
 `corpus.txt` is 19,057 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
-`lengths.json` is 72 rows about a parser's lengths, written by hand, one object a line: the number
+`lengths.json` is 163 rows about a parser's lengths, written by hand, one object a line: the number
 of a profile in the drivers' list, the `minLength` and `maxLength` the parser is made with, each
-absent where the parser takes its default, and a text as runs of
-`<UTF-16 code unit in hex>*<how many>`. They stand at each edge of each limit and one past it, and
-some options make no parser. A row is added at the end, and is within its limits, or past them, in
-code points, in UTF-16 units and in octets of UTF-8 alike.
+absent where the parser takes its default, and a text as runs of `<units>*<how many>`, `<units>`
+being UTF-16 code units in hex with a `.` between two. They stand at each edge of each limit, in
+ASCII and in characters of two, three and four bytes of UTF-8, and one byte past it, and some
+options make no parser. A row is added at the end. The ports have one answer for each: a port that
+counted its own units would differ.
 
 ### A port without a parser
 
@@ -99,10 +100,13 @@ line. What matters in it:
 - In `codepoints` a property is written as its runs: `name first last value`, in hex, a line for
   each run of code points with one answer.
 - In `parser` a line is `length <row>` or `<text> p<profile>`, then `<parse> | <try> | <valid> |
-  <joiners>`, or `no parser` where the options make none. `<parse>` is `= ` and the value;
-  `RULE@index`, followed by ` of ` and the value where the refusal has one; or `MIN_LENGTH` or
-  `MAX_LENGTH`. `<try>` is `= ` and the value, or `-`. `<joiners>` is a boolean for each joiner of
-  the value judged, whether it is permitted.
+  <refusal> | <joiners>`, or `no parser` where the options make none. `<parse>` is `= ` and the
+  value; `RULE@index`, followed by ` of ` and the value where the refusal has one; or `MIN_LENGTH`
+  or `MAX_LENGTH`. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
+  without an exception, written as `<parse>` writes one, or `-` where the text reads; a port that
+  answers it of a range reads the text as a range of a larger one, and writes an index into the
+  larger text as one into the text. `<joiners>` is a boolean for each joiner of the value judged,
+  whether it is permitted.
 
 ## A difference
 

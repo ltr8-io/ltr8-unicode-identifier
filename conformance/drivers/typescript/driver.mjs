@@ -122,6 +122,8 @@ if (MODE === 'version') {
   // A port with no parser of identifiers says so, in place of its answers.
   w('none');
 } else if (MODE === 'parser') {
+  const refused = ({ rule, index, value, constraint }) =>
+    constraint ?? `${rule}@${index}${value === undefined ? '' : ` of ${hex(value)}`}`;
   // The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted.
   const answers = (parser, t) => {
     let judged = t;
@@ -132,8 +134,8 @@ if (MODE === 'version') {
     } catch (e) {
       if (e instanceof L.IdentifierSyntaxError) {
         judged = e.value ?? t;
-        parsed = `${e.rule}@${e.index}${e.value === undefined ? '' : ` of ${hex(e.value)}`}`;
-      } else if (e instanceof L.IdentifierConstraintError) parsed = e.constraint;
+        parsed = refused(e);
+      } else if (e instanceof L.IdentifierConstraintError) parsed = refused(e);
       else throw e;
     }
     let joiners = '';
@@ -141,11 +143,19 @@ if (MODE === 'version') {
       if (judged[i] === '\u200c' || judged[i] === '\u200d') joiners += L.joinerPermitted(judged, i) ? '1' : '0';
     }
     const tried = parser.tryParse(t);
-    return `${parsed} | ${tried === undefined ? '-' : `= ${hex(tried)}`} | ${parser.isValid(t) ? 1 : 0} | ${joiners}`;
+    const refusal = parser.refusal(t);
+    return [
+      parsed,
+      tried === undefined ? '-' : `= ${hex(tried)}`,
+      parser.isValid(t) ? 1 : 0,
+      refusal === undefined ? '-' : refused(refusal),
+      joiners,
+    ].join(' | ');
   };
   JSON.parse(readFileSync(LENGTHS, 'utf8')).forEach(({ profile, text, ...lengths }, row) => {
     const runs = text.split(' ').filter((run) => run.length > 0).map((run) => run.split('*'));
-    const t = runs.map(([unit, count]) => String.fromCharCode(parseInt(unit, 16)).repeat(Number(count))).join('');
+    const units = (run) => String.fromCharCode(...run.split('.').map((unit) => parseInt(unit, 16)));
+    const t = runs.map(([run, count]) => units(run).repeat(Number(count))).join('');
     let parser;
     try { parser = L.identifierParser({ profile: P[profile], ...lengths }); } catch (e) { if (!(e instanceof RangeError)) throw e; }
     w(`length ${row} ${parser === undefined ? 'no parser' : answers(parser, t)}`);

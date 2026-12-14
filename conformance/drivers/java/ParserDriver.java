@@ -31,6 +31,37 @@ public class ParserDriver {
         return b.toString();
     }
 
+    static String refused(Violation.Rule rule, int index, Optional<String> value) {
+        return rule + "@" + index + value.map(v -> " of " + hex(v)).orElse("");
+    }
+
+    /**
+     * The refusal of a text without an exception, "-" where it reads. The text is read as a range of a larger one, and
+     * an index into that is written as one into the text, so that a read of a range is held to the other port's too.
+     * The halves of a surrogate pair stand on either side of the range, where a read past it would meet them.
+     */
+    static String refusal(IdentifierParser parser, String t, String expected) {
+        String before = "a\ud83d";
+        String[] refused = {"-"};
+        String read = parser.parse(before + t + "\ude00a", before.length(), before.length() + t.length(),
+                new IdentifierRefusal<String>() {
+                    @Override
+                    public String syntax(CharSequence text, int from, int to, Violation.Rule rule, int index,
+                            Optional<String> value) {
+                        refused[0] = refused(rule, value.isPresent() ? index : index - from, value);
+                        return expected;
+                    }
+
+                    @Override
+                    public String constraint(CharSequence text, int from, int to,
+                            IdentifierConstraintException.Constraint constraint) {
+                        refused[0] = constraint.toString();
+                        return expected;
+                    }
+                });
+        return read.equals(expected) ? refused[0] : "= " + hex(read);
+    }
+
     /** The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted. */
     static String answers(IdentifierParser parser, String t) {
         String judged = t;
@@ -40,7 +71,7 @@ public class ParserDriver {
             parsed = "= " + hex(judged);
         } catch (IdentifierSyntaxException e) {
             judged = e.value().orElse(t);
-            parsed = e.rule() + "@" + e.index() + e.value().map(v -> " of " + hex(v)).orElse("");
+            parsed = refused(e.rule(), e.index(), e.value());
         } catch (IdentifierConstraintException e) {
             parsed = e.constraint().toString();
         }
@@ -51,7 +82,7 @@ public class ParserDriver {
             }
         }
         return parsed + " | " + parser.tryParse(t).map(v -> "= " + hex(v)).orElse("-") + " | "
-                + (parser.isValid(t) ? 1 : 0) + " | " + joiners;
+                + (parser.isValid(t) ? 1 : 0) + " | " + refusal(parser, t, judged) + " | " + joiners;
     }
 
     public static void main(String[] args) throws Exception {
@@ -69,7 +100,9 @@ public class ParserDriver {
                 for (String run : d.get("text").split(" ")) {
                     if (run.isEmpty()) continue;
                     String[] of = run.split("\\*");
-                    text.append(String.valueOf((char) Integer.parseInt(of[0], 16)).repeat(Integer.parseInt(of[1])));
+                    StringBuilder units = new StringBuilder();
+                    for (String unit : of[0].split("\\.")) units.append((char) Integer.parseInt(unit, 16));
+                    text.append(units.toString().repeat(Integer.parseInt(of[1])));
                 }
                 IdentifierParser.Builder b = IdentifierParser.builder(P[Integer.parseInt(d.get("profile"))]);
                 if (d.containsKey("minLength")) b.minLength(Integer.parseInt(d.get("minLength")));

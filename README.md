@@ -90,7 +90,7 @@ say who is wrong.
 - **Input that is data never throws**, and where a rule cannot hold the answer is the refusing
   one. A caller's error — a value that is none of its type's, an index outside the text — throws at
   entry, with the platform's own exception. The parser's `parse` is the one way in that throws for
-  its text, and has two beside it that do not.
+  its text, and has three beside it that do not.
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
   form is refused, so the name stored is the name compared. A parser of identifiers, which no port
   has yet, is the one exception: a caller makes one to have the text normalized, and is answered the

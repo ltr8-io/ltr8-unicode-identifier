@@ -18,8 +18,8 @@ levels among them, answers as it did and has no limit on a length.
 | Option      | Admits                                              | Default                 |
 | ----------- | --------------------------------------------------- | ----------------------- |
 | `profile`   | a coherent profile, whose `normalization` is the form | none: a caller gives it |
-| `minLength` | a text of at least this length, 0 or more           | 0, which is every length |
-| `maxLength` | a text of at most this length, 1 to 2,048           | 256                     |
+| `minLength` | a text of at least this many bytes of UTF-8, 0 or more | 0, which is every length |
+| `maxLength` | a text of at most this many bytes of UTF-8, 1 to 2,048 | 256                     |
 
 The options make no parser where the profile is not coherent, where `minLength` is below 0, where
 `maxLength` is below 1 or above 2,048, or where `minLength` is above `maxLength`, set or by default:
@@ -35,18 +35,20 @@ A parser is immutable and keeps nothing of what it read.
 
 A text is judged in this order, and is refused for the first that refuses it:
 
-1. Its length against `minLength`, then against `maxLength`. No character of it is read before this.
+1. Its length against `minLength`, then against `maxLength`, before anything else is asked of it.
 2. The text is put in the profile's form. Nothing is refused here: every text has each form.
 3. The value that makes is judged as `violation` judges a text under the profile.
 
 The value is the answer. Where the text is in the form already the value is the text, and a
 port given it as a string answers that string and makes no other.
 
-There are three ways in, which agree on every text:
+There are four ways in, which agree on every text:
 
 - one that answers the value, and raises the refusal;
 - one that answers the value, or nothing where the text is refused;
-- one that answers whether the text reads.
+- one that answers whether the text reads;
+- one that answers the refusal as a value and raises nothing ("A refusal without an exception",
+  below).
 
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
@@ -71,7 +73,26 @@ about what it holds: `1` under a `minLength` of 2 is refused for its length.
 
 A syntax error carries a rule of the ones a `Violation` names, so that a caller has one list. A
 parser gives those six and no other. `NOT_NORMALIZED` cannot arise, the value being in the form. The
-words of a message are each port's.
+words of a message are each port's, and one of a length says that it is in UTF-8 bytes.
+
+### A refusal without an exception
+
+A caller that words its own diagnostics, as an engine over a larger language does, is answered the
+refusal without an exception made or caught. It holds what the error would: the rule, the index and
+the value where there is one, or the constraint. What refuses a text, and in what order, is the
+same.
+
+- **The Java** takes a function of the caller's, `IdentifierRefusal<T>`, with a read of a range. The
+  read answers the value, or returns what the function answers in its place. The function's
+  `syntax(text, from, to, rule, index, value)` is given the sequence and the range the read was
+  given, then the refusal, its `value` an `Optional<String>`. Its
+  `constraint(text, from, to, constraint)` throws the constraint error unless it is overridden, so a
+  caller that must not be thrown at overrides it. Each may throw an exception of its own.
+  `IdentifierRefusal.throwing()` is the one that throws as `parse` does.
+- **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
+  otherwise a frozen record: `{ rule, index }`, `{ rule, index, value }` or `{ constraint }`.
+  `'rule' in refusal` tells a text that is no identifier from one of a refused length. A `value` is
+  there only where the error has one.
 
 ### The index, and the value
 
@@ -100,20 +121,35 @@ A value is there when it differs from the text, unit by unit, and not whenever t
 
 ## What a length counts
 
-The length is the text's own, as the port is given it and before it is normalized, in the unit its
-language counts a string in: UTF-16 code units in the Java and the TypeScript. Nothing is counted
-through or converted. In a range it is the range's.
+**A length is the text's in UTF-8, in bytes, in every language**, so that every port refuses the
+same texts. A code point counts one byte to U+007F, two to U+07FF, three to U+FFFF and four after
+that. A lone surrogate, which has no UTF-8, counts three, and no character is replaced to be
+counted. In a range the length is the range's, and the half of a pair that the range cuts is a lone
+one.
 
-It is not the value's, which may be longer or shorter. A profile in `NFKC_CASEFOLD` makes nothing of
-256 soft hyphens, which is `EMPTY`, and 4,608 units of 256 times U+FDFA. The value has a bound that
-follows from the text's. In UTF-16 code units, a form makes of a text at most:
+It is of the text as it is given, before it is normalized. `e` and U+0301 are three bytes, though a
+profile in NFC makes one character of two bytes of them. An index is in the unit of the port's
+strings, and not in bytes.
+
+A port whose strings are not UTF-8 counts only where it has to. `n` UTF-16 code units are from `n`
+to `3n` bytes. So one comparison admits a text whose `3n` is within `maxLength` and whose `n` is not
+below `minLength`, and one refuses a text whose `n` is past `maxLength`. Only a text between is
+counted, and no further than `maxLength`.
+
+## How long a value can be
+
+A value may be longer or shorter than its text. A profile in `NFKC_CASEFOLD` makes nothing of 128
+soft hyphens, which is `EMPTY`. The value has no limit of its own, and a bound that follows from the
+text's. A form makes of a text at most, in bytes of UTF-8:
 
 | Form | Times as long | Of 256 | Of 2,048 |
 | ---- | ------------- | ------ | -------- |
 | `NONE`, `ASCII_CASEFOLD` | 1 | 256 | 2,048 |
-| `NFC` | 3 | 768 | 6,144 |
-| `NFD` | 4 | 1,024 | 8,192 |
-| `NFKC`, `NFKD`, `NFKC_CASEFOLD` | 18 | 4,608 | 36,864 |
+| `NFC`, `NFD` | 3 | 768 | 6,144 |
+| `NFKC`, `NFKD`, `NFKC_CASEFOLD` | 11 | 2,816 | 22,528 |
+
+U+FDFA sets the last: three bytes that become 18 characters of 33 bytes. In UTF-16 code units a
+value has at most six for each byte of its text, 1,536 of 256 and 12,288 of 2,048.
 
 Those are measured over every code point on hosts of Unicode 15.0 to 18.0, and over a million random
 texts on each. The Unicode Standard's stability policy does not fix them, so a caller who must bound
@@ -122,22 +158,23 @@ parser if it is read again.
 
 ## Why 2,048
 
-An upper bound is one a port keeps with no code written for it. The worst text of each length was
-read by a first parser of each port, which is in no port: the parser above over the port's own
-`normalize` and `violation`.
+An upper bound is one a port keeps with no code written for it. The slowest text found of each kind,
+of each length in bytes, was read by a first parser of each port, which is in no port: the parser
+above over the port's own `normalize` and `violation`.
 
 | Text | Java, 256 | Java, 2,048 | TypeScript, 256 | TypeScript, 2,048 |
 | ---- | --------- | ----------- | --------------- | ----------------- |
-| letters of ASCII | 0.01 ms | 0.03 ms | 0.01 ms | 0.05 ms |
-| U+FDFA, 18 units each in NFKC | 1.1 ms | 8.2 ms | 2.6 ms | 18.2 ms |
-| one letter, then marks to be put in order | 0.1 ms | 4.7 ms | 0.2 ms | 3.8 ms |
-| a joiner between two runs of marks | 0.05 ms | 0.4 ms | 0.1 ms | 0.8 ms |
+| letters of ASCII | 0.01 ms | 0.04 ms | 0.004 ms | 0.04 ms |
+| U+FDFA, 11 times as long in NFKC | 0.3 ms | 2.1 ms | 0.6 ms | 4.5 ms |
+| one letter, then marks to be put in order | 0.04 ms | 0.7 ms | 0.07 ms | 1.0 ms |
+| a joiner between two runs of marks | 0.03 ms | 0.2 ms | 0.05 ms | 0.4 ms |
 
-Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. The
+Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. Counting
+the bytes of a text of 2,048 takes at most 0.001 ms in the Java and 0.003 ms in the TypeScript. The
 marks grow faster than the text, the host's sort of them being quadratic, and are still within the
 cost of U+FDFA at 2,048. `violation` and `isNormalized` make the same sort and have no limit, so
-they carry that cost on a long untrusted text: 131,073 units of marks that alternate take either of
-them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+they carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take
+either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 

@@ -67,7 +67,7 @@ property, nor anything on hosts of any other version.
 A parser of identifiers differs in the same way, where both ports have one: the TypeScript's refuses
 the value at its first joiner, and the Java's reads it, or refuses it later. The rule allows that of
 the four profiles built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD`
-removing it, and requires it of each. It allows no parser whose three ways in disagree, and no
+removing it, and requires it of each. It allows no parser whose four ways in disagree, and no
 refusal that carries a value equal to the text. The counts above are of ports that have none.
 
 ## The host's rule
@@ -122,7 +122,10 @@ none changes an answer.
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
   since a `NaN` would admit every text.
-- **What a length counts.** The unit a language counts a string in, and the two ports' is the same:
-  a UTF-16 code unit. A port in a language that counts code points or octets would part from them
-  near a limit, for a text beyond ASCII. No text of `lengths.json` turns on that: each is within its
-  limit, or past it, in all three.
+- **A refusal without an exception.** The Java calls a function the caller gives to a read of a
+  range, and returns what it answers, so that nothing is made to hold the refusal; its `constraint`
+  throws unless overridden. The TypeScript answers a frozen record. They hold the same rule, index,
+  value and constraint for the same texts.
+- **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. Both ports'
+  strings are UTF-16, so neither `length()` nor `.length` gives it but for a text of ASCII. A
+  difference of unit between two ports is a defect.
