@@ -28,7 +28,7 @@ It allows the level of such a text, and what a level admits of it, to differ onl
 the forced version are on the two sides of 16.0. Any other text that differed would be reported, as
 would the restricted character found in one.
 
-Of the 19,064 texts, those whose list of scripts differs, and in brackets those whose level or
+Of the 19,074 texts, those whose list of scripts differs, and in brackets those whose level or
 admission does:
 
 | Host | Forced 15.0  | Forced 15.1  | Forced 16.0  | Forced 17.0  | Forced 18.0  | Counted under the rule |
