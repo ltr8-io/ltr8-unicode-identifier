@@ -381,6 +381,16 @@ ignorable, as U+2065 is: such a code point is refused as an addition, and remove
 made U+30FB `XID_Continue`, and the case is then taken out
 ([`../../docs/adding-a-unicode-version.md`](../../docs/adding-a-unicode-version.md)).
 
+**Each leading octet of UTF-8, C2 to F4, begins a character of an accepted case**, so that a port
+which reads octets and misjudges one answers a case otherwise. For each there is a character whose
+second octet is the least that a case can have and one whose second octet is the greatest
+(`properties.lead`). EE, F1, F2 and F4 begin no `XID_Continue` in any version, so a profile adds
+theirs (`profiles.lead`): private use of EE and F4, and noncharacters of F1 and F2, which begin
+nothing else that a case can have. A profile adds one too where an end of the range begins no
+`XID_Continue`. Seven leading octets have an end that no case can have. C2 80 to C2 A0 are controls
+and a space, which no profile adds. CE 80, D7 BF, DE BF, F1 80, F2 80 and F3 80 begin only what no
+version assigns.
+
 ### What is left out
 
 - **A transparent character after a U+200C**, in the first context of UTS #39 section 3.1.1.1. Up to
@@ -409,7 +419,7 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 |---|---:|---|
 | `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
 | `lone_surrogates` | 39 | its string cannot hold a lone surrogate, or its text is octets |
-| `octets` | 113 | its parser reads no octets |
+| `octets` | 257 | its parser reads no octets |
 
 `joiners` is this hub's own. It marks a case whose `input` holds U+200C or U+200D, whose
 `continue_base` is `XID` or `ID`, set or by default, and whose `normalization` is not
@@ -421,8 +431,8 @@ lacks it nowhere.
 
 | Family | Cases | What it aims at | Answers from |
 |---|---:|---|---|
-| [`choice-lengths`](choice-lengths.json) | 88 | A text's length in octets of its UTF-8 at each edge of the default, of the greatest and of lengths between, in characters of one octet to four | `docs/parser.md`, What a length counts |
-| [`choice-octets`](choice-octets.json) | 113 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, and at each edge of a length | `docs/parser.md`, A lone surrogate |
+| [`choice-lengths`](choice-lengths.json) | 90 | A text's length in octets of its UTF-8 at each edge of the default, of the greatest and of lengths between, in characters of one octet to four | `docs/parser.md`, What a length counts |
+| [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
@@ -430,12 +440,12 @@ lacks it nowhere.
 | [`long-runs`](long-runs.json) | 88 | Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, which a library may cut: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147 |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
 | [`options`](options.json) | 108 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
-| [`profiles`](profiles.json) | 128 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together | UAX #31 D1 and section 2.4 |
-| [`properties`](properties.json) | 372 | Characters that start an identifier, only continue one or do neither, by XID and by ID, in scripts and categories of many kinds | UAX #31 section 2, Table 2; `ucd/` |
+| [`profiles`](profiles.json) | 160 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together; additions that begin with the leading octets `properties` has none of | UAX #31 D1 and section 2.4 |
+| [`properties`](properties.json) | 466 | Characters that start an identifier, only continue one or do neither, by XID and by ID, in scripts and categories of many kinds, and two of each leading octet of UTF-8 that begins one | UAX #31 section 2, Table 2; `ucd/` |
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,538 | | |
+| Total | 1,810 | | |
 
 ## The choices
 
