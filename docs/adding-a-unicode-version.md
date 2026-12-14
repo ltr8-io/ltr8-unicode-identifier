@@ -12,11 +12,19 @@ own flow.
      already existed, or tell one version's host from another's.
    - at the newest version alone: `ArabicShaping.txt`, `DerivedCombiningClass.txt`,
      `IndicSyllabicCategory.txt`, `DerivedNormalizationProps.txt`, `PropList.txt`,
-     `DerivedCoreProperties.txt`, `Scripts.txt` and `PropertyValueAliases.txt`. These change only at
-     new code points, or only add names, so one copy answers every host for the characters it
-     assigns. They move to the new version's directory; the copy of `DerivedCoreProperties.txt` at
-     15.0.0 stays. `Scripts.txt` is for a port whose host answers no script, and
-     `PropertyValueAliases.txt` names the scripts, for one whose host names none.
+     `DerivedCoreProperties.txt`, `Scripts.txt` and `PropertyValueAliases.txt`. What is read of
+     these here has changed at new code points alone, or added names, so one copy answers every host
+     for the characters it assigns. The exception is the four characters that joined
+     `Other_ID_Continue`, and so `ID_Continue` and `XID_Continue`, at 15.1. They move to the new
+     version's directory; the copy of `DerivedCoreProperties.txt` at 15.0.0 stays. `Scripts.txt` is
+     for a port whose host answers no script, and `PropertyValueAliases.txt` names the scripts, for
+     one whose host names none.
+   - at the newest version alone too, `DerivedBidiClass.txt`, for a port whose language has no
+     `Bidi_Class`. Its values do change for characters that already existed.
+   - each file kept at the newest version alone is compared with the one it replaces, before that
+     one is removed. A value that changed for a character assigned in both is added to
+     [`answers.md`](answers.md), The two versions or `Bidi_Class`, since a port answers the older
+     value on an older host.
 2. **Read what the version changed in the rules**, not only in the data: UTS #39's revision for the
    version, and UAX #31's. A rule is its version's, as a table is. So far: a skeleton removes the
    default ignorable code points from 15.1; Bopomofo is a Recommended script to 16.0; Latin with Han

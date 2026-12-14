@@ -14,8 +14,8 @@ What each question answers is in [`answers.md`](answers.md), and what a parser a
 **There is a Java and a TypeScript port, and no other.** The columns headed Python, Go and Rust are
 proposals for ports that are not written, in the idiom of
 [ltr8-number](https://github.com/ltr8-io/ltr8-number/blob/main/docs/surface.md)'s in each language.
-The writer of one may change a name, and changes it here too. The questions are not proposals, and
-neither are the answers.
+They are where a writer starts. The writer of one may change a name, and changes it here too. The
+questions are not proposals, and neither are the answers.
 
 - **`—`** says that the port has no such entry point. A port need not have one for every row.
 - **Python**: the distribution `ltr8-unicode-identifier`, imported as `ltr8.unicode_identifier`. A
@@ -84,6 +84,8 @@ Asked of the host, so of the host's version, and of no `Unicode`.
 | The same within a range of a text        | `Unicode.joinerPermitted(text, from, to, index)` | —                    | — | a slice of the text | a slice of the text |
 | The script of a code point               | `Character.UnicodeScript.of`, the JDK's | `scriptOf(codePoint)`          | `script_of(character)` | `ScriptOf(r)` | `Script::of(character)` |
 | A script from its name                   | `Character.UnicodeScript.forName`, the JDK's | `scriptNamed(name)`       | `script_named(name)` → its name or `None` | `ScriptNamed(name)`, and whether there is one | `name.parse::<Script>()`, a `Result` |
+| `General_Category` | `Character.getType`, the JDK's | `\p{…}` of a regular expression, the language's | `unicodedata.category`, the standard library's | `unicode`'s tables, the standard library's | `general_category(character)` → `GeneralCategory` |
+| `Bidi_Class` | `Character.getDirectionality`, the JDK's, which is -1 for a character it does not assign, where the file gives a default | — | `unicodedata.bidirectional`, the standard library's, which is `''` for one | `BidiClassOf(r)` → `BidiClass` | `bidi_class(character)` → `BidiClass` |
 
 ## Normalization forms
 
@@ -201,6 +203,8 @@ The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
 | A refusal                                   | `Violation`                               | `Violation`                                   | `Violation` | `Violation` | `Violation` |
 | The rule a refusal names                    | `Violation.Rule`                          | `ViolationRule`                               | `Rule`, its name: `'EMPTY'` | `Rule`: `RuleEmpty`, whose text is the name above | `Rule`: `Empty`, whose `Display` is the name above |
 | A joining type                              | `JoiningType`                             | `JoiningType`                                 | `JoiningType`, its name | `JoiningType`: `DualJoining`, whose text is the name | `JoiningType`: `DualJoining` |
+| A general category | — | — | — | — | `GeneralCategory`: `UppercaseLetter` |
+| A bidirectional class | — | — | — | `BidiClass`: `RightToLeft`, whose text is its long name | `BidiClass`: `RightToLeft` |
 | A restriction level                         | `RestrictionLevel`                        | `RestrictionLevel`                            | `RestrictionLevel`, its name | `RestrictionLevel`: `ASCIIOnly`, whose text is the name | `RestrictionLevel`: `AsciiOnly` |
 | A script                                    | `Character.UnicodeScript`, the JDK's      | `ScriptId`, its long name: `'Old_Italic'`     | `str`, its long name: `'Old_Italic'` | `Script`, its long name: `"Old_Italic"` | `Script`, whose `name()` is its long name |
 | A combination of scripts a caller also admits | `Set<Character.UnicodeScript>`          | `ScriptCombination`, a list of `ScriptId`     | a collection of script names | `[]Script` | `&[Script]` |
