@@ -36,30 +36,34 @@ public class ParserDriver {
     }
 
     /**
-     * The refusal of a text without an exception, "-" where it reads. The text is read as a range of a larger one, and
-     * an index into that is written as one into the text, so that a read of a range is held to the other port's too.
-     * The halves of a surrogate pair stand on either side of the range, where a read past it would meet them.
+     * The refusal of a text without an exception, "-" where it reads. A reader is asked of the text as a range of a
+     * larger one, and an index into that is written as one into the text, so that a read of a range is held to the other
+     * port's too. The halves of a surrogate pair stand on either side of the range, where a read past it would meet them.
+     * The reader of the whole text, and the parse given the two functions, are to answer the same, and where one does not
+     * the three are written, which no other port's line is.
      */
     static String refusal(IdentifierParser parser, String t, String expected) {
-        String before = "a\ud83d";
-        String[] refused = {"-"};
-        String read = parser.parse(before + t + "\ude00a", before.length(), before.length() + t.length(),
-                new IdentifierRefusal<String>() {
-                    @Override
-                    public String syntax(CharSequence text, int from, int to, Violation.Rule rule, int index,
-                            Optional<String> value) {
-                        refused[0] = refused(rule, value.isPresent() ? index : index - from, value);
-                        return expected;
-                    }
+        IdentifierValue<String> value = (text, from, to, v) ->
+                v.equals(expected) && text.subSequence(from, to).toString().equals(t) ? "-" : "= " + hex(v);
+        IdentifierRefusal<String> refusal = new IdentifierRefusal<>() {
+            @Override
+            public String syntax(CharSequence text, int from, int to, Violation.Rule rule, int index, Optional<String> v) {
+                return refused(rule, v.isPresent() ? index : index - from, v);
+            }
 
-                    @Override
-                    public String constraint(CharSequence text, int from, int to,
-                            IdentifierConstraintException.Constraint constraint) {
-                        refused[0] = constraint.toString();
-                        return expected;
-                    }
-                });
-        return read.equals(expected) ? refused[0] : "= " + hex(read);
+            @Override
+            public String constraint(CharSequence text, int from, int to,
+                    IdentifierConstraintException.Constraint constraint) {
+                return constraint.toString();
+            }
+        };
+        IdentifierReader<String> reader = parser.reader(value, refusal);
+        String before = "a\ud83d", larger = before + t + "\ude00a";
+        int from = before.length(), to = from + t.length();
+        String range = reader.read(larger, from, to), whole = reader.read(t);
+        String parsed = parser.parse(larger, from, to, value, refusal);
+        return range.equals(whole) && range.equals(parsed) ? range
+                : "reader of a range " + range + ", of the text " + whole + ", parse of a range " + parsed;
     }
 
     /** The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted. */

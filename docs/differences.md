@@ -123,10 +123,13 @@ General_Category, Script and the normalization forms; a JavaScript host answers 
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
   since a `NaN` would admit every text.
-- **A refusal without an exception.** The Java calls a function the caller gives to a read of a
-  range, and returns what it answers, so that nothing is made to hold the refusal; its `constraint`
-  throws unless overridden. The TypeScript answers a frozen record. They hold the same rule, index,
-  value and constraint for the same texts.
+- **A refusal without an exception.** The Java calls a function the caller gives, and returns what
+  it answers, so that nothing is made to hold the refusal; its `constraint` throws unless
+  overridden. The TypeScript answers a frozen record. They hold the same rule, index, value and
+  constraint for the same texts.
+- **A value of the caller's own.** The Java calls a second function to make the value of a text that
+  reads, and a reader binds the two once. The TypeScript answers the string, for the caller to make
+  what it likes of.
 - **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. Both ports'
   strings are UTF-16, so neither `length()` nor `.length` gives it but for a text of ASCII. A
   difference of unit between two ports is a defect.

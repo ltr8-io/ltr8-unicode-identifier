@@ -109,9 +109,12 @@ and no release holds it yet.
 | The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          |
 | The identifier, or nothing                 | `parser.tryParse(text)` → `Optional<String>` | `parser.tryParse(text)` → `string` or `undefined` |
 | Whether a text reads                       | `parser.isValid(text)`                       | `parser.isValid(text)`                   |
-| The same three of a range of a text        | each with `from, to` after the text          | —                                        |
-| The refusal, answered without an exception | `parser.parse(text, from, to, refusal)`, what `refusal` answers where the text is refused | `parser.refusal(text)` → a record, or `undefined` where the text reads |
+| The same of a range of a text              | each of `parse`, `tryParse`, `isValid` and `read` with `from, to` after the text | —                                        |
+| A value of the caller's own                | `parser.parse(text, value, refusal)` → `T`, what `value` makes of the identifier | —              |
+| The refusal, answered without an exception | the same call, what `refusal` answers where the text is refused | `parser.refusal(text)` → a record, or `undefined` where the text reads |
+| The parser with those two functions bound once | `parser.reader(value, refusal)`, then `reader.read(text)` | —                           |
 | The refusal that raises as `parse` does    | `IdentifierRefusal.throwing()`               | —                                        |
+| The words of a refusal, for a message of the caller's | `IdentifierRefusal.detail(text, from, to, rule, index, value)`, and `e.detail()` | — |
 | What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in |
 | Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          |
 | Where                                      | `e.index()`                                  | `error.index`                            |
@@ -127,6 +130,8 @@ A text is a `CharSequence` in the Java, as of every question that judges one.
 | The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` |
 | The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` |
 | The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    |
+| What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      |
+| A parser with its functions bound  | `IdentifierReader<T>`: `read(text)`, `read(text, from, to)`, `parser()` | —                            |
 | A refusal without an exception     | `IdentifierRefusal<T>`, a function of the caller's: `syntax(text, from, to, rule, index, value)`, and `constraint(text, from, to, constraint)`, which throws unless overridden | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, or `IdentifierConstraintRefusal`, `{ constraint }` |
 
 ## The types

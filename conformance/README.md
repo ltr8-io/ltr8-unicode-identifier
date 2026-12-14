@@ -105,8 +105,9 @@ line. What matters in it:
   or `MAX_LENGTH`. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
   without an exception, written as `<parse>` writes one, or `-` where the text reads; a port that
   answers it of a range reads the text as a range of a larger one, and writes an index into the
-  larger text as one into the text. `<joiners>` is a boolean for each joiner of the value judged,
-  whether it is permitted.
+  larger text as one into the text. The Java asks a reader for it, and holds the reader of the whole
+  text and the parse given the same two functions to the same answer. `<joiners>` is a boolean for
+  each joiner of the value judged, whether it is permitted.
 
 ## A difference
 
