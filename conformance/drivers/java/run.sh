@@ -35,7 +35,7 @@ GRADLE
 }
 
 if [ "$1" = "build" ]; then
-  (cd "$PORT" && ./gradlew --quiet classes)
+  (cd "$PORT" && ./gradlew --quiet --no-daemon classes)
   exit 0
 fi
 
