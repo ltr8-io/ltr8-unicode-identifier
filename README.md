@@ -114,13 +114,13 @@ say who is wrong.
   the characters the Go assigns ([`docs/adding-a-port.md`](docs/adding-a-port.md)).
 - **No policy.** The caller chooses the profile, the level and the form; a port answers what that
   choice admits. The words of a refusal a format shows its users are the format's.
-- **Input that is data never throws**, and where a rule cannot hold the answer is the refusing
-  one. A caller's error — a value that is none of its type's, an index outside the text — throws at
+- **Input that is data never throws**, and where a rule cannot hold the answer is the refusing one.
+  A caller's error — a value that is none of its type's, an index outside the text — throws at
   entry, with the platform's own exception. Go and Rust panic at an index outside the text; a
-  parser's options that make none are an error there too. In a language that raises, the parser's `parse` is the one way in that throws for its text, and has
-  three beside it that do not. In Go and Rust a parser has one way in, which answers the refusal as
-  a value: an `error` in Go, with `Valid` beside it, and a `Result` in Rust
-  ([`docs/parser.md`](docs/parser.md)).
+  parser's options that make none are an error there too. In a language that raises, the parser's
+  `parse` is the one way in that throws for its text, and has three beside it that do not. In Go and
+  Rust a parser has one way in, which answers the refusal as a value: an `error` in Go, with `Valid`
+  beside it, and a `Result` in Rust ([`docs/parser.md`](docs/parser.md)).
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
   form is refused, so the name stored is the name compared. A parser of identifiers is the one
   exception: a caller makes one to have the text normalized, and is answered the name to store. The
