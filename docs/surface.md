@@ -21,7 +21,10 @@ language. A port that changes a name changes it here too.
   neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
   type. A refusal holds no value: `error.in_value` says that its index is into the text in the
-  profile's form, which the caller makes with `normalize`.
+  profile's form, which the caller makes with `normalize`. An index into that form, as the Go's
+  `InForm` says, and a `value` in the Java, the TypeScript and the Rust, depart from the rule of
+  every ltr8 library that a refusal holds nothing of the input and counts its index in the caller's
+  own text. The move onto ltr8-unicode-units removes them.
 - **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,
   which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
   with a `bool`.
@@ -171,7 +174,7 @@ and the Python, the Go and the Rust in their first implementations. No release h
 | What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in | `parser.profile`, `min_length`, `max_length` | `parser.Profile()`, `MinLength()`, `MaxLength()` | `parser.profile()`, `min_length()`, `max_length()` |
 | Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          | `error.rule` | `err.Rule` | `rule`, a `Rule` |
 | Where                                      | `e.index()`                                  | `error.index`                            | `error.index` | `err.Index` | `index` |
-| Whether the index is into the text in the profile's form, and that text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.in_value`: the index is into `normalize(profile.normalization, text)`, and no value is held | `err.InForm`: the index is into `profile.Normalization().Apply(text)`, and no value is held | `value`, an `Option<String>` |
+| Whether the index is into the text in the profile's form, and that text (a departure from the rule that a refusal holds nothing of the input, which the move onto ltr8-unicode-units removes) | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.in_value`: the index is into `normalize(profile.normalization, text)`, and no value is held | `err.InForm`: the index is into `profile.Normalization().Apply(text)`, and no value is held | `value`, an `Option<String>` |
 | Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `err.Constraint`: `MinLength`, `MaxLength` | `constraint`: `Constraint::MinLength`, `MaxLength` |
 
 A text is a `CharSequence` in the Java, as of every question that judges one.

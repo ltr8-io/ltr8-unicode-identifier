@@ -215,17 +215,19 @@ answers none, and its port is its own host.
   `in_value`, which says that the index is into the text in the profile's form, which the caller
   makes with `normalize`. The text is no attribute of it, and no `str`, `repr`, `args` or pickle
   holds a character. A `Violation` holds the one character it is of, as every port's does, and its
-  `repr` leaves it out. The other ports' refusals have a `value`, and whether any may is the owner's
-  to decide. The family rule holds the Python until he does, and the driver makes the form of the
-  text again where the index is into it, as the Go's does.
+  `repr` leaves it out. The other ports' refusals have a `value`, which departs from the rule that a
+  refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
+  rule holds the Python until then, and the driver makes the form of the text again where the
+  index is into it, as the Go's does.
 - **`Bidi_Class` and `General_Category`, in Python.** `unicodedata` answers both, so the Python has
   no name for either, and asks its host, as the Go cannot ([above](#ones-that-change-no-answer)).
 - **A refusal holds no text, in the Go.** A `*ParseError` is a rule, an index and `InForm`, which
   says that the index is into the text in the profile's form. The text is no field of it, and no
   `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character. The other ports' refusals have a
-  `value`, as [a parser's](#of-a-parser-of-identifiers) says, and whether any may is the owner's to
-  decide. The family rule holds the Go until he does, and the driver makes the form of the text
-  again where the index is into it.
+  `value`, as [a parser's](#of-a-parser-of-identifiers) says, which departs from the rule that a
+  refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
+  rule holds the Go until then, and the driver makes the form of the text again where the index is
+  into it.
 - **A `Unicode` is the caller's own, in the Go.** `Of`, `Latest` and `Runtime` each give a pointer
   to a copy, and two are equal as values and not as pointers. The zero `Unicode` is of 15.0, the
   zero `ConfusableScope` of the host's, and a null of `encoding/json/v2` sets a field to the zero.
@@ -266,10 +268,14 @@ answers none, and its port is its own host.
 - **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
   normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
   whole text. The Rust reads a slice, of a text or of its bytes.
-- **Whether a refusal has a value.** `Optional<String>` in the Java; `undefined` in the TypeScript
-  where there is none; an `Option<String>` in the Rust. They have one for the same texts. The Go has
-  none: its refusal says with `InForm` that the index is into the form of the text, which the caller
-  makes, as the driver does. Nor has the Python: its refusal says it with `in_value`.
+- **Whether a refusal has a value.** The rule of every ltr8 library is that a refusal holds nothing
+  of the input, and that its index counts in the caller's own text (the contract's Judging a case).
+  A refusal's `value`, and an index into the normalized text, depart from it. The move of this
+  library onto ltr8-unicode-units removes both. Until then: `Optional<String>` in the Java;
+  `undefined` in the TypeScript where there is none; an `Option<String>` in the Rust. They have one
+  for the same texts. The Go has none: its refusal says with `InForm` that the index is into the
+  form of the text, which the caller makes, as the driver does. Nor has the Python: its refusal says
+  it with `in_value`.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
