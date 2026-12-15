@@ -12,7 +12,8 @@ project's documentation is published at https://ltr8.io.
   byte as unicode.org serves them, one directory a Unicode version.
 - **[`conformance/`](conformance/README.md)** — the questions asked of every port and the
   comparison of their answers, and [stated cases](conformance/cases/README.md) of the parser of
-  identifiers, worked out from the standards. It is what "the ports agree" means.
+  identifiers and of marks in a row, worked out from the standards. It is what "the ports agree"
+  means.
 - **[`docs/`](docs)** — the account across the ports: [what each question is called in each
   language](docs/surface.md), [what each one answers](docs/answers.md), [what a parser of
   identifiers answers](docs/parser.md), [where the ports differ on

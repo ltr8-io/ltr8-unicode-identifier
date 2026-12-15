@@ -29,6 +29,7 @@ BARE = {"start_base": NONE, "continue_base": NONE}
 BY_ID = {"start_base": ID, "continue_base": ID}
 DOTTED = {"medial": "-."}
 SPACED = {"medial": " ", "normalization": "NONE"}
+IDENTIFIER, MARKS = "identifier", "marks-in-a-row"
 
 
 # The characters that each octet of the Unicode Standard's Table 3-7 begins, from C2 to F4: of those
@@ -61,15 +62,15 @@ class Writer:
     def family(self, name: str, about: str) -> None:
         self.families.append(lc.Family(name, about, []))
 
-    def add(self, group: str, case: dict) -> None:
+    def add(self, group: str, case: dict, form: str = IDENTIFIER) -> None:
         family = self.families[-1]
-        question = repr([case.get(k) for k in ("options", "input", "octets")])
+        question = repr([form, *(case.get(k) for k in ("options", "input", "octets"))])
         if question in self.asked:
             raise ValueError(f"{family.name}.{group}: {self.asked[question]} asks the same")
         key = f"{family.name}.{group}"
         self.counters[key] = self.counters.get(key, 0) + 1
         self.asked[question] = f"{key}.{self.counters[key]}"
-        family.cases.append({"id": self.asked[question], "format": "identifier", **case})
+        family.cases.append({"id": self.asked[question], "format": form, **case})
 
     def read(self, group: str, text: str, **options) -> None:
         """A case of a text, whose answer is worked out, and refused if it is no stable one."""
@@ -88,6 +89,19 @@ class Writer:
         answered = answer(judge.judge_octets(judge.Options(**options), octets))
         self.add(group, {**stated(options), "octets": octets.hex(), **answered})
 
+    def marks(self, group: str, text: str) -> None:
+        """A case of marks in a row, refused where its answer is no stable one."""
+        self.run(group, {"input": lc.text(text)}, judge.characters_at(text))
+
+    def marks_in(self, group: str, octets: bytes) -> None:
+        self.run(group, {"octets": octets.hex()}, judge.characters_in(octets))
+
+    def run(self, group: str, subject: dict, characters) -> None:
+        fault = judge.marks_unstable(characters)
+        if fault:
+            raise ValueError(f"{group}: {subject}: {fault}")
+        self.add(group, {**subject, **marks_answer(judge.judge_marks(characters))}, MARKS)
+
     def refuse(self, group: str, *, lengths: bool = False, **options) -> None:
         """Options that make no parser: for their lengths alone, or for their profile alone."""
         made = judge.Options(**options)
@@ -105,6 +119,12 @@ def stated(options: dict) -> dict:
 
 def pairs(characters: str) -> list[str]:
     return [characters[at : at + 2] for at in range(0, len(characters), 2)]
+
+
+def marks_answer(index: int | None) -> dict:
+    if index is None:
+        return {"accepted": True}
+    return {"refused": {"reason": judge.MARKS_IN_A_ROW, "index": index}}
 
 
 def answer(a: judge.Answer) -> dict:
@@ -832,11 +852,128 @@ def sampled(w: Writer) -> None:
         made += 1
 
 
+def marks_in_a_row(w: Writer) -> None:
+    w.family(
+        "choice-marks-in-a-row",
+        "Texts with more than 30 marks in a row, UAX #15's Stream-Safe limit counted in the text as"
+        " written: at the limit and past it, over what neither counts nor ends a run, and long.",
+    )
+    above, below = "\u0301", "\u0316"
+
+    def turns(n: int) -> str:
+        return ((above + below) * (n // 2 + 1))[:n]
+
+    for n in (29, 30, 31, 32):
+        w.marks("boundary", "q" + above * n)
+    w.marks("boundary", "q" + turns(30))
+    w.marks("boundary", "q" + turns(31))
+    for n in (30, 31):
+        w.marks("at-start", above * n)
+        w.marks("at-start", turns(n))
+    w.marks("at-start", above * 30 + "q" + above * 30)
+    w.marks("at-start", above * 30 + "q" + above * 31)
+    w.marks("at-start", "\u200c" + above * 31)
+    w.marks("at-start", "\u200c\u200c" + above * 30)
+    # A mark of each category, whatever its combining class: U+0E31 and U+0903 are of class 0.
+    for start, mark in (
+        ("q", "\u0328"), ("\u0e01", "\u0e31"), ("\u0915", "\u0903"), ("q", "\U0001d165"),
+        ("q", "\u20dd"), ("q", "\u0488"), ("q", "\ua670"), ("\U0001d400", "\U0001d167"),
+    ):  # fmt: skip
+        w.marks("kinds", start + mark * 30)
+        w.marks("kinds", start + mark * 31)
+    w.marks("kinds", "q" + ("\u0301\u0903\u20dd" * 11)[:30])
+    w.marks("kinds", "q" + ("\u0301\u0903\u20dd" * 11)[:31])
+    w.marks("kinds", "q" + above * 15 + "\U0001d167" + above * 15)
+    # A default ignorable that is no mark joins the two sides of it, assigned or not.
+    ignorables = (
+        "\u00ad\u061c\u115f\u1160\u180e\u200b\u200c\u200d\u200e\u2060\u2065\u3164\ufeff\uffa0"
+        "\ufff0\U0001d173\U000e0001\U000e0020\U000e0fff"
+    )
+    for c in ignorables:
+        w.marks("ignorable", "q" + above * 15 + c + above * 16)
+        w.marks("ignorable", "q" + above * 15 + c + above * 15)
+    w.marks("ignorable-many", "q" + above * 15 + "\u200c" * 100 + above * 16)
+    w.marks("ignorable-many", "q" + (turns(10) + "\u00ad") * 3 + above)
+    w.marks("ignorable-before", "q\u200c" + above * 31)
+    w.marks("ignorable-before", "q\u200c" + above * 30)
+    w.marks("ignorable-after", "q" + above * 31 + "\u200c")
+    w.marks("ignorable-after", "q" + above * 30 + "\u200c")
+    w.marks("ignorable-around-a-starter", "q" + above * 20 + "\u200cq\u200c" + above * 20)
+    # One that is a mark counts as a mark.
+    for c in "\u034f\u17b4\u180b\ufe0f\U000e0100":
+        w.marks("ignorable-mark", "q" + above * 30 + c)
+        w.marks("ignorable-mark", "q" + c * 30)
+        w.marks("ignorable-mark", "q" + c * 31)
+    # U+FF9E and U+FF9F count, and other letters and symbols of the voiced sound marks do not.
+    for c in "\uff9e\uff9f":
+        w.marks("sound-marks", "\uff76" + c * 30)
+        w.marks("sound-marks", "\uff76" + c * 31)
+        w.marks("sound-marks", "q" + above * 15 + c + above * 15)
+    w.marks("sound-marks", "\uff76" + ("\uff9e\uff9f" * 16)[:31])
+    w.marks("sound-marks", "\uff9e" * 31)
+    w.marks("sound-marks", "\uff76" + "\u3099" * 31)
+    for c in "\u309b\u309c\uff70\u02bc":
+        w.marks("not-sound-marks", "q" + above * 15 + c + above * 16)
+    # Anything else ends a run: a letter, a digit, a space, a symbol, a control, a Hangul vowel that
+    # NFC composes with the syllable before it, U+FFFD.
+    for c in "q1 !\u0000\u00b7\u0640\u1161\u4e00\uac00\ufffd\U0001f600\U00020000":
+        w.marks("starter", "q" + above * 30 + c + above * 30)
+    w.marks("starter", "q" + above * 31 + "q")
+    w.marks("starter", "q" + above * 30 + "q" + above * 31)
+    # The first run past 30 is named, by its first mark, as an index in code points.
+    w.marks("position", "q" + above * 31 + "q" + above * 31)
+    w.marks("position", "q" + above * 10 + "!" + above * 31)
+    w.marks("position", "\U00020000" * 3 + above * 31)
+    w.marks("position", "\U0001f600" + above * 30 + "\U0001f600" + above * 31)
+    # A lone surrogate is no mark and no default ignorable, so it ends a run.
+    high, low = chr(0xD835), chr(0xDC00)
+    for c in (high, low):
+        w.marks("surrogate", "q" + above * 20 + c + above * 20)
+        w.marks("surrogate", c + above * 31)
+    w.marks("surrogate", "q" + above * 20 + high + above * 31)
+    w.marks("surrogate", above * 31 + high)
+    w.marks("surrogate", above * 15 + low + high + above * 16)
+    w.marks("surrogate", "q" + above * 15 + high + "\u200c" + low + above * 16)
+    # So does each part of octets that is no UTF-8, and an index counts octets.
+    a, zwnj = above.encode(), "\u200c".encode()
+    bad = {
+        "continuation": b"\x80",
+        "overlong": b"\xc0\xaf",
+        "surrogate": b"\xed\xa0\x80",
+        "past-the-last": b"\xf4\x90\x80\x80",
+        "never": b"\xff",
+        "cut-mark": b"\xcc",
+        "cut-four": b"\xf0\x9d\x85",
+    }
+    for name, run in bad.items():
+        w.marks_in(f"octets.{name}", b"q" + a * 15 + run + a * 16)
+        w.marks_in(f"octets.{name}", b"q" + run + a * 31)
+    w.marks_in("octets.first", b"\xff" + a * 31)
+    w.marks_in("octets.first", a * 31 + b"\xff")
+    w.marks_in("octets.index", b"q" + a * 20 + b"\xff" + a * 31)
+    w.marks_in("octets.index", "\U00020000".encode() * 2 + b"\xff" + a * 31)
+    w.marks_in("octets.cut", b"q" + a * 30 + b"\xcc")
+    w.marks_in("octets.cut", b"q" + a * 30 + b"\xcc" + a)
+    w.marks_in("octets.joined", b"q" + a * 15 + zwnj + a * 16 + b"\xff")
+    w.marks_in("octets.joined", b"\xff" + a * 15 + zwnj + a * 15)
+    # A text may be long, and its run long.
+    w.marks("long", "q" + above * 1024)
+    w.marks("long", "q" + turns(4096))
+    w.marks("long", above * 4096)
+    w.marks("long", ("q" + turns(30)) * 128)
+    w.marks("long", ("q" + turns(30)) * 128 + "q" + turns(31))
+    w.marks("long", ("q" + turns(15) + "\u200c" + turns(15)) * 128)
+    # The two texts of 65,536 characters that issue #34 timed: in NFKC U+FF9E and U+FF9F are marks,
+    # and NFKC_CASEFOLD takes out the U+200C between two runs of 30.
+    w.marks("timed", ("\uff76" + "\uff9e\uff9f" * 32768)[:65536])
+    w.marks("timed", ("q" + (turns(30) + "\u200c") * 2115)[:65536])
+
+
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
     w = Writer()
     for write in (
         shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, surrogates,
-        octets, order, options, sampled,
+        octets, order, options, sampled, marks_in_a_row,
     ):  # fmt: skip
         write(w)
     return w.families, []

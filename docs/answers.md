@@ -260,6 +260,30 @@ same.
 - **With a profile**: as alone, and, but for `UNRESTRICTED`, where the text has no restricted
   character under the profile. It is not asked whether the text is an identifier of the profile.
 
+## Marks in a row
+
+Whether a text has more than 30 marks in a row, and where the first such run begins: an index as
+the port states one, or none. The 30 is that of UAX #15's Stream-Safe Text Format. Putting a run of
+marks in order can take a time that grows with the square of the run, so a caller that puts a text
+of no bounded length in a form may ask this first, and refuse a text that has such a run.
+
+The standard counts the non-starters of a text decomposed. This counts in the text as written, in
+one pass with no form applied, by the host's `General_Category` and by
+`Default_Ignorable_Code_Point`:
+
+- A character whose `General_Category` is a mark, `Mn`, `Mc` or `Me`, counts one, whatever its
+  combining class, and so do U+FF9E and U+FF9F. Those two are letters, which NFKC makes U+3099 and
+  U+309A, marks that are put in order.
+- A default ignorable code point that is no mark, assigned or not, neither counts nor ends a run.
+  `NFKC_CASEFOLD` removes it, and joins the runs on its two sides.
+- Anything else ends the run, a lone surrogate and a byte that is part of no UTF-8 character among
+  them.
+
+A run is of more than 30 at its 31st mark, and the index is of its first. Nothing else asks it: a
+parser, a violation and a form answer a long run as they answer a short one, and their answers are
+those of the releases before it
+([#34](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/34)).
+
 ## What is no text, and what is the caller's error
 
 - A lone surrogate, in a port whose strings can hold one, is a character of the category `Cs`: in no

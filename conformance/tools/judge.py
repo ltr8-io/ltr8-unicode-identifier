@@ -1,4 +1,5 @@
-"""What a parser of identifiers answers, worked out twice from the standards and from ``ucd/``.
+"""What a parser of identifiers answers, and where a text has more than 30 marks in a row, each
+worked out twice from the standards and from ``ucd/``.
 
 ``scan`` goes through a text from the left, with Python's ``unicodedata`` for the forms and the sets
 that ``DerivedCoreProperties.txt`` lists. ``grammar`` is written apart from it. Its forms are
@@ -13,6 +14,11 @@ implementation, and so has whether options make a parser.
 
 ``judge`` answers where the two agree and stops where they do not. ``unstable`` says what in a case
 turns on the version of Unicode.
+
+Where the first run of more than 30 marks begins is worked out twice too: ``run_by_scan`` counts
+from the left with the files' own sets, and ``run_by_expression`` matches a regular expression over
+the categories and the derivation of ``Default_Ignorable_Code_Point`` that the second reading reads.
+``judge_marks`` answers where they agree, and ``marks_unstable`` is that format's ``unstable``.
 """
 
 from __future__ import annotations
@@ -650,6 +656,91 @@ def judge_octets(options: Options, octets: bytes) -> Answer:
     except UnicodeDecodeError as e:
         return ill_formed(e.start)
     raise ValueError(f"{octets.hex()} is UTF-8")
+
+
+# Marks in a row: the 30 of UAX #15's Stream-Safe Text Format, counted in the text as written
+
+MARKS_IN_A_ROW = "MARKS_IN_A_ROW"
+MOST_MARKS = 30
+# Letters by category, which NFKC makes U+3099 and U+309A, marks that are put in order.
+SOUND_MARKS = (0xFF9E, 0xFF9F)
+
+
+def characters_at(text: str) -> list[tuple[int, int | None]]:
+    """A text's characters, each with its index in code points."""
+    return list(enumerate(map(ord, text)))
+
+
+def characters_in(octets: bytes) -> list[tuple[int, int | None]]:
+    """The characters of octets, each with its index in octets, and None for each part of them that
+    is no UTF-8. How the octets of no character are parted makes no answer: each ends a run."""
+    out: list[tuple[int, int | None]] = []
+    at = 0
+    while at < len(octets):
+        try:
+            good, bad = octets[at:].decode("utf-8"), None
+        except UnicodeDecodeError as e:
+            good, bad = octets[at : at + e.start].decode("utf-8"), max(1, e.end - e.start)
+        for c in good:
+            out.append((at, ord(c)))
+            at += len(c.encode("utf-8"))
+        if bad is None:
+            break
+        out.append((at, None))
+        at += bad
+    return out
+
+
+def run_by_scan(characters, version: str = NEWEST) -> int | None:
+    """From the left: a mark counts one, so does U+FF9E or U+FF9F, a default ignorable that is no
+    mark neither counts nor ends a run, and anything else ends it. The index of the first run of
+    more than 30, or None."""
+    run, begun = 0, None
+    for at, c in characters:
+        if c is not None and (category(c, version).startswith("M") or c in SOUND_MARKS):
+            begun = at if run == 0 else begun
+            run += 1
+            if run > MOST_MARKS:
+                return begun
+        elif c is None or c not in has("Default_Ignorable_Code_Point", version):
+            run = 0
+    return None
+
+
+# A mark, m; a default ignorable that is no mark, i; anything else, x. A run of 31 is 31 of m with
+# no x between them, and the leftmost match begins at the first mark of the first such run.
+RUN_OF_31 = re.compile(f"m(?:i*m){{{MOST_MARKS}}}")
+
+
+def run_by_expression(characters) -> int | None:
+    def place(c: int | None) -> str:
+        if c is None:
+            return "x"
+        if general_category(c).startswith("M") or c in SOUND_MARKS:
+            return "m"
+        return "i" if default_ignorable(c) else "x"
+
+    found = RUN_OF_31.search("".join(place(c) for _, c in characters))
+    return characters[found.start()][0] if found else None
+
+
+def judge_marks(characters) -> int | None:
+    """Where the first run of more than 30 marks begins, or None, where the two readings agree."""
+    first, second = run_by_scan(characters), run_by_expression(characters)
+    if first != second:
+        raise ValueError(f"the readings of marks in a row part: {first} and {second}")
+    return first
+
+
+def marks_unstable(characters) -> str | None:
+    """What in a case of marks in a row turns on the version of Unicode."""
+    for c in sorted({c for _, c in characters if c is not None and not 0xD800 <= c <= 0xDFFF}):
+        fault = character_unstable(c)
+        if fault:
+            return fault
+    if run_by_scan(characters, OLDEST) != run_by_scan(characters):
+        return "its run is another at 15.0"
+    return None
 
 
 # What turns on the version

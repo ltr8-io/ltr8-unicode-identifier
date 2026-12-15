@@ -1,13 +1,15 @@
-# The stated cases of a parser of identifiers
+# The stated cases of a parser of identifiers, and of marks in a row
 
 This directory holds cases of texts, octets and answers, in JSON, that the parser of identifiers of
-every port must answer as stated. Each port has one test, its reader, that reads every file here and
-checks every case against the library. This README is everything a reader's author needs. Its first
-sections are the contract every ltr8 hub's suite shares, held byte for byte with ltr8-io-standards'
-`docs/case-format.md`; the later ones are this hub's format, options, values, reasons and families.
+every port, and its question of marks in a row, must answer as stated. Each port has one test, its
+reader, that reads every file here and checks every case against the library. This README is
+everything a reader's author needs. Its first sections are the contract every ltr8 hub's suite
+shares, held byte for byte with ltr8-io-standards' `docs/case-format.md`; the later ones are this
+hub's formats, options, values, reasons and families.
 
-The cases are of the parser alone ([`../../docs/parser.md`](../../docs/parser.md)). What a port
-answers beside it, of a profile, a skeleton or a level, is held by the comparison of ports
+The cases are of the parser ([`../../docs/parser.md`](../../docs/parser.md)) and of marks in a row
+([`../../docs/answers.md`](../../docs/answers.md#marks-in-a-row)). What a port answers beside them,
+of a profile, a skeleton or a level, is held by the comparison of ports
 ([`../README.md`](../README.md)).
 
 A port reads the suite at a hub commit it pins, or from a checkout the hub's checker has passed.
@@ -294,10 +296,15 @@ value or text, and the entry point that answered so. It passes only when no case
 suite held no fault.
 <!-- common: end -->
 
-## The format
+## The formats
 
-The suite has one format, `identifier`: a text, read to the identifier it is. It reads a text, and
-octets where a port reads them. It writes nothing, and no case holds a `value` or a `written`.
+The suite has two formats. Each reads a text, and octets where a port reads them. Neither writes,
+and no case holds a `value` or a `written`.
+
+- `identifier`: a text, read to the identifier it is. The sections from here to
+  [Marks in a row](#marks-in-a-row) are of it.
+- `marks-in-a-row`: whether a text has more than 30 marks in a row, and where the first such run
+  begins. [Marks in a row](#marks-in-a-row) is all of it.
 
 A port makes a parser of a profile, so it has no plain read. A case with no `options` is asked of a
 parser of the default profile and the default lengths.
@@ -373,6 +380,27 @@ A port whose type for a length holds no negative cannot be given one, and that i
 reader passes the 6 cases of a length below zero, as cases run and not skipped, and asserts their
 number.
 
+## Marks in a row
+
+`marks-in-a-row` asks whether a text has more than 30 marks in a row, the 30 of UAX #15's
+Stream-Safe Text Format, and where the first such run begins. It is counted in the text as written,
+with no form applied and nothing decomposed:
+
+- A character whose `General_Category` is `Mn`, `Mc` or `Me` counts one, whatever its combining
+  class, and so do U+FF9E and U+FF9F, letters that NFKC makes marks.
+- A `Default_Ignorable_Code_Point` that is no mark neither counts nor ends a run, assigned or not:
+  `NFKC_CASEFOLD` removes it, and the runs on its two sides are one.
+- Anything else ends the run: a lone surrogate, and in octets each part that is no UTF-8, among
+  them.
+
+A text with no run of more than 30 is accepted, and its `accepted` is `true`: the format reads no
+value. Any other is refused for the reason `MARKS_IN_A_ROW`, whose `index` is the first mark of the
+first run of more than 30. The refusal carries no value. The format takes no options, so a case of
+it holds none and is asked of every read the port has.
+
+It is a question of its own. A parser, a violation and a form answer a long run as they answer a
+short one ([`long-runs`](long-runs.json)), and none of them asks this.
+
 ## The version of Unicode
 
 **Every answer is the same on a host of Unicode 15.0, 15.1, 16.0, 17.0 or 18.0**, but for those that
@@ -422,8 +450,8 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
-| `lone_surrogates` | 39 | its string cannot hold a lone surrogate, or its text is octets |
-| `octets` | 257 | its parser reads no octets |
+| `lone_surrogates` | 47 | its string cannot hold a lone surrogate, or its text is octets |
+| `octets` | 279 | it reads no octets |
 
 `joiners` is this hub's own. It marks a case whose `input` holds U+200C or U+200D, whose
 `continue_base` is `XID` or `ID`, set or by default, and whose `normalization` is not
@@ -436,6 +464,7 @@ lacks it nowhere.
 | Family | Cases | What it aims at | Answers from |
 |---|---:|---|---|
 | [`choice-lengths`](choice-lengths.json) | 90 | A text's length in octets of its UTF-8 at each edge of the default, of the greatest and of lengths between, in characters of one octet to four | `docs/parser.md`, What a length counts |
+| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 163 | Runs of marks of 30 and 31, of each category of mark and of U+FF9E and U+FF9F; default ignorables, which join the two sides of them; what ends a run, a lone surrogate and octets of no character among it; and long texts, among them the two of 65,536 characters that issue #34 timed | `docs/answers.md`, Marks in a row |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
@@ -449,7 +478,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,810 | | |
+| Total | 1,973 | | |
 
 ## The choices
 
@@ -476,11 +505,17 @@ from `ucd/`, and a case is written only where the two agree. None is taken from 
   reader of `ucd/`, and its own account of the additions and the exclusions, of one script, of a
   vowel sign and of the joining type of a character that `ArabicShaping.txt` does not list.
 
+Where the first run of more than 30 marks begins is worked out twice as well. One reading counts
+from the left by `DerivedGeneralCategory.txt` and `DerivedCoreProperties.txt`; the other matches a
+regular expression over the categories and the derivation of `Default_Ignorable_Code_Point` that
+the second reading of a parser has.
+
 They share what follows, so the two agreeing is no check of it:
 
 - the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
 - what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
-- the first two steps, a length and a text that is not well formed;
+- the first two steps, a length and a text that is not well formed, and how octets are parted into
+  characters;
 - which options make no parser.
 
 ## Disputed cases

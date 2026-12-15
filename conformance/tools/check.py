@@ -36,7 +36,7 @@ def a_text(v):
 def marks(case: dict) -> list[str]:
     """The hub's own capability: a joiner in the input, under a Continue that has it from 15.1 and
     a form that keeps it."""
-    if "input" not in case:
+    if case.get("format") != write_cases.IDENTIFIER or "input" not in case:
         return []
     rests = judge.rests_on_a_joiner(options_of(case), lc.as_text(case["input"]))
     return [JOINERS] if rests else []
@@ -68,7 +68,13 @@ SPEC = lc.Spec(
             value=a_text,
             options_refused=True,
             refusal_value=True,
-        )
+        ),
+        write_cases.MARKS: lc.Format(
+            write_cases.MARKS,
+            octets=True,
+            reasons={judge.MARKS_IN_A_ROW: True},
+            value=lambda v: None if v is True else "no true",
+        ),
     },
     marks,
 )
@@ -76,6 +82,8 @@ SPEC = lc.Spec(
 
 def answer_fault(case: dict) -> str | None:
     """What is wrong with a case's answer, worked out from the standards and ``ucd/``."""
+    if case["format"] == write_cases.MARKS:
+        return marks_fault(case)
     options = options_of(case)
     text = lc.as_text(case.get("input", ""))
     fault = judge.unstable(options, text)
@@ -92,6 +100,19 @@ def answer_fault(case: dict) -> str | None:
         answer = judge.judge(options, text)
     stated = {k: case[k] for k in ("refused", "accepted") if k in case}
     worked_out = write_cases.answer(answer)
+    return None if stated == worked_out else f"the answer is {worked_out}, not {stated}"
+
+
+def marks_fault(case: dict) -> str | None:
+    if "octets" in case:
+        characters = judge.characters_in(bytes.fromhex(case["octets"]))
+    else:
+        characters = judge.characters_at(lc.as_text(case["input"]))
+    fault = judge.marks_unstable(characters)
+    if fault:
+        return fault
+    stated = {k: case[k] for k in ("refused", "accepted") if k in case}
+    worked_out = write_cases.marks_answer(judge.judge_marks(characters))
     return None if stated == worked_out else f"the answer is {worked_out}, not {stated}"
 
 
