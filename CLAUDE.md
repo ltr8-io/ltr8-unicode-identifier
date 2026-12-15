@@ -23,7 +23,7 @@ history and release steps. Its issues are here.
 | Java       | `../ltr8-unicode-identifier-java`       | `ltr8-io/ltr8-unicode-identifier-java`       | `io.ltr8:ltr8-unicode-identifier`, Maven Central |
 | TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` | `@ltr8/unicode-identifier`, npm                  |
 | Python     | `../ltr8-unicode-identifier-python`     | `ltr8-io/ltr8-unicode-identifier-python`     | `ltr8-unicode-identifier`, PyPI                  |
-| Go         | `../ltr8-unicode-identifier-go`         | `ltr8-io/ltr8-unicode-identifier-go`         | `github.com/ltr8-io/ltr8-unicode-identifier-go`, a tag |
+| Go         | `../ltr8-unicode-identifier-go`         | `ltr8-io/ltr8-unicode-identifier-go`         | `ltr8.io/unicode-identifier`, a tag |
 | Rust       | `../ltr8-unicode-identifier-rust`       | `ltr8-io/ltr8-unicode-identifier-rust`       | `ltr8-unicode-identifier`, crates.io             |
 
 A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository

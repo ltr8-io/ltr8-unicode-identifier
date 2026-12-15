@@ -22,7 +22,7 @@ language. A port that changes a name changes it here too.
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
   type. A refusal holds no value: `error.in_value` says that its index is into the text in the
   profile's form, which the caller makes with `normalize`.
-- **Go**: the module `github.com/ltr8-io/ltr8-unicode-identifier-go`, whose package is `identifier`,
+- **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,
   which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
   with a `bool`.
 - **Rust**: the port's own names, which [The Rust](#the-rust) says more of. The crate is

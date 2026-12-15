@@ -18,7 +18,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	identifier "github.com/ltr8-io/ltr8-unicode-identifier-go"
+	identifier "ltr8.io/unicode-identifier"
 )
 
 var out *bufio.Writer

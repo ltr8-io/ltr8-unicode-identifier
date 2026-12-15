@@ -19,7 +19,7 @@ PORT="$(cd "${GO_PORT:-$CONFORMANCE/../../ltr8-unicode-identifier-go}" && pwd)"
 BUILD="${TMPDIR:-/tmp}/ltr8-unicode-identifier-go-conformance-driver"
 BUILD="${BUILD//\/\//\/}"
 # A module of the family is never asked of a proxy.
-export GOPRIVATE="github.com/ltr8-io/*"
+export GOPRIVATE="github.com/ltr8-io/*,ltr8.io/*"
 
 if [ "$1" = "build" ]; then
   rm -rf "$BUILD"
@@ -28,8 +28,8 @@ if [ "$1" = "build" ]; then
   (
     cd "$BUILD"
     go mod init driver >/dev/null 2>&1
-    go mod edit -require=github.com/ltr8-io/ltr8-unicode-identifier-go@v0.0.0 \
-      -replace=github.com/ltr8-io/ltr8-unicode-identifier-go="$PORT"
+    go mod edit -require=ltr8.io/unicode-identifier@v0.0.0 \
+      -replace=ltr8.io/unicode-identifier="$PORT"
     # The versions the port's own lock holds, since this module has no lock of its own.
     cp "$PORT/go.sum" go.sum
     GOFLAGS=-mod=mod go build -o driver .
