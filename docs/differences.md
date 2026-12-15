@@ -39,8 +39,13 @@ admission does:
 | 17.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
 | 18.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
 
-The last column is what a run on such hosts prints: a line for each question of a text that differs,
-and one for the property itself under each of the four versions that are not the host's.
+The last column is what a run of the Java and the TypeScript on such hosts prints: a line for each
+question of a text that differs, and one for the property itself under each of the four versions
+that are not the host's. With the Rust as well, a run on hosts of 18.0 prints 19,351: 9,755 between
+the Java and the TypeScript, none between the Java and the Rust, and 9,596 between the TypeScript
+and the Rust. The other 159 lines of the 9,755 are of texts that hold a lone surrogate, which the
+Rust does not ask, and are counted under
+[A text with no UTF-8, in Rust](#a-text-with-no-utf-8-in-rust).
 
 ### The joiners on a host of Unicode 15.0
 
@@ -79,12 +84,19 @@ the parser is compared as any other. For every other question of such a text, of
 a list of names of which one holds one, and of every property at U+D800 to U+DFFF, the driver writes
 `unasked` in place of the answer ([`conformance/README.md`](../conformance/README.md), Units).
 
-The rule `unasked-of-a-lone-surrogate` allows a line that is `unasked` only where a text it is asked
-of holds a lone surrogate, and a property's runs to differ only at U+D800 to U+DFFF, where one
-port's are `unasked`. Any other `unasked` is reported, and so is any other difference of such a
-text. On hosts of 18.0 a run counts 41,708 under it between the Java and the Rust: 41,666 lines, of
-1,853 texts, and 42 properties over every code point. Between the TypeScript and the Rust it counts
-41,704, four properties of `Script_Extensions` falling under the rule above.
+A parser's joiners are judged on the value it read, or on the text where it refused one with no
+value. That text is no `str`, so the driver judges them on the text with U+FFFD in place of each
+lone surrogate. U+FFFD is, as a surrogate is, of no class that a joiner's context reads, so the
+answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
+
+The rule `unasked-of-a-lone-surrogate` is of the Rust and another port alone. It allows a line of
+the Rust's that is `unasked` only where a text it is asked of holds a lone surrogate. It allows a
+property's runs to differ only so: the Rust's are the other port's, cut at U+D800 and U+DFFF, with
+one run of `unasked` from U+D800 to U+DFFF between. Any other `unasked`, and any `unasked` of
+another port, is reported, and so is any other difference of such a text. On hosts of 18.0 a run
+counts 41,708 under it between the Java and the Rust: 41,666 lines, of 1,853 texts, and 42
+properties over every code point. Between the TypeScript and the Rust it counts 41,704, four
+properties of `Script_Extensions` falling under the rule above.
 
 ## Ones that ports not yet written would have
 
@@ -100,13 +112,12 @@ port answers as its host does, as the TypeScript does, and differs from the Java
 [above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
 and any other port, so it holds these two.
 
-### `Bidi_Class`, in Go and Rust, and `General_Category`, in Rust
+### `Bidi_Class`, in Go
 
-Neither language's standard library has `Bidi_Class`, and Rust's has no `General_Category`. Go's
-`unicode` answers the second, and `golang.org/x/text`, whose `bidi` has the first, is a dependency
-for normalization alone. So the Go answers `Bidi_Class` from a table of its own. The Rust answers
-both, in public, as `bidi_class` and `general_category`, from its own tables. ltr8-internet asks for
-them.
+Go's standard library has no `Bidi_Class`. Its `unicode` answers `General_Category`, and
+`golang.org/x/text`, whose `bidi` has `Bidi_Class`, is a dependency for normalization alone. So the
+Go answers `Bidi_Class` from a table of its own. ltr8-internet asks for it. The Rust answers both
+([below](#ones-that-change-no-answer)).
 
 The JDK and Python's `unicodedata` answer both, and the Java and the Python have no name for either.
 A JavaScript host answers `General_Category`, and no `Bidi_Class`. The TypeScript does not answer
@@ -183,6 +194,10 @@ the Go building it carries. Rust's standard library answers none, and its port i
 - **A script.** `Character.UnicodeScript` in the Java; its Unicode Character Database long name as a
   string in the TypeScript, which lists the names, a JavaScript host naming none; `Script` in the
   Rust, whose `name()` is the long name. The comparison compares the names without regard to case.
+- **`Bidi_Class` and `General_Category`, in the Rust.** Rust's standard library answers neither, so
+  the Rust answers both, in public, as `bidi_class` and `general_category`, from its own tables.
+  ltr8-internet asks for them. The Java and the TypeScript have no name for either, and the
+  comparison asks neither.
 - **A caller's error.** The platform's own exception: `IllegalArgumentException`,
   `NullPointerException` or `IndexOutOfBoundsException` in the Java, `RangeError` in the TypeScript.
   The Rust panics, where an index is no character's start.
@@ -194,8 +209,9 @@ the Go building it carries. Rust's standard library answers none, and its port i
   `describeHostUnicode` and `hostJudgement` are the TypeScript's alone, as are `scriptOf` and
   `scriptNamed`, which stand where the Java reads the JDK's.
 - **Equality and text.** The Java's values have `equals`, `hashCode` and `toString`; the
-  TypeScript's are plain records, frozen; the Rust's are `Eq` and `Hash`, but for its builders and a
-  `ConfusableScope`, and have `Debug`.
+  TypeScript's are plain records, frozen. Every type of the Rust's is `Clone`, `Eq` and `Hash`, but
+  for the two builders, which are not `Hash`, and a `ConfusableScope`, which is neither `Eq` nor
+  `Hash`; and every one has `Debug`.
 - **The version that judges, in the Rust.** Rust's standard library answers none of the questions,
   so the port carries every table it reads, of 18.0, the newest version carried here, and is its own
   host. It judges by 18.0 on every compiler, until a release of the port moves it. A Java or a

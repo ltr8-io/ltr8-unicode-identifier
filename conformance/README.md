@@ -59,8 +59,8 @@ Unicode versions, and its driver builds and runs there. A Node beside the path's
 version manager:
 
 ```bash
-JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh
-JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh
+JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh java typescript
+JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh java typescript
 ```
 
 A run takes about a minute and writes each port's answers to `conformance/out/`, which is not
@@ -155,8 +155,12 @@ each text it writes and each index.
   `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of
   `texts` but the parser's that is asked of a text that holds a lone surrogate: of the text, of it
   and the next for `confusable`, and of a list of names one of which holds one. Over U+D800 to
-  U+DFFF the value of every property is `unasked`. The comparison allows that there and nowhere else
-  ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+  U+DFFF the value of every property is `unasked`. The comparison allows that of the Rust there and
+  nowhere else ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+- A parser's joiners are judged on the value it read, or on the text where it refused one with no
+  value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
+  since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
+  so the answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
 - A row of `lengths.json` gives lengths as 32-bit integers. Where the type of the port's option
   cannot hold one, as a negative in an unsigned type, no parser can be made, and the driver writes
   `no parser`.

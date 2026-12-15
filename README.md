@@ -76,7 +76,7 @@ which carries Unicode 15.0 and 15.1 and is not released, answer alike over every
 They were compared on runtimes of Unicode 15.0, Java 21 and Node 20.8.1, of 15.1, Java 23 and Node
 21.7.3, of 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
 early-access build of Java 28 and a nightly build of Node 28. No released Node carries 18.0
-([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust at commit `b73be91`,
+([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust at commit `34f2c14`,
 which is not released, answers as the Java at `beea8fb` and the TypeScript at `651260f` do over
 every code point and 19,074 texts, on those runtimes of 18.0, but for what it cannot ask of a lone
 surrogate and the difference of `Script_Extensions` that the TypeScript has:

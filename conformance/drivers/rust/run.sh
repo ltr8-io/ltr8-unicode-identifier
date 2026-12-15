@@ -16,6 +16,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFORMANCE="$(cd "$HERE/../.." && pwd)"
 PORT="$(cd "${RUST_PORT:-$CONFORMANCE/../../ltr8-unicode-identifier-rust}" && pwd)"
 BUILD="$PORT/target/conformance-driver"
+# The port's path as a TOML string: a backslash and a quotation mark escaped.
+TOML_PORT="${PORT//\\/\\\\}"
+TOML_PORT="${TOML_PORT//\"/\\\"}"
 
 if [ "$1" = "build" ]; then
   mkdir -p "$BUILD/src"
@@ -29,12 +32,14 @@ edition = "2024"
 publish = false
 
 [dependencies]
-ltr8-unicode-identifier = { path = "$PORT" }
+ltr8-unicode-identifier = { path = "$TOML_PORT" }
+# The version the port's own lock holds, since this manifest has no lock of its own.
+unicode-normalization = "=0.1.26"
 
 [workspace]
 MANIFEST
   (cd "$BUILD" && cargo build --release --quiet)
 else
-  "$BUILD/target/release/driver" "$1" "$2" "$CONFORMANCE/corpus.txt" "$CONFORMANCE/declarations.json" \
-    "$CONFORMANCE/lengths.json"
+  "$BUILD/target/release/driver" "$1" "$2" "$CONFORMANCE/corpus.txt" \
+    "$CONFORMANCE/declarations.json" "$CONFORMANCE/lengths.json"
 fi

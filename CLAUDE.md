@@ -147,8 +147,10 @@ skills are documentation. Before the pull request is opened:
 2. **`scripts/check-ucd.sh`.** A data file added or moved is the file unicode.org serves, byte for
    byte, with its row in `ucd/SOURCES.txt`. The pull request says how it was fetched and that it
    was not edited.
-3. **`conformance/run.sh`, for a change to the comparison, a driver or the corpus**, with the
-   hosts that ran and the Unicode version they carry. A change that should catch a difference is
+3. **`conformance/run.sh java typescript`, and `conformance/run.sh java typescript rust` on
+   hosts of 18.0, for a change to the comparison, a driver or the corpus**, with the hosts that
+   ran and the Unicode version they carry. The Rust carries 18.0 alone, so a run that names no
+   port ends `2` on any other version. A change that should catch a difference is
    shown to catch it: plant the difference, watch the run end `1`, restore.
 4. **`python3 conformance/tools/check.py`, for a change to the stated cases, their tools or
    `ucd/`.** A case is added in `write_cases.py`, at the end of its group, and the families written
@@ -191,7 +193,9 @@ and GitHub's setting that restricts pull-request creation to collaborators enfor
 ## Commands
 
 ```bash
-JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh   # the comparison
+# the comparison, which names the Rust on hosts of 18.0 alone
+JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh java typescript
+JAVA_HOME=<a JDK of 18.0> conformance/run.sh java typescript rust
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
 python3 conformance/tools/check.py     # the stated cases: their form, and every answer again
 scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists, and every port pins main
@@ -200,9 +204,10 @@ gh issue list --milestone X.Y.Z        # what a project version waits on
 
 JDKs on the development machine are SDKMAN's, one directory a version under
 `~/.sdkman/candidates/java/`. The Node on the path carries Unicode 16.0; the others are fnm's
-(`fnm list`), and `fnm exec --using=<version> conformance/run.sh` runs the comparison on one.
-`node -p process.versions.unicode` says what a Node carries; the runner says what each host
-carries and refuses hosts that differ.
+(`fnm list`), and `fnm exec --using=<version> conformance/run.sh java typescript` runs the
+comparison on one. `node -p process.versions.unicode` says what a Node carries; the runner says
+what each host carries and refuses hosts that differ. The Rust's host is its own tables, of 18.0,
+so it is named only on hosts of 18.0.
 
 ## Working here
 

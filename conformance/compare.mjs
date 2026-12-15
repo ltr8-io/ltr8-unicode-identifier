@@ -128,7 +128,8 @@ function parsed(line) {
 }
 
 /** Whether a text holds a surrogate that is half of no pair. */
-const holdsLoneSurrogate = (text) => /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(text);
+const holdsLoneSurrogate = (text) =>
+  /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(text);
 
 /** A line of `texts` that a port could not ask: the question's key, the text's number and the question. */
 const unasked = (line) => /^((\d+)(?: v\d)? (\w+)) unasked$/.exec(line);
@@ -158,18 +159,26 @@ const RULES = [
     // that holds one, of a pair or a list of names of which one holds one, and at U+D800 to U+DFFF. That alone may
     // differ. An `unasked` of any other text or code point is reported, and so is any other line of such a text.
     texts(pair, a, b) {
-      const [line, other] = unasked(a) !== null ? [a, b] : [b, a];
+      if (!involves(pair, 'rust')) return false;
+      const [line, other] = pair[0] === 'rust' ? [a, b] : [b, a];
       const key = unasked(line);
       if (key === null || !other.startsWith(`${key[1]} `)) return false;
       return askedOf(Number(key[2]), key[3]).some((number) => holdsLoneSurrogate(TEXTS[number]));
     },
     codepoints(pair, property, a, b) {
-      const surrogate = (codePoint) => codePoint >= 0xd800 && codePoint <= 0xdfff;
+      if (!involves(pair, 'rust')) return false;
+      const [rust, other] = pair[0] === 'rust' ? [a, b] : [b, a];
       const whole = `${property} d800 dfff unasked`;
-      const elsewhere = (runs) => runs.some((line) => line.endsWith(' unasked') && line !== whole);
-      if (!a.includes(whole) && !b.includes(whole)) return false;
-      if (elsewhere(a) || elsewhere(b)) return false;
-      return [...differing(a, b)].every(surrogate);
+      const split = other.flatMap((line) => {
+        const [, f, l, ...v] = line.split(' ');
+        const [first, last, value] = [parseInt(f, 16), parseInt(l, 16), v.join(' ')];
+        const runs = [];
+        if (first < 0xd800) runs.push(`${property} ${f} ${Math.min(last, 0xd7ff).toString(16)} ${value}`);
+        if (first <= 0xd800 && last >= 0xd800) runs.push(whole);
+        if (last > 0xdfff) runs.push(`${property} ${Math.max(first, 0xe000).toString(16)} ${l} ${value}`);
+        return runs;
+      });
+      return rust.join('\n') === split.join('\n');
     },
   },
   {

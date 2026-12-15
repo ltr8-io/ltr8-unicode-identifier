@@ -20,7 +20,11 @@ fn hex16(units: &[u16]) -> String {
     if units.is_empty() {
         return "-".into();
     }
-    units.iter().map(|u| format!("{u:x}")).collect::<Vec<_>>().join(" ")
+    units
+        .iter()
+        .map(|u| format!("{u:x}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn hex(s: &str) -> String {
@@ -113,7 +117,10 @@ fn profiles() -> Vec<IdentifierProfile> {
             .normalization(Normalization::Nfd)
             .build()
             .unwrap(),
-        p().medial(" ").normalization(Normalization::None).build().unwrap(),
+        p().medial(" ")
+            .normalization(Normalization::None)
+            .build()
+            .unwrap(),
         p().continue_add("\u{01C0}-")
             .normalization(Normalization::Nfkc)
             .build()
@@ -130,7 +137,9 @@ fn corpus(path: &str) -> Vec<Vec<u16>> {
             if l == "-" {
                 vec![]
             } else {
-                l.split(' ').map(|h| u16::from_str_radix(h, 16).unwrap()).collect()
+                l.split(' ')
+                    .map(|h| u16::from_str_radix(h, 16).unwrap())
+                    .collect()
             }
         })
         .collect()
@@ -149,7 +158,10 @@ fn wtf8(units: &[u16]) -> (Vec<u8>, Vec<(usize, usize)>) {
             && i + 1 < units.len()
             && (0xDC00..0xE000).contains(&(units[i + 1] as u32))
         {
-            (0x10000 + ((u - 0xD800) << 10) + (units[i + 1] as u32 - 0xDC00), 2)
+            (
+                0x10000 + ((u - 0xD800) << 10) + (units[i + 1] as u32 - 0xDC00),
+                2,
+            )
         } else {
             (u, 1)
         };
@@ -232,18 +244,26 @@ fn main() {
     let out = fs::File::create(&args[2]).unwrap();
     let mut out = BufWriter::new(out);
     macro_rules! w { ($($t:tt)*) => { writeln!(out, $($t)*).unwrap() } }
-    let us: Vec<Unicode> = UnicodeVersion::ALL.iter().map(|v| Unicode::of(*v)).collect();
+    let us: Vec<Unicode> = UnicodeVersion::ALL
+        .iter()
+        .map(|v| Unicode::of(*v))
+        .collect();
     let p = profiles();
     let c1: &[&[Script]] = &[&[Script::Latin, Script::Cyrillic]];
-    let c2: &[&[Script]] = &[&[Script::Latin, Script::Greek], &[Script::Han, Script::Thai]];
+    let c2: &[&[Script]] = &[
+        &[Script::Latin, Script::Greek],
+        &[Script::Han, Script::Thai],
+    ];
     let c3: &[&[Script]] = &[&[]];
-    let bits =
-        |f: &dyn Fn(RestrictionLevel) -> bool| -> String { RestrictionLevel::ALL.iter().map(|l| b(f(*l))).collect() };
+    let bits = |f: &dyn Fn(RestrictionLevel) -> bool| -> String {
+        RestrictionLevel::ALL.iter().map(|l| b(f(*l))).collect()
+    };
     match mode {
         "version" => w!("{}", Unicode::latest().version().text()),
         "texts" => {
             let units = corpus(&args[3]);
-            let texts: Vec<Option<String>> = units.iter().map(|u| String::from_utf16(u).ok()).collect();
+            let texts: Vec<Option<String>> =
+                units.iter().map(|u| String::from_utf16(u).ok()).collect();
             let n = texts.len();
             for (i, t) in texts.iter().enumerate() {
                 let Some(t) = t else {
@@ -274,11 +294,18 @@ fn main() {
                 let t = t.as_str();
                 w!(
                     "{i} forms {}",
-                    FORMS.iter().map(|f| hex(&f.apply(t))).collect::<Vec<_>>().join(" | ")
+                    FORMS
+                        .iter()
+                        .map(|f| hex(&f.apply(t)))
+                        .collect::<Vec<_>>()
+                        .join(" | ")
                 );
                 w!(
                     "{i} isnorm {}",
-                    FORMS.iter().map(|f| b(f.is_normalized(t))).collect::<String>()
+                    FORMS
+                        .iter()
+                        .map(|f| b(f.is_normalized(t)))
+                        .collect::<String>()
                 );
                 w!(
                     "{i} direct {} {}",
@@ -329,7 +356,10 @@ fn main() {
                     w!(
                         "{i} p{j} {} ends {}",
                         viol(t, pj.violation(t)),
-                        ends.iter().map(|e| e.to_string()).collect::<Vec<_>>().join(",")
+                        ends.iter()
+                            .map(|e| e.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",")
                     );
                 }
                 let nfc = Normalization::Nfc.apply(t);
@@ -344,13 +374,17 @@ fn main() {
                 match &texts[(i + 1) % n] {
                     Some(other) => w!(
                         "{i} confusable {}",
-                        us.iter().map(|u| b(u.confusable(t, other))).collect::<String>()
+                        us.iter()
+                            .map(|u| b(u.confusable(t, other)))
+                            .collect::<String>()
                     ),
                     None => w!("{i} confusable unasked"),
                 }
                 if i % 7 == 0 {
                     for size in [5usize, 24] {
-                        let names: Vec<Option<&str>> = (0..size).map(|k| texts[(i + k * 3) % n].as_deref()).collect();
+                        let names: Vec<Option<&str>> = (0..size)
+                            .map(|k| texts[(i + k * 3) % n].as_deref())
+                            .collect();
                         for (k, u) in us.iter().enumerate() {
                             if names.iter().any(|x| x.is_none()) {
                                 w!("{i} v{k} collision{size} unasked");
@@ -367,14 +401,22 @@ fn main() {
                                     format!(
                                         "{}/{}/{}",
                                         look.unwrap_or_else(|| "-".into()),
-                                        added.map_or("-".into(), |a| format!("{}>{}", hex(&a.first), hex(&a.second))),
+                                        added.map_or("-".into(), |a| format!(
+                                            "{}>{}",
+                                            hex(&a.first),
+                                            hex(&a.second)
+                                        )),
                                         scope.len()
                                     )
                                 })
                                 .collect();
                             w!(
                                 "{i} v{k} collision{size} {} ; {}",
-                                c.map_or("-".into(), |c| format!("{} > {}", hex(&c.first), hex(&c.second))),
+                                c.map_or("-".into(), |c| format!(
+                                    "{} > {}",
+                                    hex(&c.first),
+                                    hex(&c.second)
+                                )),
                                 log.join(" ; ")
                             );
                         }
@@ -406,7 +448,14 @@ fn main() {
                         "{i} refused {}",
                         e.violations()
                             .iter()
-                            .map(|v| format!("{}@-1:{}", v.rule.name(), v.code_point.map_or(-1i64, |c| c as i64)))
+                            .map(|v| {
+                                format!(
+                                    "{}@{}:{}",
+                                    v.rule.name(),
+                                    v.index.map_or(-1i64, |i| i as i64),
+                                    v.code_point.map_or(-1i64, |c| c as i64)
+                                )
+                            })
                             .collect::<Vec<_>>()
                             .join(" ; ")
                     ),
@@ -447,7 +496,9 @@ fn main() {
             runs("jt", &|c| jt_name(joining_type(c)).into());
             runs("vir", &|c| b(is_virama(c)).into());
             for (k, u) in us.iter().enumerate() {
-                runs(&format!("allowed{k}"), &|c| b(u.is_identifier_allowed(c)).into());
+                runs(&format!("allowed{k}"), &|c| {
+                    b(u.is_identifier_allowed(c)).into()
+                });
             }
             runs("script", &|c| Script::of(c).name().to_uppercase());
             for (k, u) in us.iter().enumerate() {
@@ -488,12 +539,21 @@ fn main() {
         "parser" => {
             let answers = |parser: &IdentifierParser, units: &[u16]| -> String {
                 let (bytes, map) = wtf8(units);
-                let unit_at = |byte: usize| map.iter().find(|(b, _)| *b == byte).expect("a character's start").1;
+                let unit_at = |byte: usize| {
+                    map.iter()
+                        .find(|(b, _)| *b == byte)
+                        .expect("a character's start")
+                        .1
+                };
                 let fmt = |r: &Result<Cow<str>, IdentifierError>| -> String {
                     match r {
                         Ok(v) => format!("= {}", hex(v)),
-                        Err(IdentifierError::Syntax { rule, index, value, .. }) => match value {
-                            Some(v) => format!("{}@{} of {}", rule.name(), u16_at(v, *index), hex(v)),
+                        Err(IdentifierError::Syntax {
+                            rule, index, value, ..
+                        }) => match value {
+                            Some(v) => {
+                                format!("{}@{} of {}", rule.name(), u16_at(v, *index), hex(v))
+                            }
                             None => format!("{}@{}", rule.name(), unit_at(*index)),
                         },
                         Err(IdentifierError::Constraint { constraint, .. }) => match constraint {
@@ -532,9 +592,15 @@ fn main() {
             };
             for (row, line) in objects(&args[5]).iter().enumerate() {
                 let mut units: Vec<u16> = Vec::new();
-                for run in text_field(line, "text").split(' ').filter(|r| !r.is_empty()) {
+                for run in text_field(line, "text")
+                    .split(' ')
+                    .filter(|r| !r.is_empty())
+                {
                     let (u, count) = run.split_once('*').unwrap();
-                    let us: Vec<u16> = u.split('.').map(|h| u16::from_str_radix(h, 16).unwrap()).collect();
+                    let us: Vec<u16> = u
+                        .split('.')
+                        .map(|h| u16::from_str_radix(h, 16).unwrap())
+                        .collect();
                     for _ in 0..count.parse::<usize>().unwrap() {
                         units.extend(&us);
                     }

@@ -10,7 +10,8 @@
 # of different Unicode versions, whose answers are not expected to agree.
 #
 # Each port's host is chosen by its own driver (drivers/<port>/run.sh): JAVA_HOME for the Java,
-# the node on the path for the TypeScript.
+# the node on the path for the TypeScript, and the port's own tables, of 18.0, for the Rust. A
+# run on any other version names its ports.
 
 set -euo pipefail
 

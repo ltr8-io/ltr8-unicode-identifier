@@ -33,7 +33,9 @@ steps in that port's `CLAUDE.md`. What is common is here.
 
 1. Every issue in the version's milestone has its fix merged in each port it names.
 2. The comparison passes between the commits to be released, on hosts of each Unicode version
-   that has a pair of hosts (`conformance/run.sh`), and the report says which versions had none.
+   that has a pair of hosts, and the report says which versions had none. The run names its
+   ports: `conformance/run.sh java typescript`, and `conformance/run.sh java typescript rust` on
+   hosts of 18.0, the one version the Rust carries.
 3. Every difference is an entry of [`differences.md`](differences.md).
 4. [`surface.md`](surface.md) has the names the version fixes. Before a port's first version its
    names are free; after it, a rename is a major version.
