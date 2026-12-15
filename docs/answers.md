@@ -104,6 +104,14 @@ class is not 0. `$V` is a virama, whatever its category, and `$D` is
 is tried at every split, as a regular expression would backtrack. U+11F41 is a virama of the
 category Mc, and no `$M` or `$M₁`.
 
+`$D` is a property of 18.0's data, and a host answers for the code points it assigns. A code point
+that the host leaves unassigned, General_Category Cn, is no `Vowel_Dependent`, whatever 18.0 lists
+for it: a ZWJ before one is in its context. A port reads its table of the property for the
+assigned code points alone, as it reads every property of the host. Six texts of the corpus show
+it, a ZWJ after a virama and before U+0B53, U+0B54, U+11B60, U+113B8, U+1611E or U+16D63, of which
+a host of Unicode 15.0 assigns none, 16.0 assigns the last three, 17.0 U+11B60 as well, and 18.0
+the rest.
+
 The characters that a context matched are of one Script, Common and Inherited aside. It is `Script`
 and not `Script_Extensions`.
 

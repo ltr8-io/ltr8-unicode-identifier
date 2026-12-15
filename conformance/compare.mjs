@@ -145,6 +145,13 @@ function askedOf(number, question) {
   return Array.from({ length: Number(collision[1]) }, (_, k) => (number + k * 3) % TEXTS.length);
 }
 
+/** The ports whose strings keep the halves of a pair apart, and the ports whose strings read them as a pair. */
+const KEEPING_APART = ['go', 'python'];
+const READING_PAIRS = ['java', 'typescript'];
+/** Whether a pair of ports is one that keeps the halves apart and one that does not. */
+const halvesPair = (pair) =>
+  pair.some((port) => KEEPING_APART.includes(port)) && pair.some((port) => READING_PAIRS.includes(port));
+
 /** A text from the lone surrogate to the lone one that ends it, with ignorables between: halves that may come together. */
 const HALVES_OF_A_PAIR = /^[\ud800-\udbff]\p{Default_Ignorable_Code_Point}+[\udc00-\udfff]$/u;
 
@@ -197,23 +204,25 @@ const RULES = [
     },
   },
   {
-    name: 'halves-of-a-pair-in-go',
-    entry: 'Halves of a pair that come together, in Go',
+    name: 'halves-of-a-pair-that-come-together',
+    entry: 'Halves of a pair that come together, in Go and Python',
     // A text of a lone high surrogate, characters that are default ignorable, and a lone low one. The Java and the
     // TypeScript read the halves as a pair once a form or a skeleton has removed what stood between them, and
-    // answer for it. A Go string holds them as six bytes that are no UTF-8 and leaves them as they are. So of such a
-    // text the Go answers the text with its ignorables taken out, in the one place of each line that does it: the
-    // fold of `forms` and of `direct`, and the skeletons of 15.1 and later, which are `v1` to `v4`. The rest of the
-    // line is the other port's, and no other line, field or text may differ. The other port's place in the line is
-    // pinned too: it answers the pair the halves have become, in the form NFKC for the fold and NFD for a skeleton,
-    // which neither of those characters' skeletons changes further.
+    // answer for it. A Go string holds them as six bytes that are no UTF-8, and a Python `str` as two lone
+    // surrogates, and each leaves them as they are. So of such a text the Go and the Python answer the text with its
+    // ignorables taken out, in the one place of each line that does it: the fold of `forms` and of `direct`, and
+    // the skeletons of 15.1 and later, which are `v1` to `v4`. The rest of the line is the other port's, and no
+    // other line, field or text may differ. The other port's place in the line is pinned too: it answers the pair
+    // the halves have become, in the form NFKC for the fold and NFD for a skeleton, which neither of those
+    // characters' skeletons changes further. The rule is of a port that keeps the halves apart against one that
+    // does not: the Go against the Python is no pair of it, and the two must agree.
     required(pair) {
-      return involves(pair, 'go') ? { texts: ['forms', 'direct', 'v1', 'v2', 'v3', 'v4'] } : {};
+      return halvesPair(pair) ? { texts: ['forms', 'direct', 'v1', 'v2', 'v3', 'v4'] } : {};
     },
     texts(pair, a, b) {
-      if (!involves(pair, 'go')) return false;
-      const [go, other] = pair[0] === 'go' ? [a, b] : [b, a];
-      const key = /^(\d+) (forms|direct|v([1-4]) skel) /.exec(go);
+      if (!halvesPair(pair)) return false;
+      const [apartLine, other] = KEEPING_APART.includes(pair[0]) ? [a, b] : [b, a];
+      const key = /^(\d+) (forms|direct|v([1-4]) skel) /.exec(apartLine);
       if (key === null || !other.startsWith(key[0])) return false;
       const text = TEXTS[Number(key[1])];
       if (!HALVES_OF_A_PAIR.test(text)) return false;
@@ -228,10 +237,10 @@ const RULES = [
         const own = key[2] === 'direct' && at === fields.length - 1 ? fields[at].replace(/ \d+$/, '') : fields[at];
         if (own !== together) return false;
         fields[at] = fields[at].replace(own, expected);
-        return go === `${key[1]} ${key[2]} ${fields.join(' | ')}`;
+        return apartLine === `${key[1]} ${key[2]} ${fields.join(' | ')}`;
       }
       if (other !== `${key[1]} v${key[3]} skel ${unitsOf(apart.normalize('NFD'))}`) return false;
-      return go === `${key[1]} v${key[3]} skel ${expected}`;
+      return apartLine === `${key[1]} v${key[3]} skel ${expected}`;
     },
   },
   {

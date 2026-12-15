@@ -35,23 +35,22 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
 | Go         | the `go` on the path, and `GOTOOLCHAIN` | `GO_PORT`, or the sibling directory |
+| Python     | the `PYTHON`, or the `python3` on the path | `PYTHON_PORT`, or the sibling directory |
 | Rust       | the port's own tables, of 18.0, built by the `cargo` on the path | `RUST_PORT`, or the sibling directory |
 
 A Go of 1.26 carries Unicode 15.0 and one of 1.27 carries 17.0, and the forms of
 `golang.org/x/text` that the port builds with are of the same version. No Go carries 15.1, 16.0 or
 18.0 yet.
 
-No other port exists. What the driver of the one next would do, and the hosts there are to compare
-it with:
-
-| Port   | Its host                              | Where the port is | 15.0 | 15.1 | 16.0 | 17.0 | 18.0 |
-| ------ | ------------------------------------- | ----------------- | ---- | ---- | ---- | ---- | ---- |
-| Python | `PYTHON`, or the `python3` on the path | `PYTHON_PORT`    | 3.12 | 3.13 | 3.14 | 3.15 | none |
+A Python of 3.12 carries Unicode 15.0, one of 3.13 carries 15.1, 3.14 carries 16.0 and 3.15 carries
+17.0. No Python carries 18.0 yet. The Python's driver asks the host for its version, and writes
+nothing but its output: it is run with `-I -B`.
 
 A run with no port named takes every driver there is, and ends `2` where their hosts differ. The
 Rust's driver is of 18.0 alone, whatever the compiler, so a run on any other version names its
-ports: `conformance/run.sh java typescript go`. The Rust's is built in the port's `target/`, and the
-Go's in a directory of its own under the temporary directory, so that nothing is written here.
+ports: `conformance/run.sh java typescript go python`. The Rust's is built in the port's `target/`,
+and the Go's in a directory of its own under the temporary directory, so that nothing is written
+here.
 
 Java 21 carries Unicode 15.0, as Node 20.8.1 does; Java 23 carries 15.1, as Node 21.7.3 does; Java
 24 and 25 carry 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0 and 26.14.0
@@ -89,7 +88,7 @@ committed: 65 MB a port, and 6 MB more of one that has a parser of identifiers.
 
 The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port carries.
 
-`corpus.txt` is 19,074 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
+`corpus.txt` is 19,080 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
 `lengths.json` is 163 rows about a parser's lengths, written by hand, one object a line: the number
@@ -154,11 +153,14 @@ each text it writes and each index.
   UTF-8 would give it, `ED A0 80` for U+D800, and reads those three as the surrogate again in what
   the port answers. Where a violation of the Go is at them, the driver writes the surrogate as its
   code point. Where a form or a skeleton takes out what stood between the halves of a pair, the Go
-  leaves them as two, six bytes, where a port in UTF-16 meets a pair. It is of one text of the
+  leaves them as two, six bytes, where a port in UTF-16 meets a pair. The Python's `str` leaves
+  them as two lone surrogates, and its driver builds each text from its units, a pair being one
+  character, and writes an index in units. It is of one text of the
   corpus ([`docs/differences.md`](../docs/differences.md), Halves of a pair that come together).
 - A refusal of the Go's holds a rule, an index and whether the index is into the text in the
-  profile's form, and no text. Where it is, the driver makes the form of the text again, writes it
-  after the rule and the index, and writes the index in UTF-16 units of it.
+  profile's form, and no text; the Python's holds the same, as `in_value`. Where it is, the driver
+  makes the form of the text again, writes it after the rule and the index, and writes the index in
+  UTF-16 units of it.
 - The Rust's driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing
   else of such a text, nor of the code points U+D800 to U+DFFF. So it writes
   `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of
