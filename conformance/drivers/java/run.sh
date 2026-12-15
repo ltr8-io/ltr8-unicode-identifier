@@ -30,7 +30,7 @@ allprojects {
   }
 }
 GRADLE
-  (cd "$PORT" && ./gradlew --quiet -I "$init" conformanceClasspath) | sed -n 's/^CLASSPATH=//p'
+  (cd "$PORT" && ./gradlew --quiet --no-daemon -I "$init" conformanceClasspath) | sed -n 's/^CLASSPATH=//p'
   rm -f "$init"
 }
 

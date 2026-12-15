@@ -311,4 +311,3 @@ answers none, and its port is its own host.
   Java's and the TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's
   own length gives it but for a text of ASCII. A difference of unit between two ports is a defect;
   the one that remains is in A lone surrogate counted in UTF-8, in Go and Rust.
-
