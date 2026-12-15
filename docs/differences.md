@@ -165,7 +165,8 @@ and `tests/test_conformance_suite.py`. Each answers every case it is asked as it
 A property the host answers is asked of the host, and a refusal the host's data decided says which
 Unicode version judged. Where answering as another port does would mean answering against the host,
 the host wins, and the difference is listed here. No port settles a difference by checking in a
-table of a property its host answers.
+table of a property its host answers, but for the Go's `Script`, which is the one place a port asks
+its own table of what its host answers.
 
 What a host answers is the port's to say: the JDK answers the identifier properties,
 General_Category, Script and the normalization forms; a JavaScript host answers those and
@@ -175,7 +176,9 @@ the identifier properties, General_Category, Bidi_Class and the normalization fo
 The Go answers `ID_Start`, `ID_Continue`, `Default_Ignorable_Code_Point`, `White_Space`,
 `Pattern_White_Space` and General_Category from its `unicode` tables, and its forms are
 `golang.org/x/text`'s, whose tables are of the version that the Go building it carries. It answers
-`Script` from a table of 18.0 that the characters the Go assigns narrow. Rust's standard library
+`Script` from a table of 18.0 that the characters the Go assigns narrow, though `unicode.Scripts`
+has scripts: they are of the Go's version, and would give a character of a later version no script
+on a Go older than that, where the other ports give the script of 18.0. Rust's standard library
 answers none, and its port is its own host.
 
 ## Ones that change no answer
@@ -231,7 +234,8 @@ answers none, and its port is its own host.
   comparison asks neither.
 - **A caller's error.** The platform's own exception: `IllegalArgumentException`,
   `NullPointerException` or `IndexOutOfBoundsException` in the Java, `RangeError` in the TypeScript.
-  The Rust panics, where an index is no character's start.
+  The Rust panics, where an index is no character's start, and the Go panics at an index outside the
+  text, as indexing a string does.
 - **The words of a message.** A violation's `rule`, `index` and `codePoint` are compared; its
   message is each port's, and the TypeScript's says which Unicode version the host carries. In the
   Rust no `Display` and no `Debug` of a refusal shows a character of the text: the `value` and the
