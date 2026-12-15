@@ -58,14 +58,15 @@ spelled as its ecosystem spells one, and claims no alignment with the other port
 joins at the current project version, once the comparison passes. The comparison at project
 version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
 
-The project version is 1.0.1, released by the Java and the TypeScript. The Python and the Rust
-have released nothing.
+The project version is 1.0.1, released by the Java and the TypeScript. The Python, the Go and the
+Rust have released nothing.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
 | Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | Text as a `CharSequence`, and a range of it |
 | TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
 | Python     | nothing                                                     | a first implementation          |
+| Go         | nothing                                                     | a first implementation          |
 | Rust       | nothing                                                     | a first implementation          |
 
 This table is the record of what is released, and is changed with each release.
@@ -83,7 +84,13 @@ which is not released, answers as the Java at `beea8fb` and the TypeScript at `6
 every code point and 19,074 texts, on those runtimes of 18.0, but for what it cannot ask of a lone
 surrogate and the difference of `Script_Extensions` that the TypeScript has:
 [`docs/differences.md`](docs/differences.md) gives each a rule. Its tables are of 18.0, so it is
-compared on no other version. [`conformance/README.md`](conformance/README.md) says what is asked
+compared on no other version. The Go at commit `7784ab3` and the Python at `82e35a9`, neither
+released, were compared with the Java at `beea8fb` and the TypeScript at `651260f` over the same
+corpus: the Go on a host of 17.0 with Java 26, Node 26.14.0 and Python 3.15, and the Python on hosts
+of 16.0 and of 17.0. They answer alike but for the differences
+[`docs/differences.md`](docs/differences.md) gives a rule: the halves of a pair that come together
+in either, a greatest length of 0 in the Go, and `Script_Extensions` under a forced version.
+[`conformance/README.md`](conformance/README.md) says what is asked
 and how to run it.
 
 ## No port is the reference
@@ -101,13 +108,19 @@ say who is wrong.
   carries, which changes UTS #39's tables and the rules that changed with the version.
 - **A property the host answers is asked of the host.** A table is carried only for what the host
   does not answer, or answers for another version. A table of a newer version than the host's
-  answers nothing for a character the host does not assign.
+  answers nothing for a character the host does not assign. The Go's `Script` is the one case of a
+  host that answers and is not asked: `unicode.Scripts` is of the Go's version, and gives a
+  character of a later one no script, so the port answers from its own table of 18.0, narrowed by
+  the characters the Go assigns ([`docs/adding-a-port.md`](docs/adding-a-port.md)).
 - **No policy.** The caller chooses the profile, the level and the form; a port answers what that
   choice admits. The words of a refusal a format shows its users are the format's.
 - **Input that is data never throws**, and where a rule cannot hold the answer is the refusing
   one. A caller's error — a value that is none of its type's, an index outside the text — throws at
-  entry, with the platform's own exception. The parser's `parse` is the one way in that throws for
-  its text, and has three beside it that do not.
+  entry, with the platform's own exception. Go and Rust panic at an index outside the text; a
+  parser's options that make none are an error there too. In a language that raises, the parser's `parse` is the one way in that throws for its text, and has
+  three beside it that do not. In Go and Rust a parser has one way in, which answers the refusal as
+  a value: an `error` in Go, with `Valid` beside it, and a `Result` in Rust
+  ([`docs/parser.md`](docs/parser.md)).
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
   form is refused, so the name stored is the name compared. A parser of identifiers is the one
   exception: a caller makes one to have the text normalized, and is answered the name to store. The

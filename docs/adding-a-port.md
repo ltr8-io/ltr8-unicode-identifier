@@ -23,10 +23,12 @@ do not answer is an issue here, and is answered here for every port.
    carried here.
 4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
    bytes of the text's UTF-8 in every port, whatever its strings hold.
-5. **How it refuses.** Only a parser refuses a text, with a typed error that carries the rule, the
-   index and the value, or the length that refused it. A language that raises has a typed exception,
-   and one that does not returns the error: a `Result` in Rust, an `error` in Go. The message is the
-   port's own.
+5. **How it refuses.** Only a parser refuses a text, with a typed error that carries the rule and
+   the index, and the value or the length that refused it where the port may hold the text: the Go
+   and the Python hold none, and whether any port may is the owner's to decide
+   ([`differences.md`](differences.md)). A language that raises has a typed exception, and one that
+   does not returns the error: a `Result` in Rust, an `error` in Go. The message is the port's
+   own.
 6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
 7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
@@ -46,7 +48,7 @@ do not answer is an issue here, and is answered here for every port.
 | NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm`, and the port's own where `norm` [cuts a run](#a-long-run-of-marks-in-go): past 30 marks, and past 30 characters of class 0 that compose backward | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
 | `NFKC_Casefold` | from `str.casefold` and NFKC, or a table | from `cases.Fold`, which is wrong for 172 Cherokee letters, or a table | a table |
 | `Default_Ignorable_Code_Point` | a table | from `unicode`'s tables | a table |
-| Script | a table | a table of 18.0, narrowed by the characters the Go assigns, since `unicode.Scripts` is of the Go's version and would give a character of 17.0 no script on 1.26 | a table |
+| Script | a table | a table of 18.0, narrowed by the characters the Go assigns: the one property the host answers that the port does not ask of it, since `unicode.Scripts` is of the Go's version and would give a character of 17.0 no script on 1.26 | a table |
 | `White_Space`, `Pattern_White_Space` | a table | `unicode`'s tables | a table |
 | Joining types, virama, vowel signs | a table; `unicodedata.combining` for a virama | a table | a table |
 | `Script_Extensions`, UTS #39 | a table of each version | a table of each version | a table of each version |
