@@ -167,6 +167,27 @@ const ZERO_GREATEST = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.
   .map((row, index) => (row.maxLength === 0 && !(row.minLength < 0) ? index : -1))
   .filter((index) => index >= 0);
 
+/** The ports whose strings are UTF-8, and hold a lone surrogate as the three bytes UTF-8 would give it. */
+const UTF8_STRINGS = ['go', 'rust'];
+
+/**
+ * The rows of `lengths.json` that hold lone surrogates after `a` and are counted in UTF-8 octets by the drivers of
+ * the ports of UTF-8 strings: what each of the two kinds of port answers. A lone surrogate counts three maximal
+ * subparts there, and one in the others.
+ */
+const SURROGATE_ROWS = new Map([
+  [146, { octets: 'MAX_LENGTH', code: 'NOT_IDENTIFIER_CHARACTER@2' }],
+  [147, { octets: 'NOT_IDENTIFIER_CHARACTER@1', code: 'MIN_LENGTH' }],
+  [150, { octets: 'MAX_LENGTH', code: 'NOT_IDENTIFIER_CHARACTER@2' }],
+  [151, { octets: 'NOT_IDENTIFIER_CHARACTER@1', code: 'MIN_LENGTH' }],
+]);
+
+/** A line of `parser` for a row of `lengths.json` that is refused for one reason, by the row and the reason. */
+const refusedLine = (row, reason) => `length ${row} ${reason} | - | 0 | ${reason} | `;
+
+/** Whether a pair is a port of UTF-8 strings and one that is not. */
+const utf8Pair = (pair) => pair.filter((port) => UTF8_STRINGS.includes(port)).length === 1;
+
 /**
  * The differences that are deliberate. `texts(pair, a, b)` and `parser(pair, a, b)` say whether a line's difference
  * is this rule's, and `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
@@ -201,6 +222,24 @@ const RULES = [
         return runs;
       });
       return rust.join('\n') === split.join('\n');
+    },
+  },
+  {
+    name: 'lone-surrogates-counted-in-utf-8-in-go-and-rust',
+    entry: 'A lone surrogate counted in UTF-8, in Go and Rust',
+    // A Go or a Rust string holds no lone surrogate, and its driver gives one as the three bytes UTF-8 would give it,
+    // each a maximal subpart that counts one. Of the rows of `lengths.json` that hold lone surrogates after `a`, four
+    // stand where three and one differ: 146 and 150, a length refused in the Go or the Rust and the surrogate in the
+    // other; 147 and 151, the surrogate refused and a least length. Those four lines differ so, and no other.
+    required(pair) {
+      return utf8Pair(pair) && !lacksParser(pair) ? { parser: [...SURROGATE_ROWS.keys()].map(String) } : {};
+    },
+    parser(pair, a, b) {
+      if (!utf8Pair(pair)) return false;
+      const [octets, code] = UTF8_STRINGS.includes(pair[0]) ? [a, b] : [b, a];
+      const key = /^length (\d+) /.exec(octets);
+      const row = key === null ? undefined : SURROGATE_ROWS.get(Number(key[1]));
+      return row !== undefined && octets === refusedLine(key[1], row.octets) && code === refusedLine(key[1], row.code);
     },
   },
   {
