@@ -347,7 +347,7 @@ no character, are refused before there is a value.
 This declaration departs from the contract's rule, that a refusal holds nothing of the input and
 that its index counts in the caller's own text (Judging a case): the value is made of the input, and
 the index into it is not the caller's. The cases keep it until they change, and no case is changed
-here. The move of this library onto ltr8-unicode-units, removes the value, and the cases change with
+here. The move of this library onto ltr8-unicode-units removes the value, and the cases change with
 the ports.
 
 ## The value

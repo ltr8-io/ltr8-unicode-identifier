@@ -217,7 +217,7 @@ answers none, and its port is its own host.
   holds a character. A `Violation` holds the one character it is of, as every port's does, and its
   `repr` leaves it out. The other ports' refusals have a `value`, which departs from the rule that a
   refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
-  rule holds the Python until he does, and the driver makes the form of the text again where the
+  rule holds the Python until then, and the driver makes the form of the text again where the
   index is into it, as the Go's does.
 - **`Bidi_Class` and `General_Category`, in Python.** `unicodedata` answers both, so the Python has
   no name for either, and asks its host, as the Go cannot ([above](#ones-that-change-no-answer)).
