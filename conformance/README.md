@@ -98,7 +98,10 @@ being UTF-16 code units in hex with a `.` between two. They stand at each edge o
 bytes of UTF-8 counted it, which a limit counted when they were written, in ASCII and in characters
 of two, three and four bytes, and one byte past it; in code points, which a limit counts, those of
 ASCII are at the edge and the rest within it. Some options make no parser. A row is added at the
-end. The ports have one answer for each: a port that counted its own units would differ.
+end. The ports have one answer for each but four, 146, 147, 150 and 151, which hold a lone surrogate
+after `a` and which the Go and the Rust count in UTF-8
+([`docs/differences.md`](../docs/differences.md), A lone surrogate counted in UTF-8, in Go and
+Rust): a port that counted its own units would differ in more.
 
 ### A port without a parser
 
@@ -169,6 +172,11 @@ each text it writes and each index.
   and the next for `confusable`, and of a list of names one of which holds one. Over U+D800 to
   U+DFFF the value of every property is `unasked`. The comparison allows that of the Rust there and
   nowhere else ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+- The Go's and the Rust's drivers give a lone surrogate of a row of `lengths.json` as those three
+  bytes, which a limit counts as three code points where the other ports count one. Four rows have
+  two answers by it, and the comparison allows exactly those, and requires them to differ
+  ([`docs/differences.md`](../docs/differences.md), A lone surrogate counted in UTF-8, in Go and
+  Rust).
 - A parser's joiners are judged on the value it read, or on the text where it refused one with no
   value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
   since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
