@@ -22,8 +22,8 @@ levels among them, answers as it did and has no limit on a length.
 | Option      | Admits                                              | Default                 |
 | ----------- | --------------------------------------------------- | ----------------------- |
 | `profile`   | a coherent profile, whose `normalization` is the form | none: a caller gives it |
-| `minLength` | a text of at least this many bytes of UTF-8, 0 or more | 0, which is every length |
-| `maxLength` | a text of at most this many bytes of UTF-8, 1 to 2,048 | 256                     |
+| `minLength` | a text of at least this many code points, 0 or more | 0, which is every length |
+| `maxLength` | a text of at most this many code points, 1 to 2,048 | 256                     |
 
 The options make no parser where the profile is not coherent, where `minLength` is below 0, where
 `maxLength` is below 1 or above 2,048, or where `minLength` is above `maxLength`, set or by default:
@@ -85,7 +85,7 @@ about what it holds: `1` under a `minLength` of 2 is refused for its length.
 A syntax error carries a rule of the ones a `Violation` names, so that a caller has one list. A
 parser gives those six and no other. `NOT_NORMALIZED` cannot arise, the value of a well-formed text
 being in the form. The words of a message are each port's, and one of a length says that it is in
-UTF-8 bytes.
+code points.
 
 ### A lone surrogate
 
@@ -108,7 +108,8 @@ anybody wrote.
   random texts.
 - **A port whose text is bytes** refuses the first byte that is part of no UTF-8 character, by the
   same two rules, at that byte's index. A lone surrogate has no UTF-8, so the bytes that would be
-  one are refused so. Their length is the bytes there are.
+  one are refused so. Their length is the code points UTF-8 decodes them to, each maximal subpart
+  of a sequence that is no UTF-8 one.
 - **A port whose strings hold neither has nothing to do.**
 
 `violation`, `isNormalized` and the forms judge a lone surrogate as they did.
@@ -172,61 +173,67 @@ A lone surrogate is refused before there is a value, and its index is always int
 
 ## What a length counts
 
-**A length is the text's in UTF-8, in bytes, in every language**, so that every port refuses the
-same texts. A code point counts one byte to U+007F, two to U+07FF, three to U+FFFF and four after
-that. A lone surrogate, which has no UTF-8, counts three, and no character is replaced to be
-counted. In a range the length is the range's, and the half of a pair that the range cuts is a lone
-one.
+**A length is the text's in code points, in every language**, so that every port refuses the same
+texts. A lone surrogate counts one, and no character is replaced to be counted. In a range the
+length is the range's, and the half of a pair that the range cuts is a lone one. A port whose text
+is bytes counts one for each whole character and one for each maximal subpart of a sequence that is
+no UTF-8 (Unicode section 3.9), the one U+FFFD a decoder puts in its place. Every limit that is the
+library's own counts code points; no standard states this one in bytes.
 
-It is of the text as it is given, before it is normalized. `e` and U+0301 are three bytes, though a
-profile in NFC makes one character of two bytes of them. An index is in the unit of the port's
-strings, and not in bytes.
+It is of the text as it is given, before it is normalized. `e` and U+0301 are two code points,
+though a profile in NFC makes one of them. An index is in the unit of the port's strings, and not
+in code points.
 
-A port whose strings are not UTF-8 counts only where it has to. `n` UTF-16 code units are from `n`
-to `3n` bytes, so each unit is counted as one and has at most two more. A port asks two questions,
-`minLength` first: whether the text is shorter than the one, and whether it is longer than the
-other. Each stops as soon as the characters left can change nothing either way, and so reads no
-character of most texts, nor of one whose `n` is past `maxLength`.
+A port counts only where it has to. `n` UTF-16 code units are from `n / 2` to `n` code points, and
+`n` bytes of UTF-8 from `n / 4` to `n`, so the length in the port's own units settles most texts
+with none of them read. A port asks two questions, `minLength` first: whether the text is shorter
+than the one, and whether it is longer than the other. Each reads only where the units leave it
+open, and stops as soon as what is left can change nothing either way: a limit of `n` code points
+reads at most `2n` UTF-16 units or `4n` bytes.
 
 ## How long a value can be
 
 A value may be longer or shorter than its text. A profile in `NFKC_CASEFOLD` makes nothing of 128
 soft hyphens, which is `EMPTY`. The value has no limit of its own, and a bound that follows from the
-text's. A form makes of a text at most, in bytes of UTF-8:
+text's. A form makes of a text at most, in code points:
 
 | Form | Times as long | Of 256 | Of 2,048 |
 | ---- | ------------- | ------ | -------- |
 | `NONE`, `ASCII_CASEFOLD` | 1 | 256 | 2,048 |
-| `NFC`, `NFD` | 3 | 768 | 6,144 |
-| `NFKC`, `NFKD`, `NFKC_CASEFOLD` | 11 | 2,816 | 22,528 |
+| `NFC` | 3 | 768 | 6,144 |
+| `NFD` | 4 | 1,024 | 8,192 |
+| `NFKC`, `NFKD`, `NFKC_CASEFOLD` | 18 | 4,608 | 36,864 |
 
-U+FDFA sets the last: three bytes that become 18 characters of 33 bytes. In UTF-16 code units a
-value has at most six for each byte of its text, 1,536 of 256 and 12,288 of 2,048.
+U+FB2C sets the first of them, U+1F82 the second and U+FDFA the last: one code point that becomes
+18. In UTF-16 code units a value has at most 18 for each code point of its text, 4,608 of 256 and
+36,864 of 2,048.
 
-Those are measured over every code point on hosts of Unicode 15.0 to 18.0, and over a million random
-texts on each. The Unicode Standard's stability policy does not fix them, so a caller who must bound
-what it stores checks the value's length. A value longer than `maxLength` is refused by the same
-parser if it is read again.
+Those are measured over every code point on hosts of Unicode 15.0, 16.0, 17.0 and 18.0, and over a
+million random texts on each. The Unicode Standard's stability policy does not fix them, so a caller
+who must bound what it stores checks the value's length. A value longer than `maxLength` is refused
+by the same parser if it is read again.
 
 ## Why 2,048
 
 An upper bound is one a port keeps with no code written for it. The slowest text found of each kind,
-of each length in bytes, was read by each port's parser.
+of each length, was read by each port's parser: the Java's of 256 and 2,048 code points, and the
+TypeScript's of 256 and 2,048 bytes, the unit its limits counted when it was measured.
 
-| Text | Java, 256 | Java, 2,048 | TypeScript, 256 | TypeScript, 2,048 |
-| ---- | --------- | ----------- | --------------- | ----------------- |
-| letters of ASCII | 0.005 ms | 0.03 ms | 0.003 ms | 0.03 ms |
-| U+FDFA, 11 times as long in NFKC | 0.2 ms | 1.6 ms | 0.3 ms | 2.5 ms |
-| one letter, then marks to be put in order | 0.05 ms | 1.0 ms | 0.05 ms | 0.8 ms |
-| a joiner between two runs of marks | 0.01 ms | 0.1 ms | 0.03 ms | 0.2 ms |
-| halves of pairs with a joiner between, refused | 0.01 ms | 0.09 ms | 0.02 ms | 0.2 ms |
+| Text | Java, 256 | Java, 2,048 | TypeScript, 256 bytes | TypeScript, 2,048 bytes |
+| ---- | --------- | ----------- | --------------------- | ----------------------- |
+| letters of ASCII | 0.009 ms | 0.02 ms | 0.003 ms | 0.03 ms |
+| U+FDFA, 18 times as long in NFKC | 0.4 ms | 3.5 ms | 0.3 ms | 2.5 ms |
+| one letter, then marks to be put in order | 0.2 ms | 2.4 ms | 0.05 ms | 0.8 ms |
+| a joiner between two runs of marks | 0.1 ms | 1.5 ms | 0.03 ms | 0.2 ms |
+| halves of pairs with a joiner between, refused | 0.1 ms | 0.4 ms | 0.02 ms | 0.2 ms |
 
-Each is the best of 200 reads, under the slowest of five forms, on Java 25 and Node 24.3.0. The two
-checks of a length read a text of 2,048 in at most 0.002 ms in the Java and 0.005 ms in the
-TypeScript. The marks grow faster than the text, the host's sort of them being quadratic, and are
-still within the cost of U+FDFA at 2,048. `violation` and `isNormalized` make the same sort and have
-no limit, so they carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that
-alternate take either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+Each is the best of 200 reads, under the slowest of the forms, on Java 25 and Node 24.3.0. The two
+checks of a length read a text of 2,048 code points in at most 0.002 ms in the Java, and of 2,048
+bytes in 0.005 ms in the TypeScript. The marks grow faster than the text, the host's sort of them
+being quadratic, and are still within the cost of U+FDFA at 2,048. `violation` and `isNormalized`
+make the same sort and have no limit, so they carry that cost on a long untrusted text: 131,073
+UTF-16 units of marks that alternate take either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s
+on Node 24.3.0.
 
 ## What a parser does not do
 

@@ -166,9 +166,11 @@ unless this README says otherwise for the format. Most texts are ASCII, where ev
 length an option states of the value counts the value's own unit, which this README names for the
 option.
 
-A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
-surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
-the length is their number.
+A length an option states of the text counts its code points too, in every port. A lone surrogate
+counts one, and so does a surrogate pair. Where the input is `octets`, each well-formed character of
+their UTF-8 counts one, and so does each maximal subpart of an ill-formed sequence (the Unicode
+Standard, section 3.9), the one U+FFFD a decoder puts in its place: `E2 82` is one, and `ED A0 80`,
+the octets of an encoded surrogate, three.
 
 ## Judging a case
 
@@ -224,7 +226,8 @@ case:
 
 What a read's refusal carries, by this contract, is its reason and its index, or its constraint, and
 the value of a format whose refusals carry one. Its message, the text it quotes, any other value it
-refused and its cause are each port's own, and no case states them. Raising anything else, a refusal
+refused and its cause are each port's own, and no case states them, but for a rule of them that
+this README states outside this contract, which every port keeps. Raising anything else, a refusal
 of another type or reason, or any abnormal end, fails the case. A case passes when all of this
 holds. Where this README allows a port another answer, a rule that names the port's entry in the
 hub's `docs/differences.md` and allows that and nothing wider, a reader holds the port to the rule.
@@ -304,7 +307,7 @@ parser of the default profile and the default lengths.
 
 A text is judged in this order, and refused for the first that refuses it:
 
-1. Its length in octets of its UTF-8, against `min_length` and then `max_length`.
+1. Its length in code points, against `min_length` and then `max_length`.
 2. A lone surrogate, or in octets the first that is part of no UTF-8 character, whatever the profile
    and its form would make of the text. The characters of UTF-8 are RFC 3629 section 4's
    `UTF8-octets`, so an overlong form, a surrogate's three octets, a value beyond U+10FFFF and a
@@ -351,11 +354,13 @@ code points, so that its own language's comparison of strings folds nothing.
 | `medial` | a text, whose characters are the medial ones | none |
 | `exclude` | a text, whose characters are taken out of Start and Continue | none |
 | `normalization` | `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` or `ASCII_CASEFOLD` | `NFC` |
-| `min_length` | an integer: octets of the text's UTF-8 | 0 |
+| `min_length` | an integer: code points of the text | 0 |
 | `max_length` | the same | 256 |
 
 `min_length` and `max_length` are constraints on the text: it is refused for either whether or not
-it is an identifier. A lone surrogate counts three octets.
+it is an identifier. A lone surrogate counts one code point. Octets count one for each whole
+character and one for each maximal subpart of a sequence that is no UTF-8: `E2 82`, a character cut
+short, is one, and `C0 80` two.
 
 A parser is not made, and the case is `{"options": true}`, where:
 
@@ -435,7 +440,7 @@ lacks it nowhere.
 
 | Family | Cases | What it aims at | Answers from |
 |---|---:|---|---|
-| [`choice-lengths`](choice-lengths.json) | 90 | A text's length in octets of its UTF-8 at each edge of the default, of the greatest and of lengths between, in characters of one octet to four | `docs/parser.md`, What a length counts |
+| [`choice-lengths`](choice-lengths.json) | 90 | A text's length in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four | `docs/parser.md`, What a length counts |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |

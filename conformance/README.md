@@ -94,10 +94,11 @@ writes it and is the source: a text is added there, at the end, since a text's n
 `lengths.json` is 163 rows about a parser's lengths, written by hand, one object a line: the number
 of a profile in the drivers' list, the `minLength` and `maxLength` the parser is made with, each
 absent where the parser takes its default, and a text as runs of `<units>*<how many>`, `<units>`
-being UTF-16 code units in hex with a `.` between two. They stand at each edge of each limit, in
-ASCII and in characters of two, three and four bytes of UTF-8, and one byte past it, and some
-options make no parser. A row is added at the end. The ports have one answer for each: a port that
-counted its own units would differ.
+being UTF-16 code units in hex with a `.` between two. They stand at each edge of each limit as
+bytes of UTF-8 counted it, which a limit counted when they were written, in ASCII and in characters
+of two, three and four bytes, and one byte past it; in code points, which a limit counts, those of
+ASCII are at the edge and the rest within it. Some options make no parser. A row is added at the
+end. The ports have one answer for each: a port that counted its own units would differ.
 
 ### A port without a parser
 

@@ -568,32 +568,32 @@ def not_joiners(w: Writer) -> None:
 def lengths(w: Writer) -> None:
     w.family(
         "choice-lengths",
-        "A text's length in octets of its UTF-8 at each edge of the default, of the greatest and"
-        " of lengths between, in characters of one octet to four.",
+        "A text's length in code points at each edge of the default, of the greatest and of"
+        " lengths between, in characters of one octet of UTF-8 to four.",
     )
-    # A letter of each size: one octet, two, three and four.
+    # A letter of each size in UTF-8: one octet, two, three and four. Each counts one code point.
     letters = {1: "a", 2: "\u0436", 3: "\u4e00", 4: "\U00020000"}
     w.reads("default", ("a" * n for n in (255, 256, 257, 2048, 2049)))
     for size, letter in letters.items():
         if size == 1:
             continue
         most = 256 // size
-        w.read(f"default-{size}", letter * most + "a" * (256 - most * size))
-        w.read(f"default-{size}", letter * most + "a" * (257 - most * size))
-        w.read(f"default-{size}", letter * (most + 1))
+        w.read(f"default-{size}", letter * most + "a" * (256 - most))
+        w.read(f"default-{size}", letter * most + "a" * (257 - most))
+        w.read(f"default-{size}", letter * 257)
     for greatest in (1, 2, 3, 4, 5, 255, 257, 1024, 2047, 2048):
         w.read(f"greatest-{greatest}", "a" * greatest, max_length=greatest)
         w.read(f"greatest-{greatest}", "a" * (greatest + 1), max_length=greatest)
     for size, letter in letters.items():
         if size == 1:
             continue
-        w.read(f"one-of-{size}", letter, max_length=size)
-        w.read(f"one-of-{size}", letter, max_length=size - 1)
-        w.read(f"one-of-{size}", letter, min_length=size)
-        w.read(f"one-of-{size}", letter, min_length=size + 1)
+        w.read(f"one-of-{size}", letter * size, max_length=size)
+        w.read(f"one-of-{size}", letter * size, max_length=size - 1)
+        w.read(f"one-of-{size}", letter * size, min_length=size)
+        w.read(f"one-of-{size}", letter * size, min_length=size + 1)
         most = 2048 // size
-        w.read(f"upper-{size}", letter * most + "a" * (2048 - most * size), max_length=2048)
-        w.read(f"upper-{size}", letter * most + "a" * (2049 - most * size), max_length=2048)
+        w.read(f"upper-{size}", letter * most + "a" * (2048 - most), max_length=2048)
+        w.read(f"upper-{size}", letter * most + "a" * (2049 - most), max_length=2048)
     w.reads("least", ("", "a", "ab", "abc"), min_length=2)
     w.read("least-of-none", "", min_length=0)
     w.read("least-of-one", "", min_length=1)
@@ -605,22 +605,22 @@ def lengths(w: Writer) -> None:
     w.reads("before-the-text", ("1", "12", "1234", "!!!!"), min_length=2, max_length=3)
     w.reads("before-the-text-default", ("1" * 256, "1" * 257, "a" * 255 + "!", "a" * 256 + "!"))
     # It is of the text, and not of the value that its form makes.
-    w.reads("not-the-value", ("e\u0301" * 85, "e\u0301" * 86))
-    w.reads("not-the-value-longer", ("\u3316" * 85, "\u3316" * 86), normalization="NFKC")
+    w.reads("not-the-value", ("e\u0301" * 128, "e\u0301" * 129))
+    w.reads("not-the-value-longer", ("\u3316" * 256, "\u3316" * 257), normalization="NFKC")
     w.reads(
         "not-the-value-shorter",
-        ("a" + "\u00ad" * 127, "a" + "\u00ad" * 128),
+        ("a" + "\u00ad" * 255, "a" + "\u00ad" * 256),
         normalization=CASEFOLD,
     )
-    w.read("not-the-value-small", "e\u0301", max_length=2)
-    w.read("not-the-value-small", "e\u0301", min_length=3)
-    w.read("not-the-value-grown", "\u00e9", max_length=2, normalization="NFD")
-    w.read("not-the-value-grown", "\ufdfa", max_length=3, normalization="NFKC")
-    w.read("not-the-value-emptied", "\u00ad", min_length=2, normalization=CASEFOLD)
+    w.read("not-the-value-small", "e\u0301", max_length=1)
+    w.read("not-the-value-small", "e\u0301", min_length=2)
+    w.read("not-the-value-grown", "\u00e9", max_length=1, normalization="NFD")
+    w.read("not-the-value-grown", "\ufdfa", max_length=1, normalization="NFKC")
+    w.read("not-the-value-emptied", "\u00ad", min_length=1, normalization=CASEFOLD)
     w.reads("marks", ("q" + "\u0316" * 30,))
-    # Each octet that begins a character is counted, with those that follow it.
+    # A character that each octet begins is counted one, whatever octets follow it.
     every = "a" + LEADS + LEADS_ADDED
-    for n in (len(every.encode()), len(every.encode()) - 1):
+    for n in (len(every), len(every) - 1):
         w.read("lead", every, continue_add=LEADS_ADDED, normalization="NONE", max_length=n)
 
 
@@ -654,12 +654,12 @@ def surrogates(w: Writer) -> None:
     w.read("added", "a" + high, continue_add=high)
     w.read("added", f"a{high}b", medial=high)
     w.read("excluded", "a" + high, exclude=high)
-    # One counts three octets, and the length is judged first.
-    w.read("length", high, max_length=3)
-    w.read("length", high, max_length=2)
-    w.read("length", high, min_length=4)
-    w.read("length", "a" + low * 85)
-    w.read("length", "ab" + low * 85)
+    # One counts one code point, and the length is judged first.
+    w.read("length", high, max_length=1)
+    w.read("length", high * 2, max_length=1)
+    w.read("length", high, min_length=2)
+    w.read("length", "a" + low * 255)
+    w.read("length", "ab" + low * 255)
 
 
 def octets(w: Writer) -> None:
@@ -712,15 +712,16 @@ def octets(w: Writer) -> None:
     for form in judge.FORMS:
         if form != "NFC":
             w.octets("each-form", b"A" + e + b"\xbf", normalization=form)
-    # One that continues nothing is counted as any octet is, and an index counts each.
+    # A length counts one for each whole character and one for each maximal subpart of a sequence
+    # that is no UTF-8, the one U+FFFD a decoder puts in its place; an index counts octets.
     for least, most in ((4, 4), (5, 5), (3, 3), (3, 4)):
-        w.octets("length", b"a" + e + b"\xbf", min_length=least, max_length=most)
+        w.octets("length", b"a" + e + b"\xbf" * 2, min_length=least, max_length=most)
         w.octets("length", b"\xbf" * 4, min_length=least, max_length=most)
     for n in (256, 257):
         w.octets("length", b"a" * (n - 1) + b"\xbf")
         w.octets("length", b"\xbf" * n)
-        w.octets("length", b"a" * (n % 2) + e * 127 + b"a\xbf")
-        w.octets("length", b"a" * (n - 4) + b"\xf0\x9f\x98\xff")
+        w.octets("length", b"a" * (n % 2) + e * 254 + b"a\xbf")
+        w.octets("length", b"a" * (n - 2) + b"\xf0\x9f\x98\xff")
     # An octet that begins a character, and one just below or just above those that may come second,
     # by Table 3-7: the two alone, and with the octets that would finish the character.
     for lead in range(0xC2, 0xF5):
@@ -816,7 +817,7 @@ def sampled(w: Writer) -> None:
     ]  # fmt: skip
     kinds = [
         {}, DOTTED, ASCII_ONLY, BY_ID, SPACED, {"start_add": "_$", "continue_add": "$"},
-        {"medial": ".", "exclude": "_1"}, {"max_length": 12}, {"min_length": 4},
+        {"medial": ".", "exclude": "_1"}, {"max_length": 5}, {"min_length": 2},
     ]  # fmt: skip
     made = 0
     while made < 60:
