@@ -18,7 +18,7 @@ do not answer is an issue here, and is answered here for every port.
    platform gives, and for which Unicode version, and how a program tells that version. That list
    decides what the port carries: a table only for what the host does not answer, or answers for
    another version. It is the port's first design decision and goes in its `CLAUDE.md`.
-   [The three next](#python-go-and-rust) have theirs below.
+   [The three next](#python-go-and-rust) have theirs below, the Go's and the Rust's as written.
 3. **The oldest runtime** is the oldest whose character data is at least 15.0, the oldest version
    carried here.
 4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
@@ -29,7 +29,7 @@ do not answer is an issue here, and is answered here for every port.
    port's own.
 6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
-   Python and Go have a proposed column, which the writer may change.
+   Python has a proposed column, which the writer may change. The Go's and the Rust's are written.
 7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## Python, Go and Rust
@@ -40,7 +40,7 @@ do not answer is an issue here, and is answered here for every port.
 | Unicode of each release | 3.12: 15.0, 3.13: 15.1, 3.14: 16.0, 3.15: 17.0 | 1.26: 15.0, 1.27: 17.0 | the port's own tables', 18.0, on every compiler |
 | How a program tells it | `unicodedata.unidata_version` | `unicode.Version` | it is the port's constant |
 | On a version not carried | one warning, through `warnings` | nothing is printed: the `Unicode` says which version it is of | cannot be |
-| `XID_Start`, `XID_Continue` | `str.isidentifier`, of the character and of `a` and the character; `_` is not `XID_Start` | from `ID_Start` and `ID_Continue`, and NFKC | a table |
+| `XID_Start`, `XID_Continue` | `str.isidentifier`, of the character and of `a` and the character; `_` is not `XID_Start` | from `ID_Start` and `ID_Continue`, less a generated table of what UAX #31 takes out | a table |
 | `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties, less on 3.12 the four characters that [`answers.md`](answers.md) names, which `Other_ID_Continue` gained at 15.1 | the same, from `unicode`'s tables | a table |
 | `General_Category` | `unicodedata.category` | `unicode`'s tables | a table, which the port answers from |
 | `Bidi_Class` | not asked: `unicodedata` has it | a table, which the port answers from: `unicode` has none | a table, which the port answers from |

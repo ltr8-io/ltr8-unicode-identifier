@@ -34,20 +34,24 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | ---------- | --------------------------------------- | ---------------------------- |
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
+| Go         | the `go` on the path, and `GOTOOLCHAIN` | `GO_PORT`, or the sibling directory |
 | Rust       | the port's own tables, of 18.0, built by the `cargo` on the path | `RUST_PORT`, or the sibling directory |
 
-No other port exists. What the driver of each of the two next would do, and the hosts there are to
-compare it with:
+A Go of 1.26 carries Unicode 15.0 and one of 1.27 carries 17.0, and the forms of
+`golang.org/x/text` that the port builds with are of the same version. No Go carries 15.1, 16.0 or
+18.0 yet.
+
+No other port exists. What the driver of the one next would do, and the hosts there are to compare
+it with:
 
 | Port   | Its host                              | Where the port is | 15.0 | 15.1 | 16.0 | 17.0 | 18.0 |
 | ------ | ------------------------------------- | ----------------- | ---- | ---- | ---- | ---- | ---- |
 | Python | `PYTHON`, or the `python3` on the path | `PYTHON_PORT`    | 3.12 | 3.13 | 3.14 | 3.15 | none |
-| Go     | the `go` on the path, and `GOTOOLCHAIN` | `GO_PORT`       | 1.26 | none | none | 1.27 | none |
 
 A run with no port named takes every driver there is, and ends `2` where their hosts differ. The
 Rust's driver is of 18.0 alone, whatever the compiler, so a run on any other version names its
-ports: `conformance/run.sh java typescript`. The Rust's is built in the port's `target/`, and
-nothing is written here.
+ports: `conformance/run.sh java typescript go`. The Rust's is built in the port's `target/`, and the
+Go's in a directory of its own under the temporary directory, so that nothing is written here.
 
 Java 21 carries Unicode 15.0, as Node 20.8.1 does; Java 23 carries 15.1, as Node 21.7.3 does; Java
 24 and 25 carry 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0 and 26.14.0
@@ -146,10 +150,15 @@ each text it writes and each index.
 - `ends` and `joiner` have an answer for every UTF-16 index. One between the halves of a pair is of
   no character of the port's, and a driver writes what a port in UTF-16 answers of it: that index
   itself in `ends`, no identifier starting there, and `0` in `joiner`.
-- A lone surrogate is a character of a Python `str`. A Go driver makes it the three bytes that UTF-8
-  would give it, `ED A0 80` for U+D800, and reads those three as the surrogate again in what the
-  port answers. Where a violation of the Go is at them, the driver writes the surrogate as its code
-  point.
+- A lone surrogate is a character of a Python `str`. The Go's driver makes it the three bytes that
+  UTF-8 would give it, `ED A0 80` for U+D800, and reads those three as the surrogate again in what
+  the port answers. Where a violation of the Go is at them, the driver writes the surrogate as its
+  code point. Where a form or a skeleton takes out what stood between the halves of a pair, the Go
+  leaves them as two, six bytes, where a port in UTF-16 meets a pair. It is of one text of the
+  corpus ([`docs/differences.md`](../docs/differences.md), Halves of a pair that come together).
+- A refusal of the Go's holds a rule, an index and whether the index is into the text in the
+  profile's form, and no text. Where it is, the driver makes the form of the text again, writes it
+  after the rule and the index, and writes the index in UTF-16 units of it.
 - The Rust's driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing
   else of such a text, nor of the code points U+D800 to U+DFFF. So it writes
   `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of
@@ -161,6 +170,10 @@ each text it writes and each index.
   value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
   since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
   so the answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
+- A row of `lengths.json` whose greatest length is 0 makes no parser in the Java, the TypeScript and
+  the Rust, and the Go's driver writes what the parser of the default, 256, answers of it: a `0` in
+  the Go's `ParserOptions` is no option set ([`docs/differences.md`](../docs/differences.md), A
+  greatest length of 0, in Go).
 - A row of `lengths.json` gives lengths as 32-bit integers. Where the type of the port's option
   cannot hold one, as a negative in an unsigned type, no parser can be made, and the driver writes
   `no parser`.

@@ -145,6 +145,21 @@ function askedOf(number, question) {
   return Array.from({ length: Number(collision[1]) }, (_, k) => (number + k * 3) % TEXTS.length);
 }
 
+/** A text from the lone surrogate to the lone one that ends it, with ignorables between: halves that may come together. */
+const HALVES_OF_A_PAIR = /^[\ud800-\udbff]\p{Default_Ignorable_Code_Point}+[\udc00-\udfff]$/u;
+
+/** The UTF-16 code units of a text in hex, as the drivers write them. */
+const unitsOf = (text) =>
+  text === '' ? '-' : Array.from({ length: text.length }, (_, i) => text.charCodeAt(i).toString(16)).join(' ');
+
+/**
+ * The rows of `lengths.json` whose greatest length is 0, and whose least is none that every port refuses,
+ * by the numbers `parser` gives them.
+ */
+const ZERO_GREATEST = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'lengths.json'), 'utf8'))
+  .map((row, index) => (row.maxLength === 0 && !(row.minLength < 0) ? index : -1))
+  .filter((index) => index >= 0);
+
 /**
  * The differences that are deliberate. `texts(pair, a, b)` and `parser(pair, a, b)` say whether a line's difference
  * is this rule's, and `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
@@ -179,6 +194,54 @@ const RULES = [
         return runs;
       });
       return rust.join('\n') === split.join('\n');
+    },
+  },
+  {
+    name: 'halves-of-a-pair-in-go',
+    entry: 'Halves of a pair that come together, in Go',
+    // A text of a lone high surrogate, characters that are default ignorable, and a lone low one. The Java and the
+    // TypeScript read the halves as a pair once a form or a skeleton has removed what stood between them, and
+    // answer for it. A Go string holds them as six bytes that are no UTF-8 and leaves them as they are. So of such a
+    // text the Go answers the text with its ignorables taken out, in the one place of each line that does it: the
+    // fold of `forms` and of `direct`, and the skeletons of 15.1 and later, which are `v1` to `v4`. The rest of the
+    // line is the other port's, and no other line, field or text may differ.
+    required(pair) {
+      return involves(pair, 'go') ? { texts: ['forms', 'direct', 'v1', 'v2', 'v3', 'v4'] } : {};
+    },
+    texts(pair, a, b) {
+      if (!involves(pair, 'go')) return false;
+      const [go, other] = pair[0] === 'go' ? [a, b] : [b, a];
+      const key = /^(\d+) (forms|direct|v([1-4]) skel) /.exec(go);
+      if (key === null || !other.startsWith(key[0])) return false;
+      const text = TEXTS[Number(key[1])];
+      if (!HALVES_OF_A_PAIR.test(text)) return false;
+      const expected = unitsOf(text.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));
+      if (key[2] === 'forms' || key[2] === 'direct') {
+        // The fold is the sixth form of `forms` and the fifth of `direct`, which has no NONE.
+        const at = key[2] === 'forms' ? 5 : 4;
+        const fields = other.slice(key[1].length + key[2].length + 2).split(' | ');
+        if (fields.length <= at) return false;
+        fields[at] = expected;
+        return go === `${key[1]} ${key[2]} ${fields.join(' | ')}`;
+      }
+      return go === `${key[1]} v${key[3]} skel ${expected}`;
+    },
+  },
+  {
+    name: 'greatest-length-of-0-in-go',
+    entry: 'A greatest length of 0, in Go',
+    // A row of `lengths.json` whose greatest length is 0 makes no parser in the other ports, and a parser of the
+    // default in the Go, which reads "a" from it as it reads it of any parser of the plain profile: the same
+    // answer on each of the two rows that have one.
+    required(pair) {
+      return involves(pair, 'go') && !lacksParser(pair) ? { parser: ZERO_GREATEST.map(String) } : {};
+    },
+    parser(pair, a, b) {
+      if (!involves(pair, 'go')) return false;
+      const [go, other] = pair[0] === 'go' ? [a, b] : [b, a];
+      const key = /^length (\d+) /.exec(go);
+      if (key === null || !ZERO_GREATEST.includes(Number(key[1]))) return false;
+      return other === `length ${key[1]} no parser` && go === `length ${key[1]} = 61 | = 61 | 1 | - | `;
     },
   },
   {
@@ -318,7 +381,7 @@ function compareCodePoints(pair, a, b) {
     const mine = first.get(property) ?? [];
     const theirs = second.get(property) ?? [];
     if (mine.join('\n') === theirs.join('\n')) continue;
-    const rule = RULES.find((each) => each.codepoints(pair, property, mine, theirs));
+    const rule = RULES.find((each) => each.codepoints?.(pair, property, mine, theirs));
     if (rule !== undefined) {
       allow(rule, pair, 'codepoints', property);
       continue;

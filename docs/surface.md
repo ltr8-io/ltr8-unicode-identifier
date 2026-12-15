@@ -11,10 +11,10 @@ What each question answers is in [`answers.md`](answers.md), and what a parser a
 
 ## The columns that are proposals
 
-**There is a Java, a TypeScript and a Rust port.** The columns headed Python and Go are proposals
-for ports that are not written, in the idiom of
+**There is a Java, a TypeScript, a Go and a Rust port.** The column headed Python is a proposal for
+a port that is not written, in the idiom of
 [ltr8-number](https://github.com/ltr8-io/ltr8-number/blob/main/docs/surface.md)'s in each language.
-They are where a writer starts. The writer of one may change a name, and changes it here too. The
+It is where a writer starts. The writer may change a name, and changes it here too. The
 questions are not proposals, and neither are the answers.
 
 - **`—`** says that the port has no such entry point. A port need not have one for every row.
@@ -23,8 +23,9 @@ questions are not proposals, and neither are the answers.
   neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
   type.
-- **Go**: the module `github.com/ltr8-io/ltr8-unicode-identifier-go`, whose package is `identifier`.
-  A code point is a `rune`. An answer that may be absent comes with a `bool`.
+- **Go**: the module `github.com/ltr8-io/ltr8-unicode-identifier-go`, whose package is `identifier`,
+  which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
+  with a `bool`.
 - **Rust**: the port's own names, which [The Rust](#the-rust) says more of. The crate is
   `ltr8-unicode-identifier`, with `no_std` and `alloc`. A code point is a `char`. An answer that may
   be absent is an `Option`, and every public enum is `#[non_exhaustive]`.
@@ -40,7 +41,7 @@ text. So is the one `form.apply` takes.
 | Java             | a `CharSequence`                           | UTF-16 code units  | holds a lone surrogate         |
 | TypeScript       | a `string`                                 | UTF-16 code units  | holds a lone surrogate         |
 | Python, proposed | a `str`                                    | code points        | holds a lone surrogate         |
-| Go, proposed     | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
+| Go     | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
 | Rust   | a `&str`, and for a parser alone anything that gives bytes, `AsRef<[u8]>` | bytes of its UTF-8, from the start of the slice | a parser's alone can be: bytes that are no UTF-8 |
 
 A parser refuses a text that is not well formed, at the first place that is not
@@ -59,7 +60,7 @@ as [`answers.md`](answers.md) says.
 
 ## The Unicode version
 
-| Question                                   | Java                           | TypeScript                              | Python, proposed | Go, proposed | Rust |
+| Question                                   | Java                           | TypeScript                              | Python, proposed | Go | Rust |
 | ------------------------------------------ | ------------------------------ | --------------------------------------- | --- | --- | --- |
 | The host's version's `Unicode`             | `Unicode.runtime()`            | `unicodeRuntime()`                      | `Unicode.runtime()` | `Runtime()` | `Unicode::latest()`: the port's tables are its host |
 | One version's `Unicode`, whatever the host | `Unicode.ofVersion(version)`   | `unicodeOf(version)`                    | `Unicode.of(version)` | `Of(version)`, a `*Unicode` | `Unicode::of(version)` |
@@ -67,13 +68,13 @@ as [`answers.md`](answers.md) says.
 | A version from its text, `"16.0"`          | `UnicodeVersion.of(text)`      | `unicodeVersionOf(text)`                | the text is the version; `Unicode.of` refuses another with `ValueError` | `ParseVersion(text)`, and an `error` | `text.parse::<UnicodeVersion>()`, a `Result` whose error is `ParseVersionError` |
 | The versions carried                       | `UnicodeVersion.values()`      | `UNICODE_VERSIONS`                      | `UNICODE_VERSIONS` | `Versions()` | `UnicodeVersion::ALL` |
 | Which version a `Unicode` is of            | `unicode.version()`            | `unicode.version`                       | `unicode.version` | `unicode.Version()` | `unicode.version()` |
-| What the host carries, and how it was told | —                              | `hostUnicodeVersion()`, `detectUnicodeVersion(…)`, `describeHostUnicode()`, `hostJudgement(…)` | `unicodedata.unidata_version`, the standard library's | `unicode.Version`, the standard library's | — |
+| What the host carries, and how it was told | —                              | `hostUnicodeVersion()`, `detectUnicodeVersion(…)`, `describeHostUnicode()`, `hostJudgement(…)` | `unicodedata.unidata_version`, the standard library's | `HostVersion()`, the newest version carried that `unicode.Version` is not older than | — |
 
 ## Character properties
 
 Asked of the host, so of the host's version, and of no `Unicode`.
 
-| Question                                 | Java                                 | TypeScript                       | Python, proposed | Go, proposed | Rust |
+| Question                                 | Java                                 | TypeScript                       | Python, proposed | Go | Rust |
 | ---------------------------------------- | ------------------------------------ | -------------------------------- | --- | --- | --- |
 | `XID_Start`, `XID_Continue`              | `Unicode.isXidStart`, `isXidContinue` | `isXidStart`, `isXidContinue`    | `is_xid_start`, `is_xid_continue` | `IsXIDStart`, `IsXIDContinue` | `is_xid_start`, `is_xid_continue` |
 | `ID_Start`, `ID_Continue`                | `Unicode.isIdStart`, `isIdContinue`  | `isIdStart`, `isIdContinue`      | `is_id_start`, `is_id_continue` | `IsIDStart`, `IsIDContinue` | `is_id_start`, `is_id_continue` |
@@ -93,7 +94,7 @@ Asked of the host, so of the host's version, and of no `Unicode`.
 
 The forms are `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` and `ASCII_CASEFOLD`.
 
-| Question                        | Java                                    | TypeScript                 | Python, proposed | Go, proposed | Rust |
+| Question                        | Java                                    | TypeScript                 | Python, proposed | Go | Rust |
 | ------------------------------- | --------------------------------------- | -------------------------- | --- | --- | --- |
 | Text in a form                  | `form.apply(text)`                      | `normalize(form, text)`    | `normalize(form, text)` | `form.Apply(text)` | `form.apply(text)` → `Cow<str>` |
 | Whether text is in a form       | `form.isNormalized(text)`               | `isNormalized(form, text)` | `is_normalized(form, text)` | `form.IsNormalized(text)` | `form.is_normalized(text)` |
@@ -110,7 +111,7 @@ does. `golang.org/x/text/unicode/norm` cuts a run after 30, and
 
 The bases are `XID`, `ID`, `ASCII` and `NONE`.
 
-| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go, proposed | Rust |
+| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go | Rust |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
 | A profile, refused if incoherent           | `Unicode.identifierProfile()…build()`        | `identifierProfile(declaration)`         | `IdentifierProfile(...)`, every part by keyword | `NewProfile(ProfileOptions{...})`, and an `error`; `Profile{}` is the default one | `IdentifierProfile::builder()` ... `.build()`, a `Result`; `IdentifierProfile::default()` |
 | A profile unchecked                        | —                                            | `identifierProfileOf(declaration)`       | — | — | — |
@@ -130,7 +131,7 @@ The bases are `XID`, `ID`, `ASCII` and `NONE`.
 The levels are `ASCII_ONLY`, `SINGLE_SCRIPT`, `HIGHLY_RESTRICTIVE`, `MODERATELY_RESTRICTIVE`,
 `MINIMALLY_RESTRICTIVE` and `UNRESTRICTED`.
 
-| Question                                      | Java                                             | TypeScript                             | Python, proposed | Go, proposed | Rust |
+| Question                                      | Java                                             | TypeScript                             | Python, proposed | Go | Rust |
 | --------------------------------------------- | ------------------------------------------------ | -------------------------------------- | --- | --- | --- |
 | `Identifier_Status=Allowed`                   | `isIdentifierAllowed(codePoint)`                 | the same                               | `is_identifier_allowed(character)` | `IsIdentifierAllowed(r)` | `is_identifier_allowed(character)` |
 | A skeleton                                    | `skeleton(text)`                                 | the same                               | `skeleton(text)` | `Skeleton(text)` | `skeleton(text)` |
@@ -154,7 +155,7 @@ and the TypeScript by
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
 and the Rust in its first implementation. No release holds it yet.
 
-| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go, proposed | Rust |
+| Question                                   | Java                                         | TypeScript                               | Python, proposed | Go | Rust |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
 | A parser of a profile                      | `IdentifierParser.builder(profile)…build()`  | `identifierParser({ profile, … })`       | `IdentifierParser(profile, ...)`, the lengths by keyword | `NewParser(profile, ParserOptions{...})`, and an `error` | `IdentifierParser::builder(profile)` ... `.build()`, a `Result` whose error is `ParserBuildError` |
 | The least length of a text in UTF-8 bytes, 0 by default | `.minLength(int)`                            | `minLength`                              | `min_length` | `MinLength`, a field of `ParserOptions` | `min_length(usize)` |
@@ -171,12 +172,12 @@ and the Rust in its first implementation. No release holds it yet.
 | What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in | `parser.profile`, `min_length`, `max_length` | `parser.Profile()`, `MinLength()`, `MaxLength()` | `parser.profile()`, `min_length()`, `max_length()` |
 | Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          | `error.rule` | `err.Rule` | `rule`, a `Rule` |
 | Where                                      | `e.index()`                                  | `error.index`                            | `error.index` | `err.Index` | `index` |
-| The value the index is into, where normalizing changed the text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.value`, or `None` | `err.Value`, where `err.HasValue` | `value`, an `Option<String>` |
+| Whether the index is into the text in the profile's form, and that text | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.value`, or `None` | `err.InForm`: the index is into `profile.Normalization().Apply(text)`, and no value is held | `value`, an `Option<String>` |
 | Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `err.Constraint`: `MinLength`, `MaxLength` | `constraint`: `Constraint::MinLength`, `MaxLength` |
 
 A text is a `CharSequence` in the Java, as of every question that judges one.
 
-| Value                              | Java                                                       | TypeScript                                | Python, proposed | Go, proposed | Rust |
+| Value                              | Java                                                       | TypeScript                                | Python, proposed | Go | Rust |
 | ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --- | --- | --- |
 | A parser                           | `IdentifierParser`                                         | `IdentifierParser`                        | `IdentifierParser` | `Parser` | `IdentifierParser` |
 | What it is made with               | `IdentifierParser.Builder`                                 | `IdentifierParserOptions`                 | the keywords of `IdentifierParser` | `ParserOptions` | `IdentifierParserBuilder` |
@@ -197,7 +198,7 @@ The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
 `RESTRICTED_CHARACTER`, `EMPTY_START_SET`, `MEDIAL_ALSO_START_OR_CONTINUE` and
 `INVISIBLE_ADDITION`.
 
-| Value                                       | Java                                      | TypeScript                                    | Python, proposed | Go, proposed | Rust |
+| Value                                       | Java                                      | TypeScript                                    | Python, proposed | Go | Rust |
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------- | --- | --- | --- |
 | The object of one Unicode version           | `Unicode`                                 | `Unicode`                                     | `Unicode` | `Unicode` | `Unicode` |
 | A version carried                           | `UnicodeVersion`                          | `UnicodeVersion`, its text: `'16.0'`          | `UnicodeVersion`, its text: `'16.0'` | `Version`, its text: `"16.0"` | `UnicodeVersion`: `V16_0` |
@@ -253,3 +254,32 @@ above; `Constraint::name()`, `min_length` and `max_length`, the names of the opt
 `Normalization::ALL`; and `ConfusableScope::is_empty`. Every type is `Clone`, `Eq` and `Hash`, but
 for the two builders, which are not `Hash`, and a `ConfusableScope`, which is neither `Eq` nor
 `Hash`.
+
+## The Go
+
+The Go's column is the names of its first implementation, which is not released. It was written from
+the proposal, and settles what the proposal left unsaid:
+
+- **`MaxLength` of 0 is the default**, 256, since a struct's field is 0 until it is set. A parser of
+  a 256 that was set is equal to the zero `Parser`.
+- **A refusal holds no text.** `*ParseError` is `Rule`, `Index` and `InForm`, which says that the
+  index is into `profile.Normalization().Apply(text)`. No message, `%v`, `%+v`, `%#v` or
+  `json.Marshal` of one holds a character of the text. A `Violation` holds the `CodePoint` it found
+  as a field, and prints none. An index that is none is -1.
+- **`Of`, `Latest` and `Runtime` give a pointer to a copy**, so that nothing is shared and decoding
+  into a field changes no other `Unicode`. The zero `Unicode` is the Unicode of 15.0 and the zero
+  `ConfusableScope` is of the host's. `HostVersion()` is the version `Runtime` stands for.
+- **A text that is no UTF-8 is refused like a lone surrogate**, at its first byte. An index inside a
+  character is read as a byte that is no UTF-8, and `joiner_permitted` and `identifier_end` panic
+  only past the end of the text.
+- **`Script`** is the long name of the script, a string, of a table of 18.0 that the characters the
+  Go assigns narrow.
+- **`LookAlike`** answers the name kept of a skeleton where it is another text than the one asked
+  of, and never the name itself.
+- **A named value has a text form.** `String`, `MarshalText` and `UnmarshalText` of a
+  `Normalization`, a `Base`, a `Rule`, a `Constraint`, a `RestrictionLevel`, a `JoiningType`, a
+  `BidiClass`, a `Version` and a `Unicode`. A `Profile`, a `Parser` and a `ConfusableScope` have no
+  field to write, so their `MarshalText` and `UnmarshalText` answer `ErrNoText`, and `UnmarshalText`
+  refuses a text of more than 256 bytes.
+- **Its one dependency is `golang.org/x/text`**, for the forms. It has `Violations()` on a
+  `*ProfileError`, `*OptionError` and `*ConstraintError`, and `Constraint.String()`.

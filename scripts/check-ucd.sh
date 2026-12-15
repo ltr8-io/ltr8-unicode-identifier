@@ -11,13 +11,14 @@
 #   - what ucd/ holds here that the pin does not is listed. That is not a failure: a port moves its
 #     pin when it reads a file the pin lacks.
 #
-# The ports are the sibling directories, or JAVA_PORT, TYPESCRIPT_PORT and RUST_PORT.
+# The ports are the sibling directories, or JAVA_PORT, TYPESCRIPT_PORT, GO_PORT and RUST_PORT.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAVA_PORT="${JAVA_PORT:-$ROOT/../ltr8-unicode-identifier-java}"
 TYPESCRIPT_PORT="${TYPESCRIPT_PORT:-$ROOT/../ltr8-unicode-identifier-typescript}"
+GO_PORT="${GO_PORT:-$ROOT/../ltr8-unicode-identifier-go}"
 RUST_PORT="${RUST_PORT:-$ROOT/../ltr8-unicode-identifier-rust}"
 MAIN="refs/remotes/origin/main"
 
@@ -71,5 +72,6 @@ check() {
 
 check "java" "$JAVA_PORT"
 check "typescript" "$TYPESCRIPT_PORT"
+check "go" "$GO_PORT"
 check "rust" "$RUST_PORT"
 exit "$failed"

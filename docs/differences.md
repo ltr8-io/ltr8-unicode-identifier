@@ -50,24 +50,24 @@ Rust does not ask, and are counted under
 ### The joiners on a host of Unicode 15.0
 
 On a host of Unicode 15.0 U+200C and U+200D are `XID_Continue` and `ID_Continue` in the Java and
-neither in the TypeScript.
+neither in the TypeScript or the Go.
 
 They are members of the two properties from Unicode 15.1. UAX #31 Revision 37, the one for 15.0,
-says that they "are not in XID_Continue". The TypeScript answers as its host does. The Java adds
-them on Java 21, so that a joiner is judged alike on every Java.
+says that they "are not in XID_Continue". The TypeScript and the Go answer as their hosts do. The
+Java adds them on Java 21, so that a joiner is judged alike on every Java.
 
 So on such a host a profile of the Java admits a joiner in a context UTS #39 permits, as a Persian
-or a Malayalam name has it. The TypeScript refuses the name as `NOT_IDENTIFIER_CHARACTER` at the
-joiner, and an identifier ends before it. Where a joiner is permitted, the skeleton, the level and
-the status are alike in the two.
+or a Malayalam name has it. The TypeScript and the Go refuse the name as `NOT_IDENTIFIER_CHARACTER`
+at the joiner, and an identifier ends before it. Where a joiner is permitted, the skeleton, the
+level and the status are alike in the two.
 
 The rule `joiners-on-a-host-of-15.0` allows that refusal, that end, and the two properties and a
 profile's places to differ at the two code points alone. It reports a Java that passes a joiner
-outside the contexts UTS #39 permits, or refuses one within them. It also requires the difference:
-on hosts of 15.0 a run fails where either property, or any of the five profiles compared that are
-built on one, does not differ so. A run there counts 2,254 under it: 2,247 lines, of 451 texts, and
-seven properties over every code point. It allows nothing of the two profiles built on neither
-property, nor anything on hosts of any other version.
+outside the contexts UTS #39 permits, or refuses one within them. It holds the Go as it holds the
+TypeScript. It also requires the difference: on hosts of 15.0 a run fails where either property, or
+any of the five profiles compared that are built on one, does not differ so. A run there counts
+2,254 under it: 2,247 lines, of 451 texts, and seven properties over every code point. It allows
+nothing of the two profiles built on neither property, nor anything on hosts of any other version.
 
 A parser of identifiers differs in the same way: the TypeScript's refuses the value at its first
 joiner, and the Java's reads it, or refuses it later. The rule allows that of the four profiles
@@ -98,51 +98,67 @@ counts 41,708 under it between the Java and the Rust: 41,666 lines, of 1,853 tex
 properties over every code point. Between the TypeScript and the Rust it counts 41,704, four
 properties of `Script_Extensions` falling under the rule above.
 
-## Ones that ports not yet written would have
-
-There is no Python or Go port. Each entry here is what one would answer, as far as it is known
-from the language. The writer of the port holds it by a test and corrects the entry. The rule it
-needs in `conformance/compare.mjs` is written here, with the port's driver, once the port is. None
-has a rule today but the one that says so.
-
-### The joiners, in Python 3.12 and Go 1.26
-
-Both carry Unicode 15.0, where U+200C and U+200D are no `XID_Continue` and no `ID_Continue`. Each
-port answers as its host does, as the TypeScript does, and differs from the Java as
-[above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
-and any other port, so it holds these two.
-
-### `Bidi_Class`, in Go
-
-Go's standard library has no `Bidi_Class`. Its `unicode` answers `General_Category`, and
-`golang.org/x/text`, whose `bidi` has `Bidi_Class`, is a dependency for normalization alone. So the
-Go answers `Bidi_Class` from a table of its own. ltr8-internet asks for it. The Rust answers both
-([below](#ones-that-change-no-answer)).
-
-The JDK and Python's `unicodedata` answer both, and the Java and the Python have no name for either.
-A JavaScript host answers `General_Category`, and no `Bidi_Class`. The TypeScript does not answer
-it: ltr8-internet's TypeScript carries a table of its own, of the classes that RFC 5893 names.
-
-### Halves of a pair that come together, in Python and Go
+### Halves of a pair that come together, in Go
 
 Where a form or a skeleton removes the character between the two halves of a surrogate pair, the
 halves come to stand beside each other. In a string of UTF-16 they are then a character, which the
-second step of the form meets as one. In a `str` they stay two surrogates, and in a Go `string` six
-bytes that are no UTF-8. So U+D834, U+200C, U+DD5E in `NFKC_CASEFOLD` is U+1D157, U+1D165 in the
-Java and the TypeScript, and two lone surrogates in the Python and the Go.
+second step of the form meets as one. In a Go `string` they are six bytes that are no UTF-8, which
+nothing meets as a character. So U+D834, U+200C, U+DD5E in `NFKC_CASEFOLD` is U+1D157, U+1D165 in
+the Java and the TypeScript, and two lone surrogates in the Go. A `str` of Python would answer as
+the Go does.
 
 No text that is well formed is answered otherwise, and a parser refuses the text before its form is
-applied. One text of the corpus shows it, in six lines: the fold, and the skeletons of 15.1 and
-later. The comparison has no rule for it, and needs one with the driver of either port.
+applied. One text of the corpus shows it, text 19062, in six lines of `texts`: the fold of `forms`
+and of `direct`, and the skeletons of 15.1 and later, `v1` to `v4`.
+
+The rule `halves-of-a-pair-in-go` is of the Go and another port alone. It allows a line only of a
+text of a lone high surrogate, characters that are default ignorable, and a lone low one, and only
+the place of the line that the fold or the skeleton answers, which it requires to be the text with
+its ignorables taken out, as the Go leaves it. The rest of the line is the other port's. It requires
+the six lines to differ so. A run counts 12 under it, six lines against each of the Java and the
+TypeScript, on every host. The Go port holds the answer by a test of its own,
+`TestHalvesOfAPairThatComeTogetherStayApart`.
 
 ### A greatest length of 0, in Go
 
 A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
 refuse it, since no identifier has a length of 0. A Go program states its options in a struct, whose
 fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
-`conformance/lengths.json` show it, and three of the stated cases, which
+`conformance/lengths.json`, 41 and 51, and three of the stated cases show it, which
 [`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences, has the rule
-for.
+for: the Go's reader runs each as a parser of the default, which reads 256 bytes and refuses 257.
+
+The rule `greatest-length-of-0-in-go` is of the Go and another port alone. It allows the line of
+those two rows only where the other port writes `no parser` and the Go writes the answer of the
+default parser to the text, "a", which a parser of the plain profile reads. It requires both rows to
+differ so. A run counts 4 under it, two rows against each of the Java and the TypeScript. A Rust
+port that reads a `usize` has the same rows as the Java does, and no difference.
+
+## Ones that ports not yet written would have
+
+There is no Python port. Each entry here is what one would answer, as far as it is known from the
+language. The writer of the port holds it by a test and corrects the entry. The rule it needs in
+`conformance/compare.mjs` is written here, with the port's driver, once the port is. None has a rule
+today.
+
+### The joiners, in Python 3.12
+
+It carries Unicode 15.0, where U+200C and U+200D are no `XID_Continue` and no `ID_Continue`. The
+port answers as its host does, as the TypeScript and the Go do, and differs from the Java as
+[above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
+and any other port, so it holds this one.
+
+### `Bidi_Class`, in Python
+
+Python's `unicodedata` answers `General_Category` and `Bidi_Class`, and the Python has no name for
+either. A port of Python that needs `Bidi_Class` asks its host, as the Go cannot ([below](
+#ones-that-change-no-answer)).
+
+### Halves of a pair that come together, in Python
+
+In a `str` the halves stay two surrogates, as in the Go
+([above](#halves-of-a-pair-that-come-together-in-go)). The rule `halves-of-a-pair-in-go` is of the
+Go alone, and a Python port needs the same of its own, with its driver.
 
 ## Capability declarations
 
@@ -154,12 +170,12 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 | Java | `octets`: its parser reads a `CharSequence` |
 | TypeScript | `octets`: its parser reads a `string`; and `joiners` on a host of 15.0 |
 | Python, not written | `octets`: its parser reads a `str`; and `joiners` on 3.12 |
-| Go, not written | `lone_surrogates`: its text is bytes; and `joiners` on 1.26 |
+| Go | `lone_surrogates`: its text is bytes; and `joiners` on 1.26. It runs `octets`, and the 3 cases of a greatest length of 0 as a parser of the default; the 6 of a length below 0 run as refusals of the options |
 | Rust | `lone_surrogates`: no `str` holds one. It runs `octets`, since its parser reads bytes, and `joiners`; and the 6 cases of a length below 0 run as refusals of the options, since a `usize` holds none |
 
-The Java, the TypeScript and the Rust have a reader, which their CI runs on every host it has:
-`HubVectorsTest`, `test/hub/identifier.test.ts` and `tests/hub/main.rs`. Each answers every case it
-is asked as it is stated. The other two have none until they are written.
+The Java, the TypeScript, the Go and the Rust have a reader, which their CI runs on every host it
+has: `HubVectorsTest`, `test/hub/identifier.test.ts`, `TestHub` and `tests/hub/main.rs`. Each
+answers every case it is asked as it is stated. The Python has none until it is written.
 
 ## The host's rule
 
@@ -170,10 +186,13 @@ table of a property its host answers.
 
 What a host answers is the port's to say: the JDK answers the identifier properties,
 General_Category, Script and the normalization forms; a JavaScript host answers those and
-`Script_Extensions`, `Default_Ignorable_Code_Point` and `White_Space` as well. Of the languages with
-no port yet, Python answers the identifier properties, General_Category and the normalization forms,
-and Go those and Script. Go's forms are `golang.org/x/text`'s, whose tables are of the version that
-the Go building it carries. Rust's standard library answers none, and its port is its own host.
+`Script_Extensions`, `Default_Ignorable_Code_Point` and `White_Space` as well. Of the language with
+no port yet, Python answers the identifier properties, General_Category and the normalization forms.
+The Go answers `ID_Start`, `ID_Continue`, `Default_Ignorable_Code_Point`, `White_Space`,
+`Pattern_White_Space` and General_Category from its `unicode` tables, and its forms are
+`golang.org/x/text`'s, whose tables are of the version that the Go building it carries. It answers
+`Script` from a table of 18.0 that the characters the Go assigns narrow. Rust's standard library
+answers none, and its port is its own host.
 
 ## Ones that change no answer
 
@@ -194,6 +213,20 @@ the Go building it carries. Rust's standard library answers none, and its port i
 - **A script.** `Character.UnicodeScript` in the Java; its Unicode Character Database long name as a
   string in the TypeScript, which lists the names, a JavaScript host naming none; `Script` in the
   Rust, whose `name()` is the long name. The comparison compares the names without regard to case.
+- **`Bidi_Class`, in the Go.** Go's standard library has none, and `golang.org/x/text/unicode/bidi`
+  is not the family's one dependency, which is for normalization alone. So the Go answers it from a
+  table of 18.0 and the nine older answers of characters that moved, narrowed by the characters
+  the Go assigns, as `BidiClassOf`. ltr8-internet asks for it. The Java and the TypeScript have no
+  name for it, and the comparison asks it of neither, but it is held against the file by the port.
+- **A refusal holds no text, in the Go.** A `*ParseError` is a rule, an index and `InForm`, which
+  says that the index is into the text in the profile's form. The text is no field of it, and no
+  `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character. The other ports' refusals have a
+  `value`, as [a parser's](#of-a-parser-of-identifiers) says, and whether any may is the owner's to
+  decide. The family rule holds the Go until he does, and the driver makes the form of the text
+  again where the index is into it.
+- **A `Unicode` is the caller's own, in the Go.** `Of`, `Latest` and `Runtime` each give a pointer
+  to a copy, and two are equal as values and not as pointers. The zero `Unicode` is of 15.0, the
+  zero `ConfusableScope` of the host's, and a null of `encoding/json/v2` sets a field to the zero.
 - **`Bidi_Class` and `General_Category`, in the Rust.** Rust's standard library answers neither, so
   the Rust answers both, in public, as `bidi_class` and `general_category`, from its own tables.
   ltr8-internet asks for them. The Java and the TypeScript have no name for either, and the
@@ -226,21 +259,25 @@ the Go building it carries. Rust's standard library answers none, and its port i
 [`parser.md`](parser.md) says what it answers, and none of these changes an answer.
 
 - **How a parser is made.** A builder in the Java and in the Rust; a record of options in the
-  TypeScript.
+  TypeScript; a struct of options, `ParserOptions`, in the Go, whose fields are 0 until set.
 - **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
   normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
   whole text. The Rust reads a slice, of a text or of its bytes.
 - **Whether a refusal has a value.** `Optional<String>` in the Java; `undefined` in the TypeScript
-  where there is none; an `Option<String>` in the Rust. They have one for the same texts.
+  where there is none; an `Option<String>` in the Rust. They have one for the same texts. The Go has
+  none: its refusal says with `InForm` that the index is into the form of the text, which the caller
+  makes, as the driver does.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
   since a `NaN` would admit every text. A `ParserBuildError` in the Rust, whose lengths are each a
-  `usize` and hold no negative.
+  `usize` and hold no negative. An `*OptionError` in the Go, which has no option for a profile that
+  is none, a `Profile{}` being the plain one.
 - **A refusal without an exception.** The Java calls a function the caller gives, and returns what
   it answers, so that nothing is made to hold the refusal; its `constraint` throws unless
-  overridden. The TypeScript answers a frozen record, and the Rust the `Err` of `parse`. They hold
-  the same rule, index, value and constraint for the same texts.
+  overridden. The TypeScript answers a frozen record, and the Rust the `Err` of `parse`; the Go the
+  `error` of `Parse`. They hold the same rule, index and constraint for the same texts, and the
+  value but for the Go.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
   reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
   `Cow<str>`, for the caller to make what it likes of.
