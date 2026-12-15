@@ -75,6 +75,14 @@ for (const cps of [
   [0x61, 0xd840, 0x200c, 0xdc00], [0x31, 0xd835], [0x41, 0xdc00], [0xd835, 0x41], [0x1100, 0x1161, 0xd840],
   [0xfdfa, 0xdc00], [0x61, 0x21, 0xd835, 0x21], [0xad, 0xd835], [0x1d400, 0xdc00], [0x61, 0xd840, 0xd840, 0xdc00],
 ]) texts.push(str(cps));
+// A joiner after a virama stands in its context unless a Vowel_Dependent character follows it (UTS #39, 3.1.1.1). The
+// property is of 18.0, and a host that does not assign the character does not have it: a code point that is Cn is no
+// Vowel_Dependent (docs/answers.md). So these hold a ZWJ before one that 18.0 lists and the host of 15.0 to 17.0 leaves
+// unassigned: U+0B53 and U+0B54 (assigned in 18.0), U+11B60 (17.0), and U+113B8, U+1611E and U+16D63 (16.0).
+for (const cps of [
+  [0xb15, 0xb4d, 0x200d, 0xb53], [0xb15, 0xb4d, 0x200d, 0xb54], [0x915, 0x94d, 0x200d, 0x11b60],
+  [0x915, 0x94d, 0x200d, 0x113b8], [0x915, 0x94d, 0x200d, 0x1611e], [0x915, 0x94d, 0x200d, 0x16d63],
+]) texts.push(str(cps));
 const line = (t) => (t.length === 0 ? '-' : Array.from({ length: t.length }, (_, i) => t.charCodeAt(i).toString(16)).join(' '));
 const written = texts.map(line).join('\n') + '\n';
 if (process.argv[2] === '--check') {

@@ -18,7 +18,7 @@ do not answer is an issue here, and is answered here for every port.
    platform gives, and for which Unicode version, and how a program tells that version. That list
    decides what the port carries: a table only for what the host does not answer, or answers for
    another version. It is the port's first design decision and goes in its `CLAUDE.md`.
-   [The three next](#python-go-and-rust) have theirs below, the Go's and the Rust's as written.
+   [The three next](#python-go-and-rust) have theirs below, as written.
 3. **The oldest runtime** is the oldest whose character data is at least 15.0, the oldest version
    carried here.
 4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
@@ -29,7 +29,6 @@ do not answer is an issue here, and is answered here for every port.
    port's own.
 6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
-   Python has a proposed column, which the writer may change. The Go's and the Rust's are written.
 7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## Python, Go and Rust
@@ -44,7 +43,7 @@ do not answer is an issue here, and is answered here for every port.
 | `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties, less on 3.12 the four characters that [`answers.md`](answers.md) names, which `Other_ID_Continue` gained at 15.1 | the same, from `unicode`'s tables | a table |
 | `General_Category` | `unicodedata.category` | `unicode`'s tables | a table, which the port answers from |
 | `Bidi_Class` | not asked: `unicodedata` has it | a table, which the port answers from: `unicode` has none | a table, which the port answers from |
-| NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm`, and [past 30 marks](#a-long-run-of-marks-in-go) the port's own | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
+| NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm`, and the port's own where `norm` [cuts a run](#a-long-run-of-marks-in-go): past 30 marks, and past 30 characters of class 0 that compose backward | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
 | `NFKC_Casefold` | from `str.casefold` and NFKC, or a table | from `cases.Fold`, which is wrong for 172 Cherokee letters, or a table | a table |
 | `Default_Ignorable_Code_Point` | a table | from `unicode`'s tables | a table |
 | Script | a table | a table of 18.0, narrowed by the characters the Go assigns, since `unicode.Scripts` is of the Go's version and would give a character of 17.0 no script on 1.26 | a table |
@@ -57,7 +56,7 @@ do not answer is an issue here, and is answered here for every port.
 gives is tested over every code point against `ucd/`, on each version whose file `ucd/` holds.
 
 What the language does that a writer has to know is in [`differences.md`](differences.md), Ones that
-ports not yet written would have.
+change no answer.
 
 ### A long run of marks, in Go
 
@@ -98,6 +97,14 @@ This was tried with v0.45.0 on Go 1.26 and 1.27, against the normalization of `c
 346,456 answers of the four forms on 1.27, 219,292 of them ones that `norm` cuts, and on 1.26 the
 213,468 whose characters it has. None differed. A text of 2,048 bytes that is all marks takes 0.07
 to 0.25 ms, and one of 1 MiB about 512 times that.
+
+### A long run of marks, in Python
+
+`unicodedata.normalize` puts the marks of a text in order by a sort whose time grows with the square
+of a run, and so does its decomposition of U+0F81, in CPython 3.12.0, 3.13.0 and 3.14.0. 3.12.16,
+3.13.18, 3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of
+its own, and says what a text of 2,048 bytes costs on each in its README. The length limit bounds
+it.
 
 ## The repository
 

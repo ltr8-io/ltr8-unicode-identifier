@@ -31,12 +31,12 @@ Each port's README says how to install and use it.
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
+| Python     | [ltr8-unicode-identifier-python](https://github.com/ltr8-io/ltr8-unicode-identifier-python)         | `ltr8-unicode-identifier`, a distribution | Python 3.12 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the host's own: 15.0 on 3.12, 15.1 on 3.13, 16.0 on 3.14 and 17.0 on 3.15 |
 | Go         | [ltr8-unicode-identifier-go](https://github.com/ltr8-io/ltr8-unicode-identifier-go)                 | `github.com/ltr8-io/ltr8-unicode-identifier-go` | Go 1.26 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the Go's own: 15.0 on 1.26 and 17.0 on 1.27 |
 | Rust       | [ltr8-unicode-identifier-rust](https://github.com/ltr8-io/ltr8-unicode-identifier-rust)             | `ltr8-unicode-identifier`, a crate | Rust 1.85 and later, with no standard library and `alloc` | 15.0, 15.1, 16.0, 17.0, 18.0, its properties of 18.0 |
 
-The Go and the Rust each hold a first implementation, and have released nothing. There is no port
-in Python yet. It is to be written, and [`docs/adding-a-port.md`](docs/adding-a-port.md) has what is
-settled for it.
+The Python, the Go and the Rust each hold a first implementation, and have released nothing.
+[`docs/adding-a-port.md`](docs/adding-a-port.md) has what is settled for a port.
 
 A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
 version the port carries. A runtime older than that is not supported: a port still answers there,
@@ -58,13 +58,14 @@ spelled as its ecosystem spells one, and claims no alignment with the other port
 joins at the current project version, once the comparison passes. The comparison at project
 version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
 
-The project version is 1.0.1, released by the Java and the TypeScript. The Rust has released
-nothing.
+The project version is 1.0.1, released by the Java and the TypeScript. The Python and the Rust
+have released nothing.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
 | Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | Text as a `CharSequence`, and a range of it |
 | TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
+| Python     | nothing                                                     | a first implementation          |
 | Rust       | nothing                                                     | a first implementation          |
 
 This table is the record of what is released, and is changed with each release.
