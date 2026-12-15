@@ -34,19 +34,20 @@ version, and the runner refuses any other pairing. Each driver chooses its port'
 | ---------- | --------------------------------------- | ---------------------------- |
 | Java       | the `java` of `JAVA_HOME`, or the path's | `JAVA_PORT`, or the sibling directory |
 | TypeScript | the `node` on the path                  | `TYPESCRIPT_PORT`, or the sibling directory |
+| Rust       | the port's own tables, of 18.0, built by the `cargo` on the path | `RUST_PORT`, or the sibling directory |
 
-No other port exists. What the driver of each of the three next would do, and the hosts there are to
+No other port exists. What the driver of each of the two next would do, and the hosts there are to
 compare it with:
 
 | Port   | Its host                              | Where the port is | 15.0 | 15.1 | 16.0 | 17.0 | 18.0 |
 | ------ | ------------------------------------- | ----------------- | ---- | ---- | ---- | ---- | ---- |
 | Python | `PYTHON`, or the `python3` on the path | `PYTHON_PORT`    | 3.12 | 3.13 | 3.14 | 3.15 | none |
 | Go     | the `go` on the path, and `GOTOOLCHAIN` | `GO_PORT`       | 1.26 | none | none | 1.27 | none |
-| Rust   | the port's own tables                 | `RUST_PORT`       | none | none | none | none | any  |
 
-A run with no port named takes every driver there is, and ends `2` where their hosts differ. Once a
-driver of Rust stands here, which is of 18.0 alone, a run on any other version names its ports:
-`conformance/run.sh java typescript python`.
+A run with no port named takes every driver there is, and ends `2` where their hosts differ. The
+Rust's driver is of 18.0 alone, whatever the compiler, so a run on any other version names its
+ports: `conformance/run.sh java typescript`. The Rust's is built in the port's `target/`, and
+nothing is written here.
 
 Java 21 carries Unicode 15.0, as Node 20.8.1 does; Java 23 carries 15.1, as Node 21.7.3 does; Java
 24 and 25 carry 16.0, as Node 24.3.0 does; Java 26 and 27 carry 17.0, as Node 24.23.0 and 26.14.0
@@ -58,8 +59,8 @@ Unicode versions, and its driver builds and runs there. A Node beside the path's
 version manager:
 
 ```bash
-JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh
-JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh
+JAVA_HOME=~/.sdkman/candidates/java/25.0.2-oracle conformance/run.sh java typescript
+JAVA_HOME=~/.sdkman/candidates/java/26-oracle fnm exec --using=26 conformance/run.sh java typescript
 ```
 
 A run takes about a minute and writes each port's answers to `conformance/out/`, which is not
@@ -149,9 +150,17 @@ each text it writes and each index.
   would give it, `ED A0 80` for U+D800, and reads those three as the surrogate again in what the
   port answers. Where a violation of the Go is at them, the driver writes the surrogate as its code
   point.
-- A Rust driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing else
-  of such a text, nor of the code points U+D800 to U+DFFF, and the comparison has no way yet to be
-  told so ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+- The Rust's driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing
+  else of such a text, nor of the code points U+D800 to U+DFFF. So it writes
+  `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of
+  `texts` but the parser's that is asked of a text that holds a lone surrogate: of the text, of it
+  and the next for `confusable`, and of a list of names one of which holds one. Over U+D800 to
+  U+DFFF the value of every property is `unasked`. The comparison allows that of the Rust there and
+  nowhere else ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
+- A parser's joiners are judged on the value it read, or on the text where it refused one with no
+  value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
+  since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
+  so the answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
 - A row of `lengths.json` gives lengths as 32-bit integers. Where the type of the port's option
   cannot hold one, as a negative in an unsigned type, no parser can be made, and the driver writes
   `no parser`.

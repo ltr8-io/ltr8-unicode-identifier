@@ -227,8 +227,8 @@ The level of a text is the first of these that it meets:
 
 1. `ASCII_ONLY`: every character is below U+0080. An empty text is.
 2. `SINGLE_SCRIPT`: some script is in every character's set.
-3. `HIGHLY_RESTRICTIVE`: of the characters whose set has no Latin, Jpan, Hanb or Kore is in every
-   set.
+3. `HIGHLY_RESTRICTIVE`: of the characters whose set has no Latin, one of Jpan, Hanb or Kore is in
+   every set.
 4. `MODERATELY_RESTRICTIVE`: of the same characters, one Recommended script other than Latin,
    Cyrillic and Greek is in every set.
 5. `MINIMALLY_RESTRICTIVE`: anything else.

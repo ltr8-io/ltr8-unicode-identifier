@@ -5,11 +5,12 @@ It puts the text in the profile's form, judges what that makes, and answers it: 
 is what a port's parser answers. [`surface.md`](surface.md) gives its names, and
 [`conformance/cases/`](../conformance/cases/README.md) states its answers, text by text.
 
-**The Java and the TypeScript have one.** The Java's came with
+**The Java, the TypeScript and the Rust have one.** The Java's came with
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),
 and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
 No release holds either yet. What is said here was written before them, and both are written to it.
+The Rust has one in its first implementation, written to it as well, and not released.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it

@@ -39,8 +39,13 @@ admission does:
 | 17.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
 | 18.0 | 3,156 (557)  | 2,893 (555)  | 298 (none)   | none         | none         | 9,755                  |
 
-The last column is what a run on such hosts prints: a line for each question of a text that differs,
-and one for the property itself under each of the four versions that are not the host's.
+The last column is what a run of the Java and the TypeScript on such hosts prints: a line for each
+question of a text that differs, and one for the property itself under each of the four versions
+that are not the host's. With the Rust as well, a run on hosts of 18.0 prints 19,351: 9,755 between
+the Java and the TypeScript, none between the Java and the Rust, and 9,596 between the TypeScript
+and the Rust. The other 159 lines of the 9,755 are of texts that hold a lone surrogate, which the
+Rust does not ask, and are counted under
+[A text with no UTF-8, in Rust](#a-text-with-no-utf-8-in-rust).
 
 ### The joiners on a host of Unicode 15.0
 
@@ -70,9 +75,32 @@ built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD` re
 requires it of each. It allows no parser whose four ways in disagree, and no refusal that carries a
 value equal to the text. The counts above leave the parsers out.
 
+### A text with no UTF-8, in Rust
+
+A `str` holds no lone surrogate and no byte that is no UTF-8, and a `char` is no surrogate. So no
+question but a parser's can be asked of either in the Rust. Of the corpus's 19,074 texts 604 hold a
+lone surrogate. Its driver gives a parser the three bytes that UTF-8 would give the surrogate, and
+the parser is compared as any other. For every other question of such a text, of a pair of texts or
+a list of names of which one holds one, and of every property at U+D800 to U+DFFF, the driver writes
+`unasked` in place of the answer ([`conformance/README.md`](../conformance/README.md), Units).
+
+A parser's joiners are judged on the value it read, or on the text where it refused one with no
+value. That text is no `str`, so the driver judges them on the text with U+FFFD in place of each
+lone surrogate. U+FFFD is, as a surrogate is, of no class that a joiner's context reads, so the
+answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
+
+The rule `unasked-of-a-lone-surrogate` is of the Rust and another port alone. It allows a line of
+the Rust's that is `unasked` only where a text it is asked of holds a lone surrogate. It allows a
+property's runs to differ only so: the Rust's are the other port's, cut at U+D800 and U+DFFF, with
+one run of `unasked` from U+D800 to U+DFFF between. Any other `unasked`, and any `unasked` of
+another port, is reported, and so is any other difference of such a text. On hosts of 18.0 a run
+counts 41,708 under it between the Java and the Rust: 41,666 lines, of 1,853 texts, and 42
+properties over every code point. Between the TypeScript and the Rust it counts 41,704, four
+properties of `Script_Extensions` falling under the rule above.
+
 ## Ones that ports not yet written would have
 
-There is no Python, Go or Rust port. Each entry here is what one would answer, as far as it is known
+There is no Python or Go port. Each entry here is what one would answer, as far as it is known
 from the language. The writer of the port holds it by a test and corrects the entry. The rule it
 needs in `conformance/compare.mjs` is written here, with the port's driver, once the port is. None
 has a rule today but the one that says so.
@@ -84,23 +112,12 @@ port answers as its host does, as the TypeScript does, and differs from the Java
 [above](#the-joiners-on-a-host-of-unicode-150). The rule `joiners-on-a-host-of-15.0` is of the Java
 and any other port, so it holds these two.
 
-### The version that judges, in Rust
+### `Bidi_Class`, in Go
 
-Rust's standard library answers none of the questions, so the port carries every table it reads, of
-the newest version carried here, and is its own host. It judges by 18.0 on every compiler, until a
-release of the port moves it. A Java or a Python judges by its runtime's version, so one program may
-read a name that another refuses, where the name holds a character of a version between.
-
-Normalization is the crate `unicode-normalization`'s, whose version of Unicode is the crate's own. A
-newer one than the port's tables does no harm to a parser: a character that the tables do not assign
-is refused. The comparison runs the port with hosts of 18.0, and with no other.
-
-### `Bidi_Class`, in Go and Rust, and `General_Category`, in Rust
-
-Neither language's standard library has `Bidi_Class`, and Rust's has no `General_Category`. Go's
-`unicode` answers the second, and `golang.org/x/text`, whose `bidi` has the first, is a dependency
-for normalization alone. So the Go answers `Bidi_Class` from a table of its own, and the Rust
-answers both, in public. ltr8-internet asks for them.
+Go's standard library has no `Bidi_Class`. Its `unicode` answers `General_Category`, and
+`golang.org/x/text`, whose `bidi` has `Bidi_Class`, is a dependency for normalization alone. So the
+Go answers `Bidi_Class` from a table of its own. ltr8-internet asks for it. The Rust answers both
+([below](#ones-that-change-no-answer)).
 
 The JDK and Python's `unicodedata` answer both, and the Java and the Python have no name for either.
 A JavaScript host answers `General_Category`, and no `Bidi_Class`. The TypeScript does not answer
@@ -117,13 +134,6 @@ Java and the TypeScript, and two lone surrogates in the Python and the Go.
 No text that is well formed is answered otherwise, and a parser refuses the text before its form is
 applied. One text of the corpus shows it, in six lines: the fold, and the skeletons of 15.1 and
 later. The comparison has no rule for it, and needs one with the driver of either port.
-
-### A text with no UTF-8, in Rust
-
-A `str` holds no lone surrogate and no byte that is no UTF-8, and a `char` is no surrogate. So no
-question but a parser's can be asked of either in the Rust. Of the corpus's 19,074 texts 604 hold a
-lone surrogate. The comparison has no way for a driver to say that it was not asked, and needs one
-with the driver of this port.
 
 ### A greatest length of 0, in Go
 
@@ -145,11 +155,11 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 | TypeScript | `octets`: its parser reads a `string`; and `joiners` on a host of 15.0 |
 | Python, not written | `octets`: its parser reads a `str`; and `joiners` on 3.12 |
 | Go, not written | `lone_surrogates`: its text is bytes; and `joiners` on 1.26 |
-| Rust, not written | `lone_surrogates`: its text is bytes |
+| Rust | `lone_surrogates`: no `str` holds one. It runs `octets`, since its parser reads bytes, and `joiners`; and the 6 cases of a length below 0 run as refusals of the options, since a `usize` holds none |
 
-The Java and the TypeScript have a reader, which their CI runs on every host it has: `HubVectorsTest`
-and `test/hub/identifier.test.ts`. Each answers every case it is asked as it is stated. The other
-three have none until they are written.
+The Java, the TypeScript and the Rust have a reader, which their CI runs on every host it has:
+`HubVectorsTest`, `test/hub/identifier.test.ts` and `tests/hub/main.rs`. Each answers every case it
+is asked as it is stated. The other two have none until they are written.
 
 ## The host's rule
 
@@ -170,50 +180,71 @@ the Go building it carries. Rust's standard library answers none, and its port i
 - **A range of a text.** The Java judges `text[from, to)` as well as a whole text, wherever it
   judges one, and as it judges the substring: it reads the range in place, in any `CharSequence`,
   and an index it answers is into the larger text. The TypeScript judges a whole `string`, and reads
-  from an index only to find where an identifier ends.
-- **How a profile is made.** A builder in the Java; a declaration, a plain record, in the
-  TypeScript, whose `start` and `continue` are the words a format's schema uses for what the
+  from an index only to find where an identifier ends. The Rust judges a slice of a `str`, and an
+  index it answers is into the slice.
+- **How a profile is made.** A builder in the Java and in the Rust; a declaration, a plain record,
+  in the TypeScript, whose `start` and `continue` are the words a format's schema uses for what the
   profile calls `startBase` and `continueBase`. The TypeScript also builds a profile unchecked
   (`identifierProfileOf`), for a caller that reports the incoherence to an author of its own.
 - **Methods and functions.** What is a method of a profile, a form or a level in the Java is a
   function taking it in the TypeScript, which has no class: [`surface.md`](surface.md) gives each.
-- **An absent answer.** `Optional.empty` in the Java, `undefined` in the TypeScript; a violation
-  with no place has the index `-1` in the Java and no `index` in the TypeScript.
-- **A script.** `Character.UnicodeScript` in the Java; its Unicode Character Database long name as
-  a string in the TypeScript, which lists the names, a JavaScript host naming none. The comparison
-  compares the names without regard to case.
+- **An absent answer.** `Optional.empty` in the Java, `undefined` in the TypeScript, `None` in the
+  Rust; a violation with no place has the index `-1` in the Java, no `index` in the TypeScript and
+  an `index` of `None` in the Rust.
+- **A script.** `Character.UnicodeScript` in the Java; its Unicode Character Database long name as a
+  string in the TypeScript, which lists the names, a JavaScript host naming none; `Script` in the
+  Rust, whose `name()` is the long name. The comparison compares the names without regard to case.
+- **`Bidi_Class` and `General_Category`, in the Rust.** Rust's standard library answers neither, so
+  the Rust answers both, in public, as `bidi_class` and `general_category`, from its own tables.
+  ltr8-internet asks for them. The Java and the TypeScript have no name for either, and the
+  comparison asks neither.
 - **A caller's error.** The platform's own exception: `IllegalArgumentException`,
-  `NullPointerException` or `IndexOutOfBoundsException` in the Java, `RangeError` in the
-  TypeScript.
+  `NullPointerException` or `IndexOutOfBoundsException` in the Java, `RangeError` in the TypeScript.
+  The Rust panics, where an index is no character's start.
 - **The words of a message.** A violation's `rule`, `index` and `codePoint` are compared; its
-  message is each port's, and the TypeScript's says which Unicode version the host carries.
+  message is each port's, and the TypeScript's says which Unicode version the host carries. In the
+  Rust no `Display` and no `Debug` of a refusal shows a character of the text: the `value` and the
+  `code_point` are fields a caller reads.
 - **What the host is asked about itself.** `hostUnicodeVersion`, `detectUnicodeVersion`,
   `describeHostUnicode` and `hostJudgement` are the TypeScript's alone, as are `scriptOf` and
   `scriptNamed`, which stand where the Java reads the JDK's.
 - **Equality and text.** The Java's values have `equals`, `hashCode` and `toString`; the
-  TypeScript's are plain records, frozen.
+  TypeScript's are plain records, frozen. Every type of the Rust's is `Clone`, `Eq` and `Hash`, but
+  for the two builders, which are not `Hash`, and a `ConfusableScope`, which is neither `Eq` nor
+  `Hash`; and every one has `Debug`.
+- **The version that judges, in the Rust.** Rust's standard library answers none of the questions,
+  so the port carries every table it reads, of 18.0, the newest version carried here, and is its own
+  host. It judges by 18.0 on every compiler, until a release of the port moves it. A Java or a
+  Python judges by its runtime's version, so one program may read a name that another refuses, where
+  the name holds a character of a version between. Normalization is the crate
+  `unicode-normalization`'s, 0.1.26 or later, whose version of Unicode is the crate's own: 0.1.26 is
+  of 18.0. A newer one does no harm to a parser, since a character that the tables do not assign is
+  refused. The comparison runs the port with hosts of 18.0, and with no other.
 
 ### Of a parser of identifiers
 
 [`parser.md`](parser.md) says what it answers, and none of these changes an answer.
 
-- **How a parser is made.** A builder in the Java; a record of options in the TypeScript.
+- **How a parser is made.** A builder in the Java and in the Rust; a record of options in the
+  TypeScript.
 - **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
   normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
-  whole text.
+  whole text. The Rust reads a slice, of a text or of its bytes.
 - **Whether a refusal has a value.** `Optional<String>` in the Java; `undefined` in the TypeScript
-  where there is none. They have one for the same texts.
+  where there is none; an `Option<String>` in the Rust. They have one for the same texts.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
-  since a `NaN` would admit every text.
+  since a `NaN` would admit every text. A `ParserBuildError` in the Rust, whose lengths are each a
+  `usize` and hold no negative.
 - **A refusal without an exception.** The Java calls a function the caller gives, and returns what
   it answers, so that nothing is made to hold the refusal; its `constraint` throws unless
-  overridden. The TypeScript answers a frozen record. They hold the same rule, index, value and
-  constraint for the same texts.
+  overridden. The TypeScript answers a frozen record, and the Rust the `Err` of `parse`. They hold
+  the same rule, index, value and constraint for the same texts.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
-  reads, and a reader binds the two once. The TypeScript answers the string, for the caller to make
-  what it likes of.
-- **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. Both ports'
-  strings are UTF-16, so neither `length()` nor `.length` gives it but for a text of ASCII. A
-  difference of unit between two ports is a defect.
+  reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
+  `Cow<str>`, for the caller to make what it likes of.
+- **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. The Java's and
+  the TypeScript's strings are UTF-16, so neither `length()` nor `.length` gives it but for a text
+  of ASCII. The Rust's are UTF-8, and a lone surrogate given as bytes is three of them. A difference
+  of unit between two ports is a defect.

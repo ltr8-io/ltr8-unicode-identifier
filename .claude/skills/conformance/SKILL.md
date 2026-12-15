@@ -17,8 +17,13 @@ description:
 ```bash
 node -p process.versions.unicode                       # what the Node on the path carries
 ls ~/.sdkman/candidates/java/                          # the JDKs at hand
-JAVA_HOME=<a JDK of that version> conformance/run.sh   # conformance/README.md, The hosts
+# the hosts are in conformance/README.md, The hosts
+JAVA_HOME=<a JDK of that version> conformance/run.sh java typescript
 ```
+
+On hosts of 18.0, name the Rust as well: `conformance/run.sh java typescript rust`. The Rust
+carries 18.0 alone, whatever its compiler, so a run that names no port ends `2` on any other
+version.
 
 It builds each port **as it stands in its working tree**, so say which commit each was at and
 whether its tree was clean. `0`: the ports differ only as `docs/differences.md` says. `1`: they

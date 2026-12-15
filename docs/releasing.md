@@ -14,8 +14,8 @@ steps in that port's `CLAUDE.md`. What is common is here.
   data files and the list of differences as they stand there.
 - **A prerelease is a port's own** and claims no alignment with the others. Its spelling is its
   ecosystem's: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
-- **A new port joins at the current project version**, once the comparison passes. Python, Go and
-  Rust have no port yet.
+- **A new port joins at the current project version**, once the comparison passes. Python and Go
+  have no port yet, and the Rust has released nothing.
 
 ## The rules every port keeps
 
@@ -33,7 +33,9 @@ steps in that port's `CLAUDE.md`. What is common is here.
 
 1. Every issue in the version's milestone has its fix merged in each port it names.
 2. The comparison passes between the commits to be released, on hosts of each Unicode version
-   that has a pair of hosts (`conformance/run.sh`), and the report says which versions had none.
+   that has a pair of hosts, and the report says which versions had none. The run names its
+   ports: `conformance/run.sh java typescript`, and `conformance/run.sh java typescript rust` on
+   hosts of 18.0, the one version the Rust carries.
 3. Every difference is an entry of [`differences.md`](differences.md).
 4. [`surface.md`](surface.md) has the names the version fixes. Before a port's first version its
    names are free; after it, a rename is a major version.
@@ -46,6 +48,7 @@ Each port by its own Releasing section, on the owner's word for that version of 
 | ---------- | ------------- | --------------------------------------------------------- |
 | Java       | Maven Central | `ltr8-unicode-identifier-java/CLAUDE.md`, Releasing       |
 | TypeScript | npm           | `ltr8-unicode-identifier-typescript/CLAUDE.md`, Releasing |
+| Rust       | crates.io     | `ltr8-unicode-identifier-rust/CLAUDE.md`, Releasing, whose steps are not written yet |
 
 ## After
 

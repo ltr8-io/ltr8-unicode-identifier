@@ -31,9 +31,11 @@ Each port's README says how to install and use it.
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
+| Rust       | [ltr8-unicode-identifier-rust](https://github.com/ltr8-io/ltr8-unicode-identifier-rust)             | `ltr8-unicode-identifier`, a crate | Rust 1.85 and later, with no standard library and `alloc` | 15.0, 15.1, 16.0, 17.0, 18.0, its properties of 18.0 |
 
-There is no port in Python, Go or Rust yet. Each is to be written, and
-[`docs/adding-a-port.md`](docs/adding-a-port.md) has what is settled for it.
+The Rust holds a first implementation, and has released nothing. There is no port in Python or Go
+yet. Each is to be written, and [`docs/adding-a-port.md`](docs/adding-a-port.md) has what is settled
+for it.
 
 A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
 version the port carries. A runtime older than that is not supported: a port still answers there,
@@ -55,12 +57,14 @@ spelled as its ecosystem spells one, and claims no alignment with the other port
 joins at the current project version, once the comparison passes. The comparison at project
 version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
 
-The project version is 1.0.1, released by every port.
+The project version is 1.0.1, released by the Java and the TypeScript. The Rust has released
+nothing.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
 | Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | Text as a `CharSequence`, and a range of it |
 | TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
+| Rust       | nothing                                                     | a first implementation          |
 
 This table is the record of what is released, and is changed with each release.
 
@@ -72,8 +76,13 @@ which carries Unicode 15.0 and 15.1 and is not released, answer alike over every
 They were compared on runtimes of Unicode 15.0, Java 21 and Node 20.8.1, of 15.1, Java 23 and Node
 21.7.3, of 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
 early-access build of Java 28 and a nightly build of Node 28. No released Node carries 18.0
-([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)).
-[`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
+([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust at commit `34f2c14`,
+which is not released, answers as the Java at `beea8fb` and the TypeScript at `651260f` do over
+every code point and 19,074 texts, on those runtimes of 18.0, but for what it cannot ask of a lone
+surrogate and the difference of `Script_Extensions` that the TypeScript has:
+[`docs/differences.md`](docs/differences.md) gives each a rule. Its tables are of 18.0, so it is
+compared on no other version. [`conformance/README.md`](conformance/README.md) says what is asked
+and how to run it.
 
 ## No port is the reference
 
@@ -104,7 +113,7 @@ say who is wrong.
   [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
   and
   [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
-  and no release holds it yet.
+  and the Rust has one in its first implementation. No release holds it yet.
 - **`NFKC_Casefold` is the Unicode Standard's identifier caseless match** (§3.13, D147): the
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
