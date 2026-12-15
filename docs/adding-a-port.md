@@ -101,8 +101,8 @@ to 0.25 ms, and one of 1 MiB about 512 times that.
 ### A long run of marks, in Python
 
 `unicodedata.normalize` puts the marks of a text in order by a sort whose time grows with the square
-of a run, and so does the same for U+0F81, in CPython 3.12.0, 3.13.0 and 3.14.0. 3.12.16, 3.13.18,
-3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of its
+of a run, and so does its decomposition of U+0F81, in CPython 3.12.0, 3.13.0 and 3.14.0.
+3.12.16, 3.13.18, 3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of its
 own, and says what a text of 2,048 bytes costs on each in its README. The length limit bounds it.
 
 ## The repository

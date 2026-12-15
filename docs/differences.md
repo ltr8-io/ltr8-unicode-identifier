@@ -67,8 +67,8 @@ profile's places to differ at the two code points alone. It reports a Java that 
 outside the contexts UTS #39 permits, or refuses one within them. It holds the Go and the Python as
 it holds the TypeScript. It also requires the difference: on hosts of 15.0 a run fails where either
 property, or any of the five profiles compared that are built on one, does not differ so. A run
-there counts 2,254 under it: 2,247 lines, of 451 texts, and seven properties over every code point.
-It allows nothing of the two profiles built on neither property, nor anything on hosts of any other
+there counts 2,284 under it for each pair: 2,277 lines, of 457 texts, and seven properties over
+every code point. It allows nothing of the two profiles built on neither property, nor anything on hosts of any other
 version.
 
 A parser of identifiers differs in the same way: the TypeScript's refuses the value at its first
@@ -138,8 +138,10 @@ for: the Go's reader runs each as a parser of the default, which reads 256 bytes
 The rule `greatest-length-of-0-in-go` is of the Go and another port alone. It allows the line of
 those two rows only where the other port writes `no parser` and the Go writes the answer of the
 default parser to the text, "a", which a parser of the plain profile reads. It requires both rows to
-differ so. A run counts 4 under it, two rows against each of the Java and the TypeScript. A Rust
-port that reads a `usize` has the same rows as the Java does, and no difference.
+differ so. A run counts 4 under it with the Go, the Java and the TypeScript, two rows against each of the
+Java and the TypeScript, and 6 with the Python as well, since the Go and the Python also differ on
+rows 41 and 51. A Rust port that reads a `usize` has the same rows as the Java does, and no
+difference.
 
 ## Capability declarations
 

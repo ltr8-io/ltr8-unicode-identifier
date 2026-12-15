@@ -39,7 +39,7 @@ text. So is the one `form.apply` takes.
 | ---------------- | ------------------------------------------ | ------------------ | ------------------------------ |
 | Java             | a `CharSequence`                           | UTF-16 code units  | holds a lone surrogate         |
 | TypeScript       | a `string`                                 | UTF-16 code units  | holds a lone surrogate         |
-| Python | a `str`                                    | code points        | holds a lone surrogate         |
+| Python           | a `str`                                    | code points        | holds a lone surrogate         |
 | Go               | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
 | Rust             | a `&str`, and for a parser alone anything that gives bytes, `AsRef<[u8]>` | bytes of its UTF-8, from the start of the slice | a parser's alone can be: bytes that are no UTF-8 |
 
