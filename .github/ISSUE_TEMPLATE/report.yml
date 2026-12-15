@@ -19,7 +19,7 @@ body:
         - Java (io.ltr8:ltr8-unicode-identifier)
         - TypeScript (@ltr8/unicode-identifier)
         - Python (ltr8-unicode-identifier)
-        - Go (github.com/ltr8-io/ltr8-unicode-identifier-go)
+        - Go (ltr8.io/unicode-identifier)
         - Rust (ltr8-unicode-identifier)
     validations:
       required: true

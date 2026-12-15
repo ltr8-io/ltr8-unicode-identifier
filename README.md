@@ -32,7 +32,7 @@ Each port's README says how to install and use it.
 | Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
 | Python     | [ltr8-unicode-identifier-python](https://github.com/ltr8-io/ltr8-unicode-identifier-python)         | `ltr8-unicode-identifier`, a distribution | Python 3.12 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the host's own: 15.0 on 3.12, 15.1 on 3.13, 16.0 on 3.14 and 17.0 on 3.15 |
-| Go         | [ltr8-unicode-identifier-go](https://github.com/ltr8-io/ltr8-unicode-identifier-go)                 | `github.com/ltr8-io/ltr8-unicode-identifier-go` | Go 1.26 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the Go's own: 15.0 on 1.26 and 17.0 on 1.27 |
+| Go         | [ltr8-unicode-identifier-go](https://github.com/ltr8-io/ltr8-unicode-identifier-go)                 | `ltr8.io/unicode-identifier` | Go 1.26 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the Go's own: 15.0 on 1.26 and 17.0 on 1.27 |
 | Rust       | [ltr8-unicode-identifier-rust](https://github.com/ltr8-io/ltr8-unicode-identifier-rust)             | `ltr8-unicode-identifier`, a crate | Rust 1.85 and later, with no standard library and `alloc` | 15.0, 15.1, 16.0, 17.0, 18.0, its properties of 18.0 |
 
 The Python, the Go and the Rust each hold a first implementation, and have released nothing.
