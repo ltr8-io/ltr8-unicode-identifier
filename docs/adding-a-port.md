@@ -22,7 +22,7 @@ do not answer is an issue here, and is answered here for every port.
 3. **The oldest runtime** is the oldest whose character data is at least 15.0, the oldest version
    carried here.
 4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
-   bytes of the text's UTF-8 in every port, whatever its strings hold.
+   text's code points in every port, whatever its strings hold.
 5. **How it refuses.** Only a parser refuses a text, with a typed error that carries the rule and
    the index, and the value or the length that refused it where the port may hold the text: the Go
    and the Python hold none, and whether any port may is the owner's to decide
@@ -105,8 +105,8 @@ to 0.25 ms, and one of 1 MiB about 512 times that.
 `unicodedata.normalize` puts the marks of a text in order by a sort whose time grows with the square
 of a run, and so does its decomposition of U+0F81, in CPython 3.12.0, 3.13.0 and 3.14.0. 3.12.16,
 3.13.18, 3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of
-its own, and says what a text of 2,048 bytes costs on each in its README. The length limit bounds
-it.
+its own, and says what a text of 2,048 code points costs on each in its README. The length limit
+bounds it.
 
 ## The repository
 

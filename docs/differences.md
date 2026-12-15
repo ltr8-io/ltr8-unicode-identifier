@@ -133,7 +133,8 @@ refuse it, since no identifier has a length of 0. A Go program states its option
 fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
 `conformance/lengths.json`, 41 and 51, and three of the stated cases show it, which
 [`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences, has the rule
-for: the Go's reader runs each as a parser of the default, which reads 256 bytes and refuses 257.
+for: the Go's reader runs each as a parser of the default, which reads 256 code points and refuses
+257.
 
 The rule `greatest-length-of-0-in-go` is of the Go and another port alone. It allows the line of
 those two rows only where the other port writes `no parser` and the Go writes the answer of the
@@ -283,7 +284,11 @@ answers none, and its port is its own host.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
   reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
   `Cow<str>`, for the caller to make what it likes of.
-- **How a length is counted.** It is in bytes of UTF-8 in every port, and one answer. The Java's and
-  the TypeScript's strings are UTF-16, so neither `length()` nor `.length` gives it but for a text
-  of ASCII. The Rust's are UTF-8, and a lone surrogate given as bytes is three of them. A difference
-  of unit between two ports is a defect.
+- **How a length is counted.** It is in code points in every port, and one answer: a lone surrogate
+  counts one, and bytes that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The
+  Java's and the TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's
+  own length gives it but for a text of ASCII. A lone surrogate that the Go's or the Rust's driver
+  gives as the three bytes UTF-8 would give it is three maximal subparts, and counts three where the
+  others count one: the eight rows of `lengths.json` that hold lone surrogates after `a` stand at
+  limits in bytes, and have two answers until those drivers count them one. A difference of unit
+  between two ports is a defect.

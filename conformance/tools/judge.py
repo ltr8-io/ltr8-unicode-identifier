@@ -602,8 +602,8 @@ class Answer:
     constraint: str | None = None
 
 
-def octets_of(text: str) -> int:
-    return len(text.encode("utf-8", "surrogatepass"))
+def code_points_of(text: str) -> int:
+    return len(text)
 
 
 def length_refused(options: Options, length: int) -> Answer | None:
@@ -623,7 +623,7 @@ def ill_formed(index: int) -> Answer:
 def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True) -> Answer:
     """What a parser of ``options`` answers of ``text``, with the sets of ``version`` and, where
     ``newer``, A1 as UTS #39 has it from 18.0. It stops where the two readings part."""
-    refused = length_refused(options, octets_of(text))
+    refused = length_refused(options, code_points_of(text))
     if refused:
         return refused
     lone = next((i for i, c in enumerate(text) if 0xD800 <= ord(c) <= 0xDFFF), None)
@@ -642,7 +642,7 @@ def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True
 def judge_octets(options: Options, octets: bytes) -> Answer:
     """What it answers of octets that are no UTF-8: a refusal, of the length or of the first octet
     that is part of no character."""
-    refused = length_refused(options, len(octets))
+    refused = length_refused(options, len(octets.decode("utf-8", "replace")))
     if refused:
         return refused
     try:
