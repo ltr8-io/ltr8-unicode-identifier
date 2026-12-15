@@ -18,7 +18,7 @@ do not answer is an issue here, and is answered here for every port.
    platform gives, and for which Unicode version, and how a program tells that version. That list
    decides what the port carries: a table only for what the host does not answer, or answers for
    another version. It is the port's first design decision and goes in its `CLAUDE.md`.
-   [The three next](#python-go-and-rust) have theirs below.
+   [The three next](#python-go-and-rust) have theirs below, the Go's and the Rust's as written.
 3. **The oldest runtime** is the oldest whose character data is at least 15.0, the oldest version
    carried here.
 4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
@@ -29,7 +29,7 @@ do not answer is an issue here, and is answered here for every port.
    port's own.
 6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
-   Python and Go have a proposed column, which the writer may change.
+   Python has a proposed column, which the writer may change. The Go's and the Rust's are written.
 7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## Python, Go and Rust
@@ -40,14 +40,14 @@ do not answer is an issue here, and is answered here for every port.
 | Unicode of each release | 3.12: 15.0, 3.13: 15.1, 3.14: 16.0, 3.15: 17.0 | 1.26: 15.0, 1.27: 17.0 | the port's own tables', 18.0, on every compiler |
 | How a program tells it | `unicodedata.unidata_version` | `unicode.Version` | it is the port's constant |
 | On a version not carried | one warning, through `warnings` | nothing is printed: the `Unicode` says which version it is of | cannot be |
-| `XID_Start`, `XID_Continue` | `str.isidentifier`, of the character and of `a` and the character; `_` is not `XID_Start` | from `ID_Start` and `ID_Continue`, and NFKC | a table |
+| `XID_Start`, `XID_Continue` | `str.isidentifier`, of the character and of `a` and the character; `_` is not `XID_Start` | from `ID_Start` and `ID_Continue`, less a generated table of what UAX #31 takes out | a table |
 | `ID_Start`, `ID_Continue` | from `unicodedata.category`, `Other_ID_Start`, `Other_ID_Continue` and the pattern properties, less on 3.12 the four characters that [`answers.md`](answers.md) names, which `Other_ID_Continue` gained at 15.1 | the same, from `unicode`'s tables | a table |
 | `General_Category` | `unicodedata.category` | `unicode`'s tables | a table, which the port answers from |
 | `Bidi_Class` | not asked: `unicodedata` has it | a table, which the port answers from: `unicode` has none | a table, which the port answers from |
 | NFC, NFD, NFKC, NFKD | `unicodedata` | `golang.org/x/text/unicode/norm`, and [past 30 marks](#a-long-run-of-marks-in-go) the port's own | `unicode-normalization`, 0.1.26 or later, which is 18.0 |
 | `NFKC_Casefold` | from `str.casefold` and NFKC, or a table | from `cases.Fold`, which is wrong for 172 Cherokee letters, or a table | a table |
 | `Default_Ignorable_Code_Point` | a table | from `unicode`'s tables | a table |
-| Script | a table | `unicode.Scripts` | a table |
+| Script | a table | a table of 18.0, narrowed by the characters the Go assigns, since `unicode.Scripts` is of the Go's version and would give a character of 17.0 no script on 1.26 | a table |
 | `White_Space`, `Pattern_White_Space` | a table | `unicode`'s tables | a table |
 | Joining types, virama, vowel signs | a table; `unicodedata.combining` for a virama | a table | a table |
 | `Script_Extensions`, UTS #39 | a table of each version | a table of each version | a table of each version |
@@ -66,7 +66,10 @@ ports not yet written would have.
 COMBINING GRAPHEME JOINER, in every form and through every function. It cuts the run before it puts
 the marks in order, so `q` with 20 of U+0301 and then 20 of U+0316, and `q` with the same marks the
 other way about, come out as two texts and not one. `IsNormalString` answers false of `q` with 31 of
-U+0316, which is in NFC. The port answers by UAX #15 for a run of any length.
+U+0316, which is in NFC. `norm` cuts a run of characters of class 0 that compose backward in the
+same way: the Gurung Khema vowel signs such as U+16127, the Hangul vowels and trailing
+consonants, U+0B3E, and U+0F81 once it is decomposed, each of which composes with the starter
+before it and so counts toward the 30. The port answers by UAX #15 for a run of any length.
 
 1. **Which texts.** The port asks `norm` first. `norm` puts U+034F in where it cuts and nowhere
    else, and no form takes one out, so its answer stands where it holds as many of U+034F as the
@@ -82,7 +85,10 @@ U+0316, which is in NFC. The port answers by UAX #15 for a run of any length.
 4. **Together**, for NFC and NFKC, by the standard's algorithm. A character is tried with the last
    one of class 0 where nothing stands between them, or where the nearest that does has a lower
    class. The two are composed where `norm.NFC` makes one character of them, which holds the
-   exclusions and Hangul.
+   exclusions. The port reads these pairs from `norm` once, into a sorted table of the characters
+   whose decomposition ends in a character that `norm.NFC` composes back, as 961 on Unicode 17.0 in
+   about 10 ms, and composes Hangul by the algorithm. It asks `norm` nothing for each pair: one
+   call for a pair of a run costs an allocation, and a run of 2,048 of U+16127 cost about 5,000.
 
 `NFKC_CASEFOLD` goes through the port's NFD and NFC, and a skeleton through its NFD, so neither asks
 `norm` itself. The family `long-runs` of [`conformance/cases/`](../conformance/cases/README.md) has

@@ -18,7 +18,7 @@ description:
 node -p process.versions.unicode                       # what the Node on the path carries
 ls ~/.sdkman/candidates/java/                          # the JDKs at hand
 # the hosts are in conformance/README.md, The hosts
-JAVA_HOME=<a JDK of that version> conformance/run.sh java typescript
+JAVA_HOME=<a JDK of that version> conformance/run.sh java typescript go
 ```
 
 On hosts of 18.0, name the Rust as well: `conformance/run.sh java typescript rust`. The Rust

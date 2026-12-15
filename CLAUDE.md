@@ -22,12 +22,13 @@ history and release steps. Its issues are here.
 | ---------- | -------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
 | Java       | `../ltr8-unicode-identifier-java`       | `ltr8-io/ltr8-unicode-identifier-java`       | `io.ltr8:ltr8-unicode-identifier`, Maven Central |
 | TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` | `@ltr8/unicode-identifier`, npm                  |
+| Go         | `../ltr8-unicode-identifier-go`         | `ltr8-io/ltr8-unicode-identifier-go`         | `github.com/ltr8-io/ltr8-unicode-identifier-go`, a tag |
 | Rust       | `../ltr8-unicode-identifier-rust`       | `ltr8-io/ltr8-unicode-identifier-rust`       | `ltr8-unicode-identifier`, crates.io             |
 
 A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository
-`ltr8-io/ltr8-unicode-identifier-<language>`. The Rust holds a first implementation, and has
-released nothing. Python and Go are to be written, and `docs/adding-a-port.md` is what their writers
-are sent to.
+`ltr8-io/ltr8-unicode-identifier-<language>`. The Go and the Rust each hold a first
+implementation, and have released nothing. Python is to be written, and `docs/adding-a-port.md` is
+what its writer is sent to.
 
 ## What is here, and what is not
 
@@ -147,7 +148,7 @@ skills are documentation. Before the pull request is opened:
 2. **`scripts/check-ucd.sh`.** A data file added or moved is the file unicode.org serves, byte for
    byte, with its row in `ucd/SOURCES.txt`. The pull request says how it was fetched and that it
    was not edited.
-3. **`conformance/run.sh java typescript`, and `conformance/run.sh java typescript rust` on
+3. **`conformance/run.sh java typescript go`, and `conformance/run.sh java typescript rust` on
    hosts of 18.0, for a change to the comparison, a driver or the corpus**, with the hosts that
    ran and the Unicode version they carry. The Rust carries 18.0 alone, so a run that names no
    port ends `2` on any other version. A change that should catch a difference is
@@ -194,7 +195,7 @@ and GitHub's setting that restricts pull-request creation to collaborators enfor
 
 ```bash
 # the comparison, which names the Rust on hosts of 18.0 alone
-JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh java typescript
+JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh java typescript go
 JAVA_HOME=<a JDK of 18.0> conformance/run.sh java typescript rust
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
 python3 conformance/tools/check.py     # the stated cases: their form, and every answer again
@@ -206,7 +207,9 @@ JDKs on the development machine are SDKMAN's, one directory a version under
 `~/.sdkman/candidates/java/`. The Node on the path carries Unicode 16.0; the others are fnm's
 (`fnm list`), and `fnm exec --using=<version> conformance/run.sh java typescript` runs the
 comparison on one. `node -p process.versions.unicode` says what a Node carries; the runner says
-what each host carries and refuses hosts that differ. The Rust's host is its own tables, of 18.0,
+what each host carries and refuses hosts that differ. The Go's host is the `go` on the path, and
+`GOTOOLCHAIN=go1.26.0` gives the older, whose Unicode is 15.0; the Go's driver builds in the
+temporary directory. The Rust's host is its own tables, of 18.0,
 so it is named only on hosts of 18.0.
 
 ## Working here
