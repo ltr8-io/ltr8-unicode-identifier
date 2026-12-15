@@ -127,6 +127,23 @@ function parsed(line) {
   };
 }
 
+/** Whether a text holds a surrogate that is half of no pair. */
+const holdsLoneSurrogate = (text) => /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(text);
+
+/** A line of `texts` that a port could not ask: the question's key, the text's number and the question. */
+const unasked = (line) => /^((\d+)(?: v\d)? (\w+)) unasked$/.exec(line);
+
+/**
+ * The texts a line of `texts` is asked of: the text, the next one as well for `confusable`, and for a collision of n
+ * names the text numbered i and those 3, 6 and on after it, from the first again past the last.
+ */
+function askedOf(number, question) {
+  if (question === 'confusable') return [number, (number + 1) % TEXTS.length];
+  const collision = /^collision(\d+)$/.exec(question);
+  if (collision === null) return [number];
+  return Array.from({ length: Number(collision[1]) }, (_, k) => (number + k * 3) % TEXTS.length);
+}
+
 /**
  * The differences that are deliberate. `texts(pair, a, b)` and `parser(pair, a, b)` say whether a line's difference
  * is this rule's, and `codepoints(pair, property, a, b)` whether a property's is, `a` and `b` being its runs.
@@ -134,6 +151,27 @@ function parsed(line) {
  * on which nothing differs is reported.
  */
 const RULES = [
+  {
+    name: 'unasked-of-a-lone-surrogate',
+    entry: 'A text with no UTF-8, in Rust',
+    // A port whose text holds no lone surrogate writes `unasked` in place of an answer it cannot be asked: of a text
+    // that holds one, of a pair or a list of names of which one holds one, and at U+D800 to U+DFFF. That alone may
+    // differ. An `unasked` of any other text or code point is reported, and so is any other line of such a text.
+    texts(pair, a, b) {
+      const [line, other] = unasked(a) !== null ? [a, b] : [b, a];
+      const key = unasked(line);
+      if (key === null || !other.startsWith(`${key[1]} `)) return false;
+      return askedOf(Number(key[2]), key[3]).some((number) => holdsLoneSurrogate(TEXTS[number]));
+    },
+    codepoints(pair, property, a, b) {
+      const surrogate = (codePoint) => codePoint >= 0xd800 && codePoint <= 0xdfff;
+      const whole = `${property} d800 dfff unasked`;
+      const elsewhere = (runs) => runs.some((line) => line.endsWith(' unasked') && line !== whole);
+      if (!a.includes(whole) && !b.includes(whole)) return false;
+      if (elsewhere(a) || elsewhere(b)) return false;
+      return [...differing(a, b)].every(surrogate);
+    },
+  },
   {
     name: 'script-extensions-under-a-forced-version',
     entry: 'Script_Extensions under a forced version',

@@ -29,7 +29,7 @@ do not answer is an issue here, and is answered here for every port.
    port's own.
 6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
-   Python, Go and Rust have a proposed column, which the writer may change.
+   Python and Go have a proposed column, which the writer may change.
 7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## Python, Go and Rust

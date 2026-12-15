@@ -22,10 +22,12 @@ history and release steps. Its issues are here.
 | ---------- | -------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
 | Java       | `../ltr8-unicode-identifier-java`       | `ltr8-io/ltr8-unicode-identifier-java`       | `io.ltr8:ltr8-unicode-identifier`, Maven Central |
 | TypeScript | `../ltr8-unicode-identifier-typescript` | `ltr8-io/ltr8-unicode-identifier-typescript` | `@ltr8/unicode-identifier`, npm                  |
+| Rust       | `../ltr8-unicode-identifier-rust`       | `ltr8-io/ltr8-unicode-identifier-rust`       | `ltr8-unicode-identifier`, crates.io             |
 
 A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository
-`ltr8-io/ltr8-unicode-identifier-<language>`. Python, Go and Rust are to be written. None has a
-repository yet, and `docs/adding-a-port.md` is what their writers are sent to.
+`ltr8-io/ltr8-unicode-identifier-<language>`. The Rust holds a first implementation, and has
+released nothing. Python and Go are to be written, and `docs/adding-a-port.md` is what their writers
+are sent to.
 
 ## What is here, and what is not
 

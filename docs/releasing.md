@@ -14,8 +14,8 @@ steps in that port's `CLAUDE.md`. What is common is here.
   data files and the list of differences as they stand there.
 - **A prerelease is a port's own** and claims no alignment with the others. Its spelling is its
   ecosystem's: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
-- **A new port joins at the current project version**, once the comparison passes. Python, Go and
-  Rust have no port yet.
+- **A new port joins at the current project version**, once the comparison passes. Python and Go
+  have no port yet, and the Rust has released nothing.
 
 ## The rules every port keeps
 
@@ -46,6 +46,7 @@ Each port by its own Releasing section, on the owner's word for that version of 
 | ---------- | ------------- | --------------------------------------------------------- |
 | Java       | Maven Central | `ltr8-unicode-identifier-java/CLAUDE.md`, Releasing       |
 | TypeScript | npm           | `ltr8-unicode-identifier-typescript/CLAUDE.md`, Releasing |
+| Rust       | crates.io     | `ltr8-unicode-identifier-rust/CLAUDE.md`, Releasing, whose steps are not written yet |
 
 ## After
 
