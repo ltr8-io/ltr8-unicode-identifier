@@ -224,9 +224,10 @@ answers none, and its port is its own host.
 - **A refusal holds no text, in the Go.** A `*ParseError` is a rule, an index and `InForm`, which
   says that the index is into the text in the profile's form. The text is no field of it, and no
   `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character. The other ports' refusals have a
-  `value`, as [a parser's](#of-a-parser-of-identifiers) says, and whether any may is the owner's to
-  decide. The family rule holds the Go until he does, and the driver makes the form of the text
-  again where the index is into it.
+  `value`, as [a parser's](#of-a-parser-of-identifiers) says, which departs from the rule that a
+  refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
+  rule holds the Go until then, and the driver makes the form of the text again where the index is
+  into it.
 - **A `Unicode` is the caller's own, in the Go.** `Of`, `Latest` and `Runtime` each give a pointer
   to a copy, and two are equal as values and not as pointers. The zero `Unicode` is of 15.0, the
   zero `ConfusableScope` of the host's, and a null of `encoding/json/v2` sets a field to the zero.
