@@ -41,8 +41,8 @@ text. So is the one `form.apply` takes.
 | Java             | a `CharSequence`                           | UTF-16 code units  | holds a lone surrogate         |
 | TypeScript       | a `string`                                 | UTF-16 code units  | holds a lone surrogate         |
 | Python, proposed | a `str`                                    | code points        | holds a lone surrogate         |
-| Go     | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
-| Rust   | a `&str`, and for a parser alone anything that gives bytes, `AsRef<[u8]>` | bytes of its UTF-8, from the start of the slice | a parser's alone can be: bytes that are no UTF-8 |
+| Go               | a `string`                                 | bytes of its UTF-8 | holds bytes that are no UTF-8  |
+| Rust             | a `&str`, and for a parser alone anything that gives bytes, `AsRef<[u8]>` | bytes of its UTF-8, from the start of the slice | a parser's alone can be: bytes that are no UTF-8 |
 
 A parser refuses a text that is not well formed, at the first place that is not
 ([`parser.md`](parser.md), A lone surrogate). No other question refuses one, and each answers of it
@@ -270,8 +270,8 @@ the proposal, and settles what the proposal left unsaid:
   into a field changes no other `Unicode`. The zero `Unicode` is the Unicode of 15.0 and the zero
   `ConfusableScope` is of the host's. `HostVersion()` is the version `Runtime` stands for.
 - **A text that is no UTF-8 is refused like a lone surrogate**, at its first byte. An index inside a
-  character is read as a byte that is no UTF-8, and `joiner_permitted` and `identifier_end` panic
-  only past the end of the text.
+  character is read as a byte that is no UTF-8. `JoinerPermitted` panics at the end of the text,
+  where no character stands, and `IdentifierEnd` past it.
 - **`Script`** is the long name of the script, a string, of a table of 18.0 that the characters the
   Go assigns narrow.
 - **`LookAlike`** answers the name kept of a skeleton where it is another text than the one asked

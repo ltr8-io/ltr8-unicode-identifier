@@ -204,7 +204,9 @@ const RULES = [
     // answer for it. A Go string holds them as six bytes that are no UTF-8 and leaves them as they are. So of such a
     // text the Go answers the text with its ignorables taken out, in the one place of each line that does it: the
     // fold of `forms` and of `direct`, and the skeletons of 15.1 and later, which are `v1` to `v4`. The rest of the
-    // line is the other port's, and no other line, field or text may differ.
+    // line is the other port's, and no other line, field or text may differ. The other port's place in the line is
+    // pinned too: it answers the pair the halves have become, in the form NFKC for the fold and NFD for a skeleton,
+    // which neither of those characters' skeletons changes further.
     required(pair) {
       return involves(pair, 'go') ? { texts: ['forms', 'direct', 'v1', 'v2', 'v3', 'v4'] } : {};
     },
@@ -215,15 +217,20 @@ const RULES = [
       if (key === null || !other.startsWith(key[0])) return false;
       const text = TEXTS[Number(key[1])];
       if (!HALVES_OF_A_PAIR.test(text)) return false;
-      const expected = unitsOf(text.replace(/\p{Default_Ignorable_Code_Point}/gu, ''));
+      const apart = text.replace(/\p{Default_Ignorable_Code_Point}/gu, '');
+      const expected = unitsOf(apart);
       if (key[2] === 'forms' || key[2] === 'direct') {
         // The fold is the sixth form of `forms` and the fifth of `direct`, which has no NONE.
         const at = key[2] === 'forms' ? 5 : 4;
         const fields = other.slice(key[1].length + key[2].length + 2).split(' | ');
         if (fields.length <= at) return false;
-        fields[at] = expected;
+        const together = unitsOf(apart.normalize('NFKC'));
+        const own = key[2] === 'direct' && at === fields.length - 1 ? fields[at].replace(/ \d+$/, '') : fields[at];
+        if (own !== together) return false;
+        fields[at] = fields[at].replace(own, expected);
         return go === `${key[1]} ${key[2]} ${fields.join(' | ')}`;
       }
+      if (other !== `${key[1]} v${key[3]} skel ${unitsOf(apart.normalize('NFD'))}`) return false;
       return go === `${key[1]} v${key[3]} skel ${expected}`;
     },
   },
