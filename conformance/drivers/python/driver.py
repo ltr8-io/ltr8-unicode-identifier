@@ -243,40 +243,38 @@ elif MODE == "codepoints":
         )
 elif MODE == "parser":
 
-    def refused(rule: str, index: int, value: "str | None") -> str:
-        return f"{rule}@{index}" + ("" if value is None else f" of {hexed(value)}")
-
-    def written(
-        parser: "L.IdentifierParser", error: "L.IdentifierParserError", t: str, larger: str, start: int
-    ) -> str:
-        """A refusal as the lines write it: an index into the value or the text, in UTF-16 units."""
+    def written(error: "L.IdentifierParserError", start: int) -> str:
+        """A refusal as the lines write it: the rule and its index in code points of the text."""
         if isinstance(error, L.IdentifierConstraintError):
             return error.constraint
         if isinstance(error, L.IdentifierLimitError):
-            return f"{error.limit}@{at(larger, error.index) - at(larger, start)}"
+            return f"{error.limit}@{error.index - start}"
         assert isinstance(error, L.IdentifierSyntaxError)
-        if error.in_value:
-            value = L.normalize(parser.profile.normalization, t)
-            return refused(error.rule, at(value, error.index), value)
-        return refused(error.rule, at(larger, error.index) - at(larger, start), None)
+        return f"{error.rule}@{error.index - start}"
 
-    def parse_of(parser: "L.IdentifierParser", t: str) -> tuple[str, str]:
-        """What `parse` answers, written, and the value it read, where it read one."""
+    def parse_of(
+        parser: "L.IdentifierParser", t: str
+    ) -> tuple[str, str, "L.IdentifierParserError | None"]:
+        """What `parse` answers, written, the value it read, where it read one, and its refusal."""
         try:
             value = parser.parse(t)
         except L.IdentifierParserError as error:
-            return written(parser, error, t, t, 0), ""
-        return f"= {hexed(value)}", value
+            return written(error, 0), "", error
+        return f"= {hexed(value)}", value, None
 
     def refusal_of(parser: "L.IdentifierParser", t: str, larger: str, start: int, end: int) -> str:
         """What `refusal` answers of the range, written, `-` where the range reads."""
         error = parser.refusal(larger, start, end)
-        return "-" if error is None else written(parser, error, t, larger, start)
+        return "-" if error is None else written(error, start)
 
     def answers(parser: "L.IdentifierParser", t: str) -> str:
-        parsed, value = parse_of(parser, t)
+        parsed, value, error = parse_of(parser, t)
         judged = value
-        if " of " in parsed:
+        if isinstance(error, L.IdentifierSyntaxError) and not any(
+            0xD800 <= ord(c) < 0xE000 for c in t
+        ):
+            # The refusal holds no value: the form of the text is the value judged, but for a text
+            # with a lone surrogate.
             judged = L.normalize(parser.profile.normalization, t)
         elif not parsed.startswith("= "):
             judged = t

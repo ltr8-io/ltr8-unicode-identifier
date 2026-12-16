@@ -428,10 +428,32 @@ func utf16Of(r rune) []uint16 {
 	return []uint16{uint16(r)}
 }
 
-// refused is the refusal of a text as the comparison writes it: the rule and the index in UTF-16 units, into the
-// text in the profile's form where the refusal says so, which is then written as well. The refusal holds none of
-// the text, so the form makes it again.
-func refused(form identifier.Normalization, text string, err error) string {
+// codePoints is the number of code points of the text before a byte, a lone surrogate being one.
+func codePoints(text string, byteIndex int) int {
+	count := 0
+	for i := 0; i < byteIndex; count++ {
+		if surrogateAt(text, i) >= 0 {
+			i += 3
+			continue
+		}
+		_, size := utf8.DecodeRuneInString(text[i:])
+		i += size
+	}
+	return count
+}
+
+// holdsSurrogate is whether a text holds a surrogate, which is three bytes of it.
+func holdsSurrogate(text string) bool {
+	for i := 0; i < len(text); i++ {
+		if surrogateAt(text, i) >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// refused is the refusal of a text as the comparison writes it: the rule and the index in code points of the text.
+func refused(text string, err error) string {
 	var pe *identifier.SyntaxError
 	var ce *identifier.ConstraintError
 	var le *identifier.LimitError
@@ -439,13 +461,9 @@ func refused(form identifier.Normalization, text string, err error) string {
 	case errors.As(err, &ce):
 		return strings.ToUpper(strings.ReplaceAll(strings.ToLower(ce.Constraint.String()), " ", "_"))
 	case errors.As(err, &le):
-		return fmt.Sprintf("%s@%d", le.Limit, mapOf(text).byteU[le.Index])
+		return fmt.Sprintf("%s@%d", le.Limit, codePoints(text, le.Index))
 	case errors.As(err, &pe):
-		if pe.InForm {
-			value := form.Apply(text)
-			return fmt.Sprintf("%s@%d of %s", pe.Rule, mapOf(value).byteU[pe.Index], hex(value))
-		}
-		return fmt.Sprintf("%s@%d", pe.Rule, mapOf(text).byteU[pe.Index])
+		return fmt.Sprintf("%s@%d", pe.Rule, codePoints(text, pe.Index))
 	}
 	panic(err)
 }
@@ -461,12 +479,13 @@ func answers(p identifier.Parser, t string) string {
 	case err == nil:
 		judged, parsed = value, "= "+hex(value)
 	case errors.As(err, &pe):
-		if pe.InForm {
+		// The refusal holds no value: the form of the text is the value judged, but for a text with a lone surrogate.
+		if !holdsSurrogate(t) {
 			judged = p.Profile().Normalization().Apply(t)
 		}
-		parsed = refused(p.Profile().Normalization(), t, err)
+		parsed = refused(t, err)
 	default:
-		parsed = refused(p.Profile().Normalization(), t, err)
+		parsed = refused(t, err)
 	}
 	var joiners strings.Builder
 	for i, r := range judged {
@@ -480,7 +499,7 @@ func answers(p identifier.Parser, t string) string {
 	}
 	refusal := "-"
 	if err != nil {
-		refusal = refused(p.Profile().Normalization(), t, err)
+		refusal = refused(t, err)
 	}
 	return strings.Join([]string{parsed, tried, b01(p.Valid(t)), refusal, joiners.String()}, " | ")
 }

@@ -139,14 +139,15 @@ difference on every line. [The lines](#the-lines) has each one. What matters in 
   each run of code points with one answer.
 - In `parser` a line is `length <row>` or `<text> p<profile>`, then `<parse> | <try> | <valid> |
   <refusal> | <joiners>`, or `no parser` where the options make none. `<parse>` is `= ` and the
-  value; `RULE@index`, followed by ` of ` and the value where the refusal has one; `MIN_LENGTH` or
-  `MAX_LENGTH`; or a limit, `INPUT_LENGTH@index` or `MARKS_IN_A_ROW@index`, whose index is into the
-  text in UTF-16 units. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
-  without an exception, written as `<parse>` writes one, or `-` where the text reads; a port that
-  answers it of a range reads the text as a range of a larger one, and writes an index into the
-  larger text as one into the text. The Java asks a parser bound to a refusal for it, and holds the
-  read of the whole text and the read of a range to the same answer. `<joiners>` is a boolean for
-  each joiner of the value judged, whether it is permitted.
+  value; `RULE@index`, a refusal of the syntax, whose index is into the text in code points;
+  `MIN_LENGTH` or `MAX_LENGTH`; or a limit, `INPUT_LENGTH@index` or `MARKS_IN_A_ROW@index`, whose
+  index is into the text in code points as well. A refusal holds the rule and the index and no
+  value, so no line writes one. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal
+  answered without an exception, written as `<parse>` writes one, or `-` where the text reads; a
+  port that answers it of a range reads the text as a range of a larger one, and writes an index
+  from the start of the larger text as one from the start of the text. The Java asks a parser bound
+  to a refusal for it, and holds the read of the whole text and the read of a range to the same
+  answer. `<joiners>` is a boolean for each joiner of the value judged, whether it is permitted.
 
 ### Units
 
@@ -154,8 +155,11 @@ The output is in UTF-16 whatever the port's strings are: a text is its UTF-16 co
 index counts them. So a driver of a port whose strings are not UTF-16 converts each text it reads,
 each text it writes and each index.
 
-- An index into a text is the number of UTF-16 code units of what stands before it. A refusal's is
-  into the value where it has one.
+- An index into a text is the number of UTF-16 code units of what stands before it. The exception
+  is a parser's refusal, whose index is the number of code points of what stands before it, a lone
+  surrogate being one. It is always into the caller's text, and never into the value the profile's
+  form makes of it, which a refusal does not hold. The index of the case files is of the same kind
+  ([`cases/README.md`](cases/README.md)).
 - `ends` and `joiner` have an answer for every UTF-16 index. One between the halves of a pair is of
   no character of the port's, and a driver writes what a port in UTF-16 answers of it: that index
   itself in `ends`, no identifier starting there, and `0` in `joiner`.
@@ -167,10 +171,11 @@ each text it writes and each index.
   them as two lone surrogates, and its driver builds each text from its units, a pair being one
   character, and writes an index in units. It is of one text of the
   corpus ([`docs/differences.md`](../docs/differences.md), Halves of a pair that come together).
-- A refusal of the Go's holds a rule, an index and whether the index is into the text in the
-  profile's form, and no text; the Python's holds the same, as `in_value`. Where it is, the driver
-  makes the form of the text again, writes it after the rule and the index, and writes the index in
-  UTF-16 units of it.
+- Each port's refusal holds a rule and an index into the text in the port's own unit, and no value:
+  UTF-16 units in the Java and the TypeScript, code points in the Python, bytes in the Go and the
+  Rust. The driver writes the index in code points of the text, as the corpus gives it. The Java's
+  and the TypeScript's counts the code points of the text before the index, the Go's and the Rust's
+  maps a byte to the character it starts in, and the Python's is the index itself.
 - The Rust's driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing
   else of such a text, nor of the code points U+D800 to U+DFFF. So it writes
   `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of
@@ -182,10 +187,12 @@ each text it writes and each index.
   bytes. The ports refuse a lone surrogate before they count the value, so no row has two answers
   by it. The input ceiling counts the three bytes as three code points in the Go and the Rust, where
   the others count one, and no row stands at the ceiling with a lone surrogate under it.
-- A parser's joiners are judged on the value it read, or on the text where it refused one with no
-  value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
-  since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
-  so the answers are alike: 182 lines of the parser's, of 26 texts, are judged so.
+- A parser's joiners are judged on the value it read. Where it refused the syntax of a text with no
+  lone surrogate, the driver makes the form of the text again, since the refusal holds no value, and
+  judges the joiners on that; where it refused anything else, on the text. The Rust's driver judges
+  them on the text with U+FFFD in place of each lone surrogate, since no `str` holds one. U+FFFD is,
+  as a surrogate is, of no class that a joiner's context reads, so the answers are alike: 182 lines
+  of the parser's, of 26 texts, are judged so.
 - A row of `lengths.json` whose greatest length is 0 makes no parser in the Java, the TypeScript and
   the Rust, and the Go's driver writes what the parser of the default, 256, answers of it: a `0` in
   the Go's `ParserOptions` is no option set ([`docs/differences.md`](../docs/differences.md), A
