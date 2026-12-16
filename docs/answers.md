@@ -169,6 +169,12 @@ otherwise:
   parser puts in order is 63 under `NFD`, `NFKD`, `NFC` and `NFKC`, and 62 under `NFKC_CASEFOLD`,
   and U+1F82 followed by 30 of U+0344 reaches 63. A port measures its cost at that text. A mark that
   a form takes out, as `NFKC_CASEFOLD` takes out U+034F, counts all the same.
+- **So a value need not read again.** A text read for its run as written may have a value whose
+  run, as written, passes 30, and a parser refuses that value as a text. U+FF9E, U+FF9F, U+034E and
+  27 of U+0344 are 30 marks and are read; their NFKC holds 57 marks in a row, and is refused
+  `MARKS_IN_A_ROW`. Only a value whose run a form lengthened past 30 is refused so: any other value
+  reads again as itself. The owner chose this over judging the run a second time on the value, on
+  2026-12-16; a port's test that reads a value again leaves out a value with such a run.
 - **A character that is no mark but decomposes to non-starters is not counted.** U+309B and U+309C
   are no mark, and their NFKD is a space and U+3099. U+FF9E and U+FF9F are the exception, and are
   counted: on every version from 15.0 to 18.0 they are the only characters that are no mark and
