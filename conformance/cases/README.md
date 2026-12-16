@@ -369,17 +369,24 @@ a profile incoherent.
 Every reason names an index. All but `INPUT_LENGTH` and `MARKS_IN_A_ROW` are the rules of a
 `Violation`, by the same names; those two are a limit's reasons, and no `Violation` has them.
 
-**A refusal of this format carries a value**, by the contract's key of that name: what the form made
-of the text, exactly where it made another. The index is then into the value. A case with none says
-that the port's refusal has none, and the index is into the text. A lone surrogate, and an octet of
-no character, are refused before there is a value, and so is a run of marks: the index of each is
-into the text.
+**A refusal of this format carries no value**, and no case holds one. Its index is into the text
+read, the caller's own, as the contract has it (Judging a case), whether or not the form changed
+the text. Where the form left the text as it was, the index is where the character refused stands.
+Where the form changed it, the index is where the character written starts whose form holds the one
+refused: the last place between two characters of the text whose prefix's form is a prefix of the
+value, no longer than the index of the character refused in the value. So:
 
-This declaration departs from the contract's rule, that a refusal holds nothing of the input and
-that its index counts in the caller's own text (Judging a case): the value is made of the input, and
-the index into it is not the caller's. The cases keep it until they change, and no case is changed
-here. The move of this library onto ltr8-unicode-units removes the value, and the cases change with
-the ports.
+- the index is into the text, where the refused character's own character starts: `e`, U+0301,
+  `!` under `NFC` is refused at 2, the `!`, and `a`, U+FDFA under `NFKC` at 1, U+FDFA, whose form
+  holds the space;
+- a run that the form composes or reorders as one is refused at its start: `a`, `e`, U+0301 under
+  `NFC`, with U+00E9 excluded, is refused at 1, the `e`, which composes with U+0301 into U+00E9;
+- a character that the form takes out is passed over to the next: `a`, U+00AD, `!` under
+  `NFKC_CASEFOLD` is refused at 2;
+- a text that the form empties is refused as `EMPTY` at 0.
+
+A lone surrogate, and an octet of no character, are refused before there is a value, and so is a
+run of marks: the index of each is where it stands in the text.
 
 ## The value
 
@@ -501,7 +508,7 @@ lacks it nowhere.
 | [`properties`](properties.json) | 466 | Characters that start an identifier, only continue one or do neither, by XID and by ID, in scripts and categories of many kinds, and two of each leading octet of UTF-8 that begins one | UAX #31 section 2, Table 2; `ucd/` |
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
-| [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
+| [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the text, at the character written whose form holds the one refused | UAX #15; UAX #31 D1 |
 | Total | 2,211 | | |
 
 ## The limits
@@ -540,7 +547,7 @@ longer. A text that the ceiling refuses is refused for the ceiling, whatever run
 | Choice | Cases |
 |---|---|
 | An exclusion is taken out of Start and Continue, and not out of the medial characters (`docs/answers.md`, Identifier profiles) | `profiles.exclude-to-medial.1`, `profiles.exclude-to-medial.2`, `profiles.exclude-to-medial.3` |
-| A joiner's context is asked of the value as it is. UTS #39 section 3.1.1.1 asks it of the text's NFC, which is another answer where the form is `NFD`, `NFKD` or `NONE`: U+0B94, U+0BCD, U+200C, U+0B95 is read under `NFC`, and under `NFD` refused at 3 (`docs/answers.md`, A violation) | `joiners.of-nfc.1`, `joiners.of-nfd.1`, `joiners.of-nfd.2`, `joiners.of-nfd.3`, `joiners.of-none.3` |
+| A joiner's context is asked of the value as it is. UTS #39 section 3.1.1.1 asks it of the text's NFC, which is another answer where the form is `NFD`, `NFKD` or `NONE`: U+0B94, U+0BCD, U+200C, U+0B95 is read under `NFC`, and under `NFD` refused at 2, the joiner (`docs/answers.md`, A violation) | `joiners.of-nfc.1`, `joiners.of-nfd.1`, `joiners.of-nfd.2`, `joiners.of-nfd.3`, `joiners.of-none.3` |
 | A character added and excluded too is judged as added (`docs/answers.md`, An incoherent profile) | `options.invisible-excluded.1` |
 
 The standards give what is an identifier, what a form makes and where a joiner is permitted. They

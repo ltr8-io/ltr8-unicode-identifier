@@ -29,14 +29,19 @@ do not answer is an issue here, and is answered here for every port.
    value, and then more than 30 marks in a row, a limit too, before the form
    ([`parser.md`](parser.md), Reading a text).
 5. **How it refuses.** Only a parser refuses a text, with a typed error that carries the rule and
-   the index, and the value or the length that refused it where the port may hold the text: the Go
-   and the Python hold none, and whether any port may is the owner's to decide
-   ([`differences.md`](differences.md)). A language that raises has a typed exception, and one that
-   does not returns the error: a `Result` in Rust, an `error` in Go. The message is the port's
-   own.
-6. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
+   the index, the constraint and its bound, or the limit, its bound and its index, and nothing of
+   the text: no value, no character and no cause. A language that raises has a typed exception, and
+   one that does not returns the error: a `Result` in Rust, an `error` in Go. The message is the
+   port's own, and states the index and no character.
+6. **Where it refuses.** Every index is into the caller's text. Where the form changed the text, it
+   is where the character written starts whose form holds the one refused, which the port finds by
+   bisecting the places between characters by the length of each prefix's form, as the Java's
+   `WrittenIndex` does, with a bound of 4 in the unit of its strings ([`parser.md`](parser.md), The
+   index). Its tests hold the two properties of the forms the bisection rests on, and hold the
+   bisection to the scan of every prefix, over random texts in every form.
+7. **The names**, in the language's idiom, as a column of [`surface.md`](surface.md). The
    questions are fixed; a method, a function, a builder or a record is the language's choice.
-7. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
+8. **What it will not have**, and why, as entries of [`differences.md`](differences.md).
 
 ## Python, Go and Rust
 

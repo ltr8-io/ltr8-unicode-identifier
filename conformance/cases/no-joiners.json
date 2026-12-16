@@ -8,6 +8,6 @@
 {"id": "no-joiners.folded.1", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "a\u200db", "accepted": "ab"},
 {"id": "no-joiners.folded.2", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u0628\u200c\u0628", "accepted": "\u0628\u0628"},
 {"id": "no-joiners.folded.3", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u0915\u094d\u200d\u0937", "accepted": "\u0915\u094d\u0937"},
-{"id": "no-joiners.folded.4", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u200c\u200d", "refused": {"reason": "EMPTY", "index": 0, "value": ""}},
-{"id": "no-joiners.folded.5", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u200c1", "refused": {"reason": "NOT_START_CHARACTER", "index": 0, "value": "1"}}
+{"id": "no-joiners.folded.4", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u200c\u200d", "refused": {"reason": "EMPTY", "index": 0}},
+{"id": "no-joiners.folded.5", "format": "identifier", "options": {"normalization": "NFKC_CASEFOLD"}, "input": "\u200c1", "refused": {"reason": "NOT_START_CHARACTER", "index": 1}}
 ]}

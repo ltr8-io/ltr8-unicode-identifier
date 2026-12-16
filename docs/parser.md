@@ -174,9 +174,9 @@ applied ([`answers.md`](answers.md), Marks in a row).
 ### A refusal without an exception
 
 A caller that words its own diagnostics, as an engine over a larger language does, is answered the
-refusal without an exception made or caught. It holds what the error would: the rule, the index and
-the value where there is one, or the constraint. What refuses a text, and in what order, is the
-same.
+refusal without an exception made or caught. It holds what the error would: the rule and the index,
+the constraint and its bound, or the limit, its bound and its index. What refuses a text, and in
+what order, is the same.
 
 - **The Java** binds two functions of the caller's in its builder, as the family's other Java
   parsers do: `IdentifierParser.builder(profile).reading(value, refusal).build()` answers an
@@ -190,7 +190,10 @@ same.
   - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
     is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
     `constraint(text, from, to, constraint, bound)` and
-    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text.
+    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `syntax`
+    is given the value too, where the form changed the text, and `valueIndex`, the index of the
+    character refused in it, or -1 where there is no value. They are for a caller that shows the
+    text, and are no part of what is thrown.
     `IdentifierRefusal.of(syntax, constraint, limit)` makes one of three functions, and
     `IdentifierRefusal.throwing()` is the one that throws.
   - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
@@ -200,35 +203,71 @@ same.
     text that does not quote it, so a caller can lead with its own subject. The syntax error's
     message uses the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
-  otherwise a frozen record of one of three kinds: `{ rule, index }` or `{ rule, index, value }` for
-  a text that is no identifier, `{ constraint, bound? }` for a refused length, and
-  `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit. A caller tells them apart by
-  `'rule' in refusal`, `'limit' in refusal`, or `'constraint' in refusal`
-  ([`surface.md`](surface.md)). A `value` is there only where the error has one.
+  otherwise a frozen record of one of three kinds: `{ rule, index }` for a text that is no
+  identifier, `{ constraint, bound? }` for a refused length, and `IdentifierLimitRefusal`,
+  `{ limit, bound, index }`, for a limit. A caller tells them apart by `'rule' in refusal`,
+  `'limit' in refusal`, or `'constraint' in refusal` ([`surface.md`](surface.md)).
+- **The Python** has `parser.refusal(text)`, the error itself, not raised; **the Go and the Rust**
+  answer the error as a value, the `error` of `Parse` and the `Err` of `parse`.
 
-### The index, and the value
+None of them holds the value. A caller of a port other than the Java that shows it makes it with
+the profile's form, and finds the character refused in it with `violation`, which judges the value
+as the parser did. Each of the four answers so once it moves under
+[#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until then the TypeScript's and
+the Rust's refusals hold the value, and the Python's and the Go's say that the index is into it.
 
-A syntax error always has an index. It is where the character refused starts, counted in the unit of
-the port's strings: UTF-16 code units in the Java and the TypeScript, and as
-[`surface.md`](surface.md) says in another. `violation` gives an empty text none; a parser gives it
-0, or where the range starts, the place a character that starts an identifier is wanted.
+### The index
 
-Normalizing can move a character, so the error also carries the value, and carries it only where it
-is not the text:
+A syntax error always has an index, into the text the caller passed, whether or not the form changed
+it. It is where a character starts, counted in the unit of the port's strings: UTF-16 code units in
+the Java and the TypeScript, and as [`surface.md`](surface.md) says in another. In a range of a
+larger text, which the Java and the Python read, it is into the larger text, as every index they
+answer of a range is. No refusal holds the value or an index into it: a refusal holds nothing of the
+input, and is safe to log.
 
-- **No value.** The index is into the text the caller passed. In a range of a larger text, which the
-  Java reads, it is into the larger text, as every index the Java answers of a range is.
-- **A value.** The value is what the profile's form made of the text, or of the range, and the index
-  is into the value, from 0.
+- **The form left the text as it was.** The index is where the character refused stands.
+- **The form changed the text.** The character refused is the value's, and the index is where the
+  character written starts whose form holds it: the last place between two characters of the text
+  whose prefix's form is a prefix of the value, no longer than the index of the character refused in
+  the value. A run that the form composes or reorders as one is refused at its start, and a
+  character that the form takes out is passed over to the next.
+- **The value is empty.** There is no character refused, and `EMPTY` is refused at 0, or where the
+  range starts, the place a character that starts an identifier is wanted. `violation` gives an
+  empty text no index.
 
-So a caller who shows a refusal has one rule: the character is at the index of the value, where
-there is a value, and of the text otherwise. `a`, U+FDFA, `!` under a profile in NFKC is refused as
-`NOT_IDENTIFIER_CHARACTER`. The text is three units and the value is 20, the character refused is a
-space that only the value holds, and its index is 4.
+`a`, U+FDFA, `!` under a profile in NFKC is refused as `NOT_IDENTIFIER_CHARACTER` at 1. The value is
+20 units, and the character refused is a space that only the value holds, the fourth of the 18 that
+U+FDFA becomes, so the index is U+FDFA's. `e`, U+0301, `!` under NFC is refused at 2, and `a`,
+U+00AD, `!` under `NFKC_CASEFOLD` at 2: the soft hyphen is taken out, and passed over.
 
-A port does not answer an index into the text for a value it changed. One character of the value may
-come of several of the text, and one of the text be spread over several, so there is often no such
-place, and no host says where there is one.
+Whether the form changed the text is whether the value differs from it, unit by unit, and not
+whether the form was applied. The index is the same character of the text in every port, whatever
+the unit, since it is a place between two characters that the prefixes' forms decide.
+
+**How a port finds it.** The scan of the form of every prefix is the definition, and is quadratic
+in the text: over the longest text a parser reads, under `NFKC_CASEFOLD`, it takes most of a second,
+and anyone who sends a name can ask for a refusal. A port bisects the places between characters by
+the length of each prefix's form, and normalizes O(log n) prefixes, as the Java's `WrittenIndex`
+does. Two properties of the forms make the bisection exact:
+
+- a prefix whose form is a prefix of the value ends a segment that the form normalizes apart, so
+  the form of every longer prefix begins with it; and
+- a prefix's form is never more than 4 units longer than the form of a longer prefix that is a
+  prefix of the value: `L` and U+0304 are two characters in NFC, and with U+0323 after them one,
+  U+1E38.
+
+The most that a prefix's form is found to shrink is one unit. The Java finds one UTF-16 code unit on
+every version a JDK carries. Under Unicode 15.1, every first character of a canonical pair, followed
+by any two of the characters that compose with one, shrinks by no more than one code point, one
+UTF-16 code unit or one octet of UTF-8: U+014C, U+0323, U+0328 is five octets of NFC before the
+U+0328 and four after it. So 4 leaves room in the unit of every port's strings. A port holds both
+properties by a test over random texts in every form, and holds the bisection to the scan, as the
+Java's `WrittenIndexTest` does.
+
+The Java answers so. The TypeScript, the Python, the Go and the Rust move to it under
+[#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58), each in a change of its own,
+and until one does, where the form changed the text, its refusal holds the value, or an index into
+it, as its README says.
 
 A limit refusal holds the reason, the index and the figure the text passed, as `bound`: 8,192 for
 `INPUT_LENGTH` and 30 for `MARKS_IN_A_ROW` ([`surface.md`](surface.md)). A refusal without an
@@ -238,8 +277,7 @@ A limit error has an index too, and no value. The input ceiling's is the place o
 point of the text, counted in the unit of the port's strings, which is 8,192 code points in. The
 run's is the place of its first mark. No form has been applied.
 
-A value is there when it differs from the text, unit by unit, and not whenever the form was applied.
-A lone surrogate is refused before there is a value, and its index is always into the text.
+A lone surrogate is refused before there is a value, at the place it stands in the text.
 
 ## What a length counts
 
