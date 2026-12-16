@@ -376,9 +376,11 @@ Where the form changed it, the index is where the character written starts whose
 refused: the last place between two characters of the text whose prefix's form is a prefix of the
 value, no longer than the index of the character refused in the value. So:
 
-- a run that the form composes or reorders as one is refused at its start: `e`, U+0301, `!` under
-  `NFC` is refused at 2, the `!`, and `a`, U+FDFA under `NFKC` at 1, U+FDFA, whose form holds the
-  space;
+- the index is into the text, where the refused character's own character starts: `e`, U+0301,
+  `!` under `NFC` is refused at 2, the `!`, and `a`, U+FDFA under `NFKC` at 1, U+FDFA, whose form
+  holds the space;
+- a run that the form composes or reorders as one is refused at its start: `a`, `e`, U+0301 under
+  `NFC`, with U+00E9 excluded, is refused at 1, the `e`, which composes with U+0301 into U+00E9;
 - a character that the form takes out is passed over to the next: `a`, U+00AD, `!` under
   `NFKC_CASEFOLD` is refused at 2;
 - a text that the form empties is refused as `EMPTY` at 0.

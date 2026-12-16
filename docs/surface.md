@@ -20,7 +20,9 @@ language. A port that changes a name changes it here too.
   text is given by position. A question of a `Unicode` or of a profile is a method, and one of
   neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
-  type. A refusal holds no value, and its index is into the text passed.
+  type. A refusal holds no value. Its index is into the text passed once the Python moves under
+  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58); until then `error.in_value`
+  says that the index is into the text in the profile's form.
 - **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,
   which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
   with a `bool`.
@@ -257,11 +259,13 @@ left unsaid:
   slice of a `str` does. `joiner_permitted` panics at the end of the text, and `identifier_end` past
   it.
 - **The errors.** `IdentifierParserError` is `Syntax { rule, index }`,
-  `Constraint { constraint, bound }` or `Limit { limit, bound, index }`. An incoherent profile is an
-  `IncoherentProfile`, whose `violations()` list what is wrong in order. Options that make no parser
-  are a `ParserBuildError`: `MaxLengthOutOfRange` or `MinLengthAboveMaxLength`. A text that names no
-  version is a `ParseVersionError`, and one that names no script a `ParseScriptError`. Each is a
-  `core::error::Error`.
+  `Constraint { constraint, bound }` or `Limit { limit, bound, index }`, once the Rust moves under
+  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until then it is
+  `Syntax { rule, index, value }`, whose index is into `value` where there is one. An incoherent
+  profile is an `IncoherentProfile`, whose `violations()` list what is wrong in order. Options that
+  make no parser are a `ParserBuildError`: `MaxLengthOutOfRange` or `MinLengthAboveMaxLength`. A
+  text that names no version is a `ParseVersionError`, and one that names no script a
+  `ParseScriptError`. Each is a `core::error::Error`.
 - **No `Display` and no `Debug` shows a character of the text.** A `Violation` holds its
   `code_point` in a field, which a caller reads by name.
 - **`Collision`** holds `first` and `second`, each a `String`.
@@ -280,7 +284,9 @@ the proposal, and settles what the proposal left unsaid:
 
 - **`MaxLength` of 0 is the default**, 256, since a struct's field is 0 until it is set. A parser of
   a 256 that was set is equal to the zero `Parser`.
-- **A refusal holds no text.** `*SyntaxError` is `Rule` and `Index`, which is into the text passed.
+- **A refusal holds no text.** `*SyntaxError` is `Rule` and `Index`, which is into the text passed,
+  once the Go moves under [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until
+  then it has `InForm` too, which says that the index is into `profile.Normalization().Apply(text)`.
   No message, `%v`, `%+v`, `%#v` or `json.Marshal` of one holds a character of the text. A
   `Violation` holds the `CodePoint` it found as a field, and prints none. An index that is none is
   -1.
