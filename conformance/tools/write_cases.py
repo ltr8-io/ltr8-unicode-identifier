@@ -601,27 +601,95 @@ def lengths(w: Writer) -> None:
     w.reads("least-of-default", ("a" * 255, "a" * 256, "a" * 257), min_length=256)
     w.reads("exact", ("abc", "abcd", "abcde"), min_length=4, max_length=4)
     w.reads("exact-upper", ("a" * 2047, "a" * 2048, "a" * 2049), min_length=2048, max_length=2048)
-    # The length is judged first, whatever the text holds.
+    # The length is judged before the profile, whatever the value holds.
     w.reads("before-the-text", ("1", "12", "1234", "!!!!"), min_length=2, max_length=3)
     w.reads("before-the-text-default", ("1" * 256, "1" * 257, "a" * 255 + "!", "a" * 256 + "!"))
-    # It is of the text, and not of the value that its form makes.
-    w.reads("not-the-value", ("e\u0301" * 128, "e\u0301" * 129))
-    w.reads("not-the-value-longer", ("\u3316" * 256, "\u3316" * 257), normalization="NFKC")
+    # It is of the value that the form makes, and not of the text.
+    w.reads("the-value", ("e\u0301" * 256, "e\u0301" * 257))
     w.reads(
-        "not-the-value-shorter",
-        ("a" + "\u00ad" * 255, "a" + "\u00ad" * 256),
+        "the-value-longer", ("\u3316" * 42 + "a" * 4, "\u3316" * 42 + "a" * 5), normalization="NFKC"
+    )
+    w.reads("the-value-longer", ("\u3316" * 43, "\u3316" * 256), normalization="NFKC")
+    w.reads(
+        "the-value-shorter",
+        ("a" * 256 + "\u00ad" * 1792, "a" * 257 + "\u00ad" * 5, "a" + "\u00ad" * 5000),
         normalization=CASEFOLD,
     )
-    w.read("not-the-value-small", "e\u0301", max_length=1)
-    w.read("not-the-value-small", "e\u0301", min_length=2)
-    w.read("not-the-value-grown", "\u00e9", max_length=1, normalization="NFD")
-    w.read("not-the-value-grown", "\ufdfa", max_length=1, normalization="NFKC")
-    w.read("not-the-value-emptied", "\u00ad", min_length=1, normalization=CASEFOLD)
+    w.read("the-value-small", "e\u0301", max_length=1)
+    w.read("the-value-small", "e\u0301", min_length=2)
+    w.read("the-value-small", "e\u0301", min_length=1, max_length=1)
+    w.read("the-value-small", "e\u0301", max_length=1, normalization="NONE")
+    w.read("the-value-grown", "\u00e9", max_length=1, normalization="NFD")
+    w.read("the-value-grown", "\u00e9", max_length=2, normalization="NFD")
+    w.read("the-value-grown", "\ufdfa", max_length=1, normalization="NFKC")
+    w.read("the-value-grown", "\ufdfa", max_length=17, normalization="NFKC")
+    w.read("the-value-grown", "\ufdfa", max_length=18, normalization="NFKC")
+    w.read("the-value-grown", "\ufdfa", min_length=19, normalization="NFKC")
+    w.read("the-value-emptied", "\u00ad", min_length=1, normalization=CASEFOLD)
+    w.read("the-value-emptied", "\u00ad", min_length=0, normalization=CASEFOLD)
+    w.read("the-value-emptied", "a\u00ad", min_length=2, normalization=CASEFOLD)
     w.reads("marks", ("q" + "\u0316" * 30,))
     # A character that each octet begins is counted one, whatever octets follow it.
     every = "a" + LEADS + LEADS_ADDED
     for n in (len(every), len(every) - 1):
         w.read("lead", every, continue_add=LEADS_ADDED, normalization="NONE", max_length=n)
+
+
+def ceiling(w: Writer) -> None:
+    w.family(
+        "choice-ceiling",
+        "A text of more than 8,192 code points, refused as a limit at the 8,193rd before its form is"
+        " asked for, whatever the options and whatever its value would be.",
+    )
+    top = judge.CEILING
+    # At the ceiling the text is judged by its value; one code point past it, it is a limit.
+    w.read("edge", "a" * top)
+    w.read("edge", "a" * (top + 1))
+    w.read("edge", "a" * top, max_length=2048)
+    w.read("edge", "a" * (top + 1), max_length=2048)
+    # What the form makes of the text is no part of it: a text whose value is one letter is read at
+    # the ceiling, and a limit above it.
+    w.read("emptied", "a" + "\u00ad" * (top - 1), normalization=CASEFOLD)
+    w.read("emptied", "a" + "\u00ad" * top, normalization=CASEFOLD)
+    w.read("emptied", "a" + "\u00ad" * (10 * top), normalization=CASEFOLD)
+    w.read("emptied", "\u00ad" * top, normalization=CASEFOLD)
+    # A text of the ceiling whose value is longer than any length is refused for that, and one more
+    # code point is a limit.
+    for form in ("NFD", "NFKC"):
+        w.read("grown", "\u00e9" * top, normalization=form)
+        w.read("grown", "\u00e9" * (top + 1), normalization=form)
+    w.read("grown", "\ufdfa" * top, normalization="NFKC")
+    w.read("grown", "\ufdfa" * (top + 1), normalization="NFKC")
+    # Far over, and a text that is a limit of the same kind under every option.
+    w.read("far", "a" * 100000)
+    w.read("far", "a" * 100000, min_length=2048, max_length=2048)
+    w.read("far", "\U00020000" * 50000, normalization="NONE")
+    # A character of more than one UTF-16 unit or UTF-8 octet is one code point, and the index counts
+    # code points in the text (and octets, in octets).
+    w.read("supplementary", "\U00020000" * top)
+    w.read("supplementary", "\U00020000" * (top + 1))
+    w.read("supplementary", "a" + "\U0001f600" * top)
+    w.read("supplementary", "\u4e2d" * (top + 1))
+    # Before the length of a value, a lone surrogate and the profile, at either side of it.
+    w.read("first", "a" * top + chr(0xD835))
+    w.read("first", "a" * (top - 1) + chr(0xD835))
+    w.read("first", chr(0xDC00) + "a" * top)
+    w.read("first", "1" * (top + 1))
+    w.read("first", "!" * (top + 1), start_base=ASCII)
+    w.read("first", "a" * (top + 1), min_length=2048, max_length=2048)
+    w.read("first", "a" * (top + 1), max_length=1)
+    w.read("first", "a" * top, min_length=2048, max_length=2048)
+    # Octets: the 8,193rd character, or the maximal subpart of one, and its octet.
+    e = b"\xc3\xa9"
+    w.octets("octets", b"a" * (top - 1) + b"\xff")
+    w.octets("octets", b"a" * top + b"\xff")
+    w.octets("octets", b"\xbf" * top)
+    w.octets("octets", b"\xbf" * (top + 1))
+    w.octets("octets", e * top + b"\xff")
+    w.octets("octets", e * (top - 1) + b"\xff")
+    w.octets("octets", b"a" + b"\xe4\xb8" * top)
+    w.octets("octets", b"\xe4\xb8" * (top + 1) + b"a")
+    w.octets("octets", b"\xbf" * 100000, max_length=2048)
 
 
 def surrogates(w: Writer) -> None:
@@ -654,7 +722,8 @@ def surrogates(w: Writer) -> None:
     w.read("added", "a" + high, continue_add=high)
     w.read("added", f"a{high}b", medial=high)
     w.read("excluded", "a" + high, exclude=high)
-    # One counts one code point, and the length is judged first.
+    # One counts one code point where the text is under the ceiling, and none is judged by a length
+    # of the value, which a text that is not well formed has none of.
     w.read("length", high, max_length=1)
     w.read("length", high * 2, max_length=1)
     w.read("length", high, min_length=2)
@@ -712,7 +781,8 @@ def octets(w: Writer) -> None:
     for form in judge.FORMS:
         if form != "NFC":
             w.octets("each-form", b"A" + e + b"\xbf", normalization=form)
-    # A length counts one for each whole character and one for each maximal subpart of a sequence
+    # Octets that are no UTF-8 have no value, so no length of one refuses them; they are counted for
+    # the ceiling alone, one for each whole character and one for each maximal subpart of a sequence
     # that is no UTF-8, the one U+FFFD a decoder puts in its place; an index counts octets.
     for least, most in ((4, 4), (5, 5), (3, 3), (3, 4)):
         w.octets("length", b"a" + e + b"\xbf" * 2, min_length=least, max_length=most)
@@ -836,8 +906,8 @@ def sampled(w: Writer) -> None:
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
     w = Writer()
     for write in (
-        shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, surrogates,
-        octets, order, options, sampled,
+        shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, ceiling,
+        surrogates, octets, order, options, sampled,
     ):  # fmt: skip
         write(w)
     return w.families, []
