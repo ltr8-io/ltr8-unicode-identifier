@@ -237,7 +237,7 @@ answers none, and its port is its own host.
   index is into it, as the Go's does.
 - **`Bidi_Class` and `General_Category`, in Python.** `unicodedata` answers both, so the Python has
   no name for either, and asks its host, as the Go cannot ([above](#ones-that-change-no-answer)).
-- **A refusal holds no text, in the Go.** A `*ParseError` is a rule, an index and `InForm`, which
+- **A refusal holds no text, in the Go.** A `*SyntaxError` is a rule, an index and `InForm`, which
   says that the index is into the text in the profile's form. The text is no field of it, and no
   `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character. The other ports' refusals have a
   `value`, as [a parser's](#of-a-parser-of-identifiers) says, which departs from the rule that a
