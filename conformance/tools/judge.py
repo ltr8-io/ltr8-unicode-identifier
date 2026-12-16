@@ -40,8 +40,11 @@ REASONS = (
     "MEDIAL_AFTER_MEDIAL",
     "NOT_IDENTIFIER_CHARACTER",
     "MEDIAL_AT_END",
+    "INPUT_LENGTH",
 )
 DEFAULT_LENGTH, GREATEST_LENGTH = 256, 2048
+# The limit no option moves: the most code points a text may hold, judged before its form.
+CEILING = 8192
 HANGUL_S, HANGUL_L, HANGUL_V, HANGUL_T = 0xAC00, 0x1100, 0x1161, 0x11A7
 HANGUL_LS, HANGUL_VS, HANGUL_TS = 19, 21, 28
 
@@ -614,6 +617,12 @@ def length_refused(options: Options, length: int) -> Answer | None:
     return None
 
 
+def over_the_ceiling(length: int) -> Answer | None:
+    """A text over the ceiling is refused at the code point that passes it, before its form is
+    asked for."""
+    return Answer(reason="INPUT_LENGTH", index=CEILING) if length > CEILING else None
+
+
 def ill_formed(index: int) -> Answer:
     return Answer(
         reason="NOT_IDENTIFIER_CHARACTER" if index else "NOT_START_CHARACTER", index=index
@@ -623,28 +632,47 @@ def ill_formed(index: int) -> Answer:
 def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True) -> Answer:
     """What a parser of ``options`` answers of ``text``, with the sets of ``version`` and, where
     ``newer``, A1 as UTS #39 has it from 18.0. It stops where the two readings part."""
-    refused = length_refused(options, code_points_of(text))
+    refused = over_the_ceiling(code_points_of(text))
     if refused:
         return refused
     lone = next((i for i, c in enumerate(text) if 0xD800 <= ord(c) <= 0xDFFF), None)
     if lone is not None:
         return ill_formed(lone)
+    # The length that min_length and max_length judge is the value's, so both readings make it.
     first = scan(options, text, version, newer)
     second = grammar(options, text, version, newer)
     if first != second:
         raise ValueError(f"the readings part on {text!a} under {options}: {first} and {second}")
     value, reason, index = first
+    refused = length_refused(options, code_points_of(value))
+    if refused:
+        return refused
     if reason is None:
         return Answer(value=value)
     return Answer(reason=reason, index=index, value=value if value != text else None)
 
 
+def octet_at(octets: bytes, code_point: int) -> int:
+    """The octet at which the code point of that index starts, a maximal subpart of a sequence that
+    is no UTF-8 being one code point (Unicode section 3.9)."""
+    at = 0
+    for _ in range(code_point):
+        try:
+            octets[at : at + 4].decode("utf-8")
+            at += len(octets[at : at + 4].decode("utf-8")[0].encode())
+        except UnicodeDecodeError as e:
+            if e.start:
+                at += len(octets[at : at + e.start].decode("utf-8")[0].encode())
+            else:
+                at += e.end - e.start
+    return at
+
+
 def judge_octets(options: Options, octets: bytes) -> Answer:
-    """What it answers of octets that are no UTF-8: a refusal, of the length or of the first octet
-    that is part of no character."""
-    refused = length_refused(options, len(octets.decode("utf-8", "replace")))
-    if refused:
-        return refused
+    """What it answers of octets that are no UTF-8: a refusal, of the ceiling or of the first octet
+    that is part of no character. The length is of the value, which none of them has."""
+    if over_the_ceiling(len(octets.decode("utf-8", "replace"))):
+        return Answer(reason="INPUT_LENGTH", index=octet_at(octets, CEILING))
     try:
         octets.decode("utf-8")
     except UnicodeDecodeError as e:

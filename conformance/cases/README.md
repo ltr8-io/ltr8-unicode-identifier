@@ -329,14 +329,17 @@ parser of the default profile and the default lengths.
 
 A text is judged in this order, and refused for the first that refuses it:
 
-1. Its length in code points, against `min_length` and then `max_length`.
+1. Its length in code points, against the input ceiling of 8,192, before anything else is asked of
+   it. The input ceiling is a limit, which no option moves.
 2. A lone surrogate, or in octets the first that is part of no UTF-8 character, whatever the profile
    and its form would make of the text. The characters of UTF-8 are RFC 3629 section 4's
    `UTF8-octets`, so an overlong form, a surrogate's three octets, a value beyond U+10FFFF and a
    character cut short are refused at their first octet. An octet from 80 to BF that continues no
    character is refused at its own place.
 3. It is put in the form that `normalization` names. Nothing is refused here.
-4. What that makes is judged from the left by the profile, whose shape is UAX #31's D1:
+4. The length in code points of what that makes, the value, against `min_length` and then
+   `max_length`.
+5. The value is judged from the left by the profile, whose shape is UAX #31's D1:
    `Start Continue* (Medial Continue+)*`. A U+200C or a U+200D that is a Continue character is
    judged by the contexts of UTS #39 section 3.1.1.1 too.
 
@@ -348,13 +351,15 @@ a profile incoherent.
 | Reason | What is wrong | `index` |
 |---|---|---|
 | `EMPTY` | there is no character, in the text or after its form | 0 |
+| `INPUT_LENGTH` | the text has more than 8,192 code points, a limit | 8,192, the code point that passes it: in octets, where that code point starts |
 | `NOT_START_CHARACTER` | the first character starts no identifier, or is a lone surrogate or an octet of no character | 0 |
 | `JOINER_OUT_OF_CONTEXT` | a U+200C or U+200D that is Continue stands in no permitted context | that character |
 | `MEDIAL_AFTER_MEDIAL` | a medial character follows another | the second |
 | `NOT_IDENTIFIER_CHARACTER` | a later character is neither Continue nor medial, or is a lone surrogate or an octet of no character | that character |
 | `MEDIAL_AT_END` | the last character is medial | that character |
 
-Every reason names an index. They are the rules of a `Violation`, by the same names.
+Every reason names an index. All but `INPUT_LENGTH` are the rules of a `Violation`, by the same
+names; `INPUT_LENGTH` is a limit's reason, and no `Violation` has it.
 
 **A refusal of this format carries a value**, by the contract's key of that name: what the form made
 of the text, exactly where it made another. The index is then into the value. A case with none says
@@ -382,13 +387,17 @@ code points, so that its own language's comparison of strings folds nothing.
 | `medial` | a text, whose characters are the medial ones | none |
 | `exclude` | a text, whose characters are taken out of Start and Continue | none |
 | `normalization` | `NONE`, `NFC`, `NFD`, `NFKC`, `NFKD`, `NFKC_CASEFOLD` or `ASCII_CASEFOLD` | `NFC` |
-| `min_length` | an integer: code points of the text | 0 |
+| `min_length` | an integer: code points of the value | 0 |
 | `max_length` | the same | 256 |
 
-`min_length` and `max_length` are constraints on the text: it is refused for either whether or not
-it is an identifier. A lone surrogate counts one code point. Octets count one for each whole
-character and one for each maximal subpart of a sequence that is no UTF-8: `E2 82`, a character cut
-short, is one, and `C0 80` two.
+`min_length` and `max_length` are constraints on the value, which is what the form makes of the
+text: a text is refused for either whether or not it is an identifier. The text may be longer or
+shorter than its value: `e` and U+0301 are two code points that `NFC` makes one, and 128 soft
+hyphens are none under `NFKC_CASEFOLD`. A text that holds a lone surrogate, or octets that are no
+UTF-8, has no value, and is refused for that before any length of one. The input ceiling of 8,192
+counts the text and not the value, whatever the options: a lone surrogate counts one code point
+there, and octets count one for each whole character and one for each maximal subpart of a sequence
+that is no UTF-8: `E2 82`, a character cut short, is one, and `C0 80` two.
 
 A parser is not made, and the case is `{"options": true}`, where:
 
@@ -455,8 +464,8 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
 | `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
-| `lone_surrogates` | 39 | its string cannot hold a lone surrogate, or its text is octets |
-| `octets` | 257 | its parser reads no octets |
+| `lone_surrogates` | 42 | its string cannot hold a lone surrogate, or its text is octets |
+| `octets` | 266 | its parser reads no octets |
 
 `joiners` is this hub's own. It marks a case whose `input` holds U+200C or U+200D, whose
 `continue_base` is `XID` or `ID`, set or by default, and whose `normalization` is not
@@ -468,7 +477,8 @@ lacks it nowhere.
 
 | Family | Cases | What it aims at | Answers from |
 |---|---:|---|---|
-| [`choice-lengths`](choice-lengths.json) | 90 | A text's length in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four | `docs/parser.md`, What a length counts |
+| [`choice-ceiling`](choice-ceiling.json) | 38 | A text of more than 8,192 code points, refused as a limit at the 8,193rd before its form is asked for: at the edge, whose value is short or long, far over, in characters of one octet of UTF-8 to four, before a lone surrogate, a length and the profile, and in octets | `docs/parser.md`, What a length counts |
+| [`choice-lengths`](choice-lengths.json) | 101 | The length of a value in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four, and of a text whose form makes it longer, shorter or none | `docs/parser.md`, What a length counts |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
@@ -482,7 +492,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,810 | | |
+| Total | 1,859 | | |
 
 ## The limits
 
@@ -491,7 +501,13 @@ A limit is a refusal that no option moves, by the owner's rule of 2026-12-16
 another reader. A case refused for a limit states its refusal as any other, and a reader maps
 this list onto its port's kind of refusal.
 
-No refusal of this library is a limit.
+| Refusal | Reads | What it holds | Bound |
+|---|---|---|---|
+| `INPUT_LENGTH` | `identifier` | a text's code points, which the form is asked of | 8,192 |
+
+The input ceiling is the text's, judged before its form and not a multiple of `max_length`; its
+index is that of the 8,193rd code point, the first that passes it, 8,192. It guards the cost of the
+form.
 
 `max_length` is a constraint, which a caller raises up to its ceiling. A text over a
 `max_length` at its ceiling can be moved no further.
@@ -529,7 +545,7 @@ They share what follows, so the two agreeing is no check of it:
 
 - the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
 - what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
-- the first two steps, a length and a text that is not well formed;
+- the input ceiling, a text that is not well formed, and the length of the value;
 - which options make no parser.
 
 ## Disputed cases
