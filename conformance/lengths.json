@@ -161,5 +161,21 @@
  {"profile":1,"text":"ad*128"},
  {"profile":1,"text":"61*1 ad*128"},
  {"profile":0,"text":"4e00*85 21*1"},
- {"profile":0,"text":"4e00*85 61*1 21*1"}
+ {"profile":0,"text":"4e00*85 61*1 21*1"},
+ {"profile":0,"text":"61*8192"},
+ {"profile":0,"text":"61*8193"},
+ {"profile":0,"text":"d835.dc00*8192"},
+ {"profile":0,"text":"d835.dc00*8193"},
+ {"profile":0,"text":"61*1 d835.dc00*8192"},
+ {"profile":0,"text":"61*8191 d835.dc00*1"},
+ {"profile":0,"maxLength":2048,"text":"61*2048"},
+ {"profile":0,"maxLength":2048,"text":"61*8192"},
+ {"profile":0,"maxLength":2048,"text":"61*8193"},
+ {"profile":0,"text":"61*8193 d800*1"},
+ {"profile":0,"text":"61*1 301*8192"},
+ {"profile":0,"text":"61*1 301*30"},
+ {"profile":0,"text":"61*1 301*31"},
+ {"profile":4,"text":"61*1 301*31"},
+ {"profile":0,"text":"61*1 301*15 61*1 301*15"},
+ {"profile":0,"text":"61*1 301*31 d800*1"}
 ]

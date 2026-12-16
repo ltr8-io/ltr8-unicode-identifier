@@ -91,17 +91,18 @@ The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port car
 `corpus.txt` is 19,080 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
-`lengths.json` is 163 rows about a parser's lengths, written by hand, one object a line: the number
+`lengths.json` is 179 rows about a parser's lengths, written by hand, one object a line: the number
 of a profile in the drivers' list, the `minLength` and `maxLength` the parser is made with, each
 absent where the parser takes its default, and a text as runs of `<units>*<how many>`, `<units>`
 being UTF-16 code units in hex with a `.` between two. They stand at each edge of each limit as
 bytes of UTF-8 counted it, which a limit counted when they were written, in ASCII and in characters
 of two, three and four bytes, and one byte past it; in code points, which a limit counts, those of
-ASCII are at the edge and the rest within it. Some options make no parser. A row is added at the
-end. The ports have one answer for each but four, 146, 147, 150 and 151, which hold a lone surrogate
-after `a` and which the Go and the Rust count in UTF-8
-([`docs/differences.md`](../docs/differences.md), A lone surrogate counted in UTF-8, in Go and
-Rust): a port that counted its own units would differ in more.
+ASCII are at the edge and the rest within it. Some options make no parser. The last 16 rows reach
+the input ceiling of 8,192 code points, in ASCII and in characters outside the BMP, with the
+ceiling's 8,193rd code point and a lone surrogate after it, and the limit of 30 marks in a row, at
+30, at 31 and in two runs of 15. A row is added at the end. The ports have one answer for each row
+but two, 41 and 51, whose greatest length is 0 ([`docs/differences.md`](../docs/differences.md), A
+greatest length of 0, in Go).
 
 ### A port without a parser
 
@@ -134,12 +135,13 @@ difference on every line. [The lines](#the-lines) has each one. What matters in 
   each run of code points with one answer.
 - In `parser` a line is `length <row>` or `<text> p<profile>`, then `<parse> | <try> | <valid> |
   <refusal> | <joiners>`, or `no parser` where the options make none. `<parse>` is `= ` and the
-  value; `RULE@index`, followed by ` of ` and the value where the refusal has one; or `MIN_LENGTH`
-  or `MAX_LENGTH`. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
+  value; `RULE@index`, followed by ` of ` and the value where the refusal has one; `MIN_LENGTH` or
+  `MAX_LENGTH`; or a limit, `INPUT_LENGTH@index` or `MARKS_IN_A_ROW@index`, whose index is into the
+  text in UTF-16 units. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
   without an exception, written as `<parse>` writes one, or `-` where the text reads; a port that
   answers it of a range reads the text as a range of a larger one, and writes an index into the
-  larger text as one into the text. The Java asks a reader for it, and holds the reader of the whole
-  text and the parse given the same two functions to the same answer. `<joiners>` is a boolean for
+  larger text as one into the text. The Java asks a parser bound to a refusal for it, and holds the read of
+  the whole text and the read of a range to the same answer. `<joiners>` is a boolean for
   each joiner of the value judged, whether it is permitted.
 
 ### Units
@@ -173,10 +175,9 @@ each text it writes and each index.
   U+DFFF the value of every property is `unasked`. The comparison allows that of the Rust there and
   nowhere else ([`docs/differences.md`](../docs/differences.md), A text with no UTF-8, in Rust).
 - The Go's and the Rust's drivers give a lone surrogate of a row of `lengths.json` as those three
-  bytes, which a limit counts as three code points where the other ports count one. Four rows have
-  two answers by it, and the comparison allows exactly those, and requires them to differ
-  ([`docs/differences.md`](../docs/differences.md), A lone surrogate counted in UTF-8, in Go and
-  Rust).
+  bytes. The ports refuse a lone surrogate before they count the value, so no row has two answers
+  by it. The input ceiling counts the three bytes as three code points in the Go and the Rust, where
+  the others count one, and no row stands at the ceiling with a lone surrogate under it.
 - A parser's joiners are judged on the value it read, or on the text where it refused one with no
   value. The Rust's driver judges them on the text with U+FFFD in place of each lone surrogate,
   since no `str` holds one. U+FFFD is, as a surrogate is, of no class that a joiner's context reads,
@@ -254,7 +255,7 @@ Of `codepoints`, the runs of each of these, from 0 to 10ffff:
 
 The value of `skel<k>` or of a form is `=` where it is the code point itself.
 
-`parser` is the 163 rows of `lengths.json`, then each text under each profile, with a parser of the
+`parser` is the 179 rows of `lengths.json`, then each text under each profile, with a parser of the
 default lengths.
 
 ## A difference

@@ -126,22 +126,6 @@ TypeScript, on every host: 24 where both are in the run. The Go port holds the a
 its own, `TestHalvesOfAPairThatComeTogetherStayApart`, and the Python by
 `test_a_text_with_halves_that_come_together_is_answered_with_the_halves_apart`.
 
-### A lone surrogate counted in UTF-8, in Go and Rust
-
-Every port counts code points. No Go or Rust string holds a lone surrogate, so their drivers give
-one as the three bytes UTF-8 would give it, which are three maximal subparts and count three where
-the others count one: the ports count in one unit, and the texts differ. Of the eight rows of
-`conformance/lengths.json` that hold lone surrogates after `a`, written at limits in bytes, four
-have two answers (146, 147, 150 and 151): a length refused in one and the surrogate refused in the
-other.
-
-The rule `lone-surrogates-counted-in-utf-8-in-go-and-rust` is of the Go or the Rust against a port
-that is neither. It allows the line of those four rows only where the Go or the Rust writes the
-refusal of the length or the surrogate that three subparts give, and the other port the one that
-one gives, as each row's answers are stated in the rule. It requires the four to differ so. The Go
-against the Rust is no pair of it, since both count three. A run counts 4 under it for each of the
-Go and the Rust against each other port that has a parser.
-
 ### A greatest length of 0, in Go
 
 A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
@@ -310,5 +294,7 @@ answers none, and its port is its own host.
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes
   that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The Java's and the
   TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's own length gives
-  it but for a text of ASCII. A difference of unit between two ports is a defect; the one that
-  remains is in A lone surrogate counted in UTF-8, in Go and Rust.
+  it but for a text of ASCII. A difference of unit between two ports is a defect, but for an
+  index, which is in the unit of the port's strings: UTF-16 units in the Java and the TypeScript,
+  bytes in the Go and the Rust, and code points in the Python. The comparison's drivers write every
+  index in UTF-16 units, so no rule of `compare.mjs` is needed for it.

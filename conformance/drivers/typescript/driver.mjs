@@ -122,8 +122,8 @@ if (MODE === 'version') {
   // A port with no parser of identifiers says so, in place of its answers.
   w('none');
 } else if (MODE === 'parser') {
-  const refused = ({ rule, index, value, constraint }) =>
-    constraint ?? `${rule}@${index}${value === undefined ? '' : ` of ${hex(value)}`}`;
+  const refused = ({ rule, index, value, constraint, limit }) =>
+    constraint ?? (limit === undefined ? `${rule}@${index}${value === undefined ? '' : ` of ${hex(value)}`}` : `${limit}@${index}`);
   // The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted.
   const answers = (parser, t) => {
     let judged = t;
@@ -135,7 +135,7 @@ if (MODE === 'version') {
       if (e instanceof L.IdentifierSyntaxError) {
         judged = e.value ?? t;
         parsed = refused(e);
-      } else if (e instanceof L.IdentifierConstraintError) parsed = refused(e);
+      } else if (e instanceof L.IdentifierConstraintError || e instanceof L.IdentifierLimitError) parsed = refused(e);
       else throw e;
     }
     let joiners = '';

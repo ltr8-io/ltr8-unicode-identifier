@@ -432,11 +432,14 @@ func utf16Of(r rune) []uint16 {
 // text in the profile's form where the refusal says so, which is then written as well. The refusal holds none of
 // the text, so the form makes it again.
 func refused(form identifier.Normalization, text string, err error) string {
-	var pe *identifier.ParseError
+	var pe *identifier.SyntaxError
 	var ce *identifier.ConstraintError
+	var le *identifier.LimitError
 	switch {
 	case errors.As(err, &ce):
 		return strings.ToUpper(strings.ReplaceAll(strings.ToLower(ce.Constraint.String()), " ", "_"))
+	case errors.As(err, &le):
+		return fmt.Sprintf("%s@%d", le.Limit, mapOf(text).byteU[le.Index])
 	case errors.As(err, &pe):
 		if pe.InForm {
 			value := form.Apply(text)
@@ -453,7 +456,7 @@ func answers(p identifier.Parser, t string) string {
 	judged := t
 	var parsed string
 	value, err := p.Parse(t)
-	var pe *identifier.ParseError
+	var pe *identifier.SyntaxError
 	switch {
 	case err == nil:
 		judged, parsed = value, "= "+hex(value)
