@@ -96,12 +96,13 @@ said "The ports answer alike otherwise". The counts are the differences that
 | Unicode | Hosts | Ports compared | Deliberate differences |
 | ------- | ----- | -------------- | ---------------------- |
 | 15.0 | Java 21, Node 20.8.1, Go 1.26, Python 3.12 | Java, TypeScript, Go, Python | 24 halves of a pair, 6 greatest length of 0, 38,997 `Script_Extensions`, 10,608 joiners |
+| 15.1 | Java 23, Node 21.7.3, Python 3.13 | Java, TypeScript, Python | 12 halves of a pair, 24,338 `Script_Extensions` |
+| 16.0 | Java 25, Node 24.3.0, Python 3.14 | Java, TypeScript, Python | 12 halves of a pair, 20,106 `Script_Extensions` |
 | 17.0 | Java 26, Node 26.14.0, Go 1.27, Python 3.15 | Java, TypeScript, Go, Python | 24 halves of a pair, 6 greatest length of 0, 29,265 `Script_Extensions` |
 | 18.0 | Java 28 early access, Node 28 nightly | Java, TypeScript, Rust | 83,412 text with no UTF-8, 19,351 `Script_Extensions` |
 
 The ports were at these commits: Java `5c97d75`, TypeScript `05a5775`, Python `071f061`, Go
-`6f8851c` and Rust `0a15a79`. The hosts of 15.1 and of 16.0 were not run: this machine has no Node
-21.7.3 or 24.3.0.
+`6f8851c` and Rust `0a15a79`.
 
 ## No port is the reference
 
