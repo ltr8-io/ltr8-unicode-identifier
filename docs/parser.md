@@ -6,14 +6,14 @@ and answers it: the identifier. This is what a port's parser answers. [`surface.
 gives its names, and [`conformance/cases/`](../conformance/cases/README.md) states its answers, text
 by text.
 
-**The Java, the TypeScript and the Rust have one.** The Java's came with
+**Every port has one.** The Java's came with
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),
 and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
-No release holds either yet. What is said here was written before them, and both are written to it,
-but for the length of the value, the input ceiling of 8,192 and the limit on marks in a row: no port
-yet counts the value for `minLength` and `maxLength`, or has either limit. The Rust has one in its
-first implementation, written to it as well, and not released.
+The Python, the Go and the Rust hold theirs in a first implementation. Each port counts the value
+for `minLength` and `maxLength`, refuses a text over the input ceiling of 8,192 code points as the
+limit `INPUT_LENGTH`, and refuses more than 30 marks in a row as the limit `MARKS_IN_A_ROW`. No
+release holds any of it yet.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it
@@ -153,8 +153,9 @@ applied ([`answers.md`](answers.md), Marks in a row).
 
 - **It bounds the reordering.** A form puts the marks of a run in order by their combining class,
   and a host's sort of them is quadratic in the run, as the table under Why 8,192 shows. With no run
-  past 30, a sort is over at most 63 non-starters in a row (62 under `NFKC_CASEFOLD`), so a form's
-  cost is linear in the text. The 63: a counted mark gives at most 2 non-starters (U+0344), and a
+  past 30, a sort is over at most 63 non-starters in a row (62 under `NFKC_CASEFOLD`), so the
+  sort is linear in the text. It does not bound expansion (What the guard bounds, under Why
+  8,192). The 63: a counted mark gives at most 2 non-starters (U+0344), and a
   character before the run adds at most 3 (U+1F82), so U+1F82 and 30 of U+0344 reach it.
 - **It is judged before the form** so that no form is asked for a run that is too long, and under
   every form, `NONE` and `ASCII_CASEFOLD` among them, so that one text is one answer. A text of any
@@ -189,8 +190,9 @@ same.
   - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
     is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
     `constraint(text, from, to, constraint, bound)` and
-    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `IdentifierRefusal.of(syntax, constraint, limit)` makes
-    one of three functions, and `IdentifierRefusal.throwing()` is the one that throws.
+    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text.
+    `IdentifierRefusal.of(syntax, constraint, limit)` makes one of three functions, and
+    `IdentifierRefusal.throwing()` is the one that throws.
   - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
     caller's own. `tryParse` never calls the refusal, and answers empty for a null value;
     `isValid` calls neither function.
@@ -198,9 +200,11 @@ same.
     text that does not quote it, so a caller can lead with its own subject. The syntax error's
     message uses the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
-  otherwise a frozen record: `{ rule, index }`, `{ rule, index, value }` or `{ constraint }`.
-  `'rule' in refusal` tells a text that is no identifier from one of a refused length. A `value` is
-  there only where the error has one.
+  otherwise a frozen record of one of three kinds: `{ rule, index }` or `{ rule, index, value }` for
+  a text that is no identifier, `{ constraint, bound? }` for a refused length, and
+  `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit. A caller tells them apart by
+  `'rule' in refusal`, `'limit' in refusal`, or `'constraint' in refusal`
+  ([`surface.md`](surface.md)). A `value` is there only where the error has one.
 
 ### The index, and the value
 
@@ -226,8 +230,9 @@ A port does not answer an index into the text for a value it changed. One charac
 come of several of the text, and one of the text be spread over several, so there is often no such
 place, and no host says where there is one.
 
-What a port holds of a limit refusal beyond its reason and index, and how a refusal without an
-exception answers one, is for the port work to settle and is not stated here yet.
+A limit refusal holds the reason, the index and the figure the text passed, as `bound`: 8,192 for
+`INPUT_LENGTH` and 30 for `MARKS_IN_A_ROW` ([`surface.md`](surface.md)). A refusal without an
+exception answers a limit as it answers the other two kinds.
 
 A limit error has an index too, and no value. The input ceiling's is the place of the 8,193rd code
 point of the text, counted in the unit of the port's strings, which is 8,192 code points in. The
@@ -315,6 +320,26 @@ code points: a port measures its own cost there, with the longest run a parser s
 non-starters in a row. `violation` and `isNormalized` make the same sort and have no limit, so they
 carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take either
 of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+
+### What the guard bounds
+
+The limit on marks in a row bounds one thing: the form's sort of non-starters, to 63 in a row, or 62
+under `NFKC_CASEFOLD`. It does not bound expansion. A form still makes a text up to 18 times as long
+(What the input ceiling guards), and the dearest texts a parser still reads come of that, under the
+compatibility forms. 8,192 of U+FDFA under `NFKC` or `NFKC_CASEFOLD`, with a `maxLength` of 2,048,
+takes about:
+
+| Port | Time |
+| ---- | ---- |
+| Rust | 1.4 ms under `NFKC`, 1.7 ms under `NFKC_CASEFOLD` |
+| Go | 3 ms |
+| Python | 6.5 ms |
+| Java | 11 ms |
+| TypeScript | 31 ms, under `NFKC_CASEFOLD` |
+
+Each port's README states its own figures. The Go also finds a family of Greek letters with an iota
+subscript dear, as `a` and 8,191 of U+1FAF under `NFKC_CASEFOLD`. A port times U+FDFA and that
+family as well as the text of the marks, and says so in its README.
 
 ## What a parser does not do
 

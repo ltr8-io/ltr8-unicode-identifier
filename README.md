@@ -130,7 +130,8 @@ say who is wrong.
   [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
   and
   [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
-  and the Rust has one in its first implementation. No release holds it yet.
+  and the Python, the Go and the Rust have one in their first implementations. No release holds it
+  yet.
 - **`NFKC_Casefold` is the Unicode Standard's identifier caseless match** (§3.13, D147): the
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
