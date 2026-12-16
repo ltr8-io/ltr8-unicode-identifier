@@ -152,8 +152,8 @@ same.
     and lists of names there, and they are no option of the parser.
   - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
     is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
-    `constraint(text, from, to, constraint, bound)` and `limit(text, from, to, limit, bound, index)`.
-    Every index is into the caller's text. `IdentifierRefusal.of(syntax, constraint, limit)` makes
+    `constraint(text, from, to, constraint, bound)` and
+    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `IdentifierRefusal.of(syntax, constraint, limit)` makes
     one of three functions, and `IdentifierRefusal.throwing()` is the one that throws.
   - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
     caller's own. `tryParse` never calls the refusal, and answers empty for a null value;
