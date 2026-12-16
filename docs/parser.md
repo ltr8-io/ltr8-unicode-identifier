@@ -199,9 +199,11 @@ same.
     text that does not quote it, so a caller can lead with its own subject. The syntax error's
     message uses the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
-  otherwise a frozen record: `{ rule, index }`, `{ rule, index, value }` or `{ constraint }`.
-  `'rule' in refusal` tells a text that is no identifier from one of a refused length. A `value` is
-  there only where the error has one.
+  otherwise a frozen record of one of three kinds: `{ rule, index }` or `{ rule, index, value }` for
+  a text that is no identifier, `{ constraint, bound? }` for a refused length, and
+  `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit. A caller tells them apart by
+  `'rule' in refusal`, `'limit' in refusal`, or the guard that the port gives
+  ([`surface.md`](surface.md)). A `value` is there only where the error has one.
 
 ### The index, and the value
 
@@ -323,11 +325,11 @@ of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 The limit on marks in a row bounds one thing: the form's sort of non-starters, to 63 in a row, or 62
 under `NFKC_CASEFOLD`. It does not bound expansion. A form still makes a text up to 18 times as long
 (What the input ceiling guards), and the dearest texts a parser still reads come of that, under the
-compatibility forms. 8,192 of U+FDFA under `NFKC` or `NFKC_CASEFOLD` takes about:
+compatibility forms. 8,192 of U+FDFA under `NFKC` or `NFKC_CASEFOLD`, with a `maxLength` of 2,048, takes about:
 
 | Port | Time |
 | ---- | ---- |
-| Rust | 1.4 to 1.8 ms |
+| Rust | 1.4 ms under `NFKC`, 1.7 ms under `NFKC_CASEFOLD` |
 | Go | 3 ms |
 | Python | 6.5 ms |
 | Java | 11 ms |

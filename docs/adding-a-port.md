@@ -115,9 +115,10 @@ ceiling bounds it, and the longest text a port puts in a form is 8,192 code poin
 marks in a row bounds each sort in a parser to 63 non-starters in a row, 62 under `NFKC_CASEFOLD`:
 each port times that text, U+1F82 and 30 of U+0344, and says so in its README. That guard bounds the
 sort and not expansion: the dearest texts a parser reads are 8,192 of U+FDFA under `NFKC` and
-`NFKC_CASEFOLD`, and the Go finds `a` and 8,191 of U+1FAF under `NFKC_CASEFOLD` dear too. A new port
-times those as well, and states its figures in its README, as each port's does
-([`parser.md`](parser.md), What the guard bounds).
+`NFKC_CASEFOLD`. Their value passes any `max_length`, so each is refused for its length after the
+form, and a port times it with a `max_length` of 2,048. The Go finds `a` and 8,191 of U+1FAF
+under `NFKC_CASEFOLD` dear too. A new port times those as well, and states its figures in its
+README, as each port's does ([`parser.md`](parser.md), What the guard bounds).
 
 ## The repository
 

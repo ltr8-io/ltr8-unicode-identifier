@@ -22,7 +22,7 @@ language. A port that changes a name changes it here too.
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
   type. A refusal holds no value: `error.in_value` says that its index is into the text in the
   profile's form, which the caller makes with `normalize`. An index into that form, as the Go's
-  `InForm` says, and a `value` in the Java, the TypeScript and the Rust, depart from the rule of
+  `InForm` says, and a `value` in the TypeScript and the Rust, depart from the rule of
   every ltr8 library that a refusal holds nothing of the input and counts its index in the caller's
   own text. The move onto ltr8-unicode-units removes them.
 - **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,

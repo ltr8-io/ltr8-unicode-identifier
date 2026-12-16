@@ -1104,6 +1104,13 @@ def marks_in_a_row(w: Writer) -> None:
         for letters in (1, 7, 8, 9, 15, 16, 17, 24):
             read("split", "q" + above * first + "a" * letters + below * second)
         read("joined", "q" + above * first + below * second)
+    # The same at an even offset, for a port that skips only aligned words of ASCII: two letters
+    # before the first run, or a letter of three octets of UTF-8 in place of the first.
+    for first, second in ((15, 16), (16, 16), (20, 20), (30, 30)):
+        for start in ("qq", "\u4e00"):
+            for letters in (1, 7, 8, 9, 15, 16, 17, 24):
+                read("split-even", start + above * first + "a" * letters + below * second)
+            read("joined-even", start + above * first + below * second)
 
 
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
