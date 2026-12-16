@@ -71,11 +71,12 @@ there counts 2,284 under it for each pair: 2,277 lines, of 457 texts, and seven 
 every code point. It allows nothing of the two profiles built on neither property, nor anything on
 hosts of any other version.
 
-A parser of identifiers differs in the same way: the TypeScript's refuses the value at its first
-joiner, and the Java's reads it, or refuses it later. The rule allows that of the four profiles
-built on one of the two properties whose form keeps a joiner, `NFKC_CASEFOLD` removing it, and
-requires it of each. It allows no parser whose four ways in disagree, and no refusal that carries a
-value equal to the text. The counts above leave the parsers out.
+A parser of identifiers differs in the same way: the other port's is refused at the text's first
+joiner, at its index in code points of the text, and the Java's reads it, or refuses it later. The
+rule allows that of the four profiles built on one of the two properties whose form keeps a joiner,
+`NFKC_CASEFOLD` removing it, and requires it of each. It allows no parser whose four ways in
+disagree, and no read that is not the text in the profile's form.
+The counts above leave the parsers out.
 
 ### A text with no UTF-8, in Rust
 
@@ -293,5 +294,6 @@ answers none, and its port is its own host.
   TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's own length gives
   it but for a text of ASCII. A difference of unit between two ports is a defect, but for an
   index, which is in the unit of the port's strings: UTF-16 units in the Java and the TypeScript,
-  bytes in the Go and the Rust, and code points in the Python. The comparison's drivers write every
-  index in UTF-16 units, so no rule of `compare.mjs` is needed for it.
+  bytes in the Go and the Rust, and code points in the Python. The comparison's drivers write a
+  parser's refusal in code points of the text, as the cases count it, and any other index in UTF-16
+  units, so no rule of `compare.mjs` is needed for it.

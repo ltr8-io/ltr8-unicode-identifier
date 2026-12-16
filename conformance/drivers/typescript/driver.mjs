@@ -122,8 +122,18 @@ if (MODE === 'version') {
   // A port with no parser of identifiers says so, in place of its answers.
   w('none');
 } else if (MODE === 'parser') {
-  const refused = ({ rule, index, value, constraint, limit }) =>
-    constraint ?? (limit === undefined ? `${rule}@${index}${value === undefined ? '' : ` of ${hex(value)}`}` : `${limit}@${index}`);
+  // An index into the text counts its code points, a lone surrogate being one.
+  // An index that splits a pair is a defect of the port, and the driver stops on it.
+  const codePoints = (t, units) => {
+    const c = t.charCodeAt(units);
+    if (c >= 0xdc00 && c < 0xe000 && units > 0 && t.charCodeAt(units - 1) >= 0xd800 && t.charCodeAt(units - 1) < 0xdc00)
+      throw new Error(`the index ${units} splits a pair`);
+    return Array.from(t.slice(0, units)).length;
+  };
+  const refused = (t, { rule, index, constraint, limit }) =>
+    constraint ?? `${limit ?? rule}@${codePoints(t, index)}`;
+  const holdsLoneSurrogate = (t) =>
+    /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(t);
   // The line of one text: what each entry point answers, and where the text judged has a joiner, if it is permitted.
   const answers = (parser, t) => {
     let judged = t;
@@ -133,9 +143,10 @@ if (MODE === 'version') {
       parsed = `= ${hex(judged)}`;
     } catch (e) {
       if (e instanceof L.IdentifierSyntaxError) {
-        judged = e.value ?? t;
-        parsed = refused(e);
-      } else if (e instanceof L.IdentifierConstraintError || e instanceof L.IdentifierLimitError) parsed = refused(e);
+        // The refusal holds no value: the form of the text is the value judged, but for a text with a lone surrogate.
+        judged = holdsLoneSurrogate(t) ? t : L.normalize(parser.options.profile.normalization, t);
+        parsed = refused(t, e);
+      } else if (e instanceof L.IdentifierConstraintError || e instanceof L.IdentifierLimitError) parsed = refused(t, e);
       else throw e;
     }
     let joiners = '';
@@ -148,7 +159,7 @@ if (MODE === 'version') {
       parsed,
       tried === undefined ? '-' : `= ${hex(tried)}`,
       parser.isValid(t) ? 1 : 0,
-      refusal === undefined ? '-' : refused(refusal),
+      refusal === undefined ? '-' : refused(t, refusal),
       joiners,
     ].join(' | ');
   };

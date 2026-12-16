@@ -109,22 +109,24 @@ function profileOfBoth(a, b) {
   return asked !== null && asked[0] === also?.[0] ? asked[1] : undefined;
 }
 
+/** The form of each profile of the drivers that is built on a property and keeps a joiner. */
+const FORM_OF = { p0: 'NFC', p4: 'NFD', p5: 'NONE', p6: 'NFKC' };
+
 /**
- * A line of `parser` for a text of the corpus: what a parser answers, the text it judged, and that text's joiners.
- * Undefined where the parser's four ways in disagree, or where a refusal carries a value that is the text.
+ * A line of `parser` for a text of the corpus: what a parser answers, where, and that text's joiners. An index is of
+ * code points of the text, a refusal holds no value, and the joiners are those of the text in the profile's form.
+ * Undefined where the parser's four ways in disagree, or where a read is not the text in the form.
  */
 function parsed(line) {
-  const of = /^(\d+) p\d (?:= (?<read>[^|]+) \| = \k<read> \| 1 \| -|(?<refused>(?<rule>\w+)@(?<at>\d+)(?: of (?<value>[^|]+))?) \| - \| 0 \| \k<refused>) \| (?<joiners>[01]*)$/.exec(line);
-  if (of === null) return undefined;
-  const { read, rule, at, value, joiners } = of.groups;
-  if (value !== undefined && textOf(value) === TEXTS[Number(of[1])]) return undefined;
-  const judged = read ?? value;
-  return {
-    rule,
-    at: Number(at),
-    judged: judged === undefined ? TEXTS[Number(of[1])] : textOf(judged),
-    permitted: [...joiners].map((each) => each === '1'),
-  };
+  const of = /^(\d+) (p\d) (?:= (?<read>[^|]+) \| = \k<read> \| 1 \| -|(?<refused>(?<rule>\w+)@(?<at>\d+)) \| - \| 0 \| \k<refused>) \| (?<joiners>[01]*)$/.exec(
+    line,
+  );
+  const form = of === null ? undefined : FORM_OF[of[2]];
+  if (form === undefined) return undefined;
+  const { read, rule, at, joiners } = of.groups;
+  const text = TEXTS[Number(of[1])];
+  if (read !== undefined && textOf(read) !== (form === 'NONE' ? text : text.normalize(form))) return undefined;
+  return { rule, at: Number(at), text: Array.from(text), permitted: [...joiners].map((each) => each === '1') };
 }
 
 /** Whether a text holds a surrogate that is half of no pair. */
@@ -321,8 +323,9 @@ const RULES = [
         .map(Number)
         .every((end, from) => end === ends[from] || (end > from && end < ends[from] && stoppedByJoiner(text, end)));
     },
-    // The same of a parser, over the value it judged: the other port refuses the first joiner of it, and the Java
-    // reads it or refuses something later, every joiner before that in a permitted context.
+    // The same of a parser, over the joiners of the text, which stand where the value's do in the same order. An index
+    // is of code points of the text: the other port refuses the first joiner, and the Java reads it or refuses something
+    // later, every joiner before that in a permitted context.
     parser(pair, a, b) {
       if (HOST !== '15.0' || !involves(pair, 'java')) return false;
       if (!KEEPING_A_JOINER.includes(profileOfBoth(a, b))) return false;
@@ -330,10 +333,11 @@ const RULES = [
       if (java === undefined || other === undefined) return false;
       // A limit is judged before the profile, so it is never this difference.
       if ([java.rule, other.rule].some((rule) => rule === 'INPUT_LENGTH' || rule === 'MARKS_IN_A_ROW')) return false;
-      if (java.judged !== other.judged || java.permitted.join() !== other.permitted.join()) return false;
-      const joiners = [...other.judged.matchAll(/[\u200c\u200d]/g)].map((match) => match.index);
+      if (java.permitted.join() !== other.permitted.join()) return false;
+      const joiners = java.text.flatMap((each, at) => (each === '\u200c' || each === '\u200d' ? [at] : []));
+      if (joiners.length !== java.permitted.length) return false;
       if (other.rule !== 'NOT_IDENTIFIER_CHARACTER' || other.at !== joiners[0]) return false;
-      const until = java.rule === undefined ? java.judged.length : java.at;
+      const until = java.rule === undefined ? java.text.length : java.at;
       if (until < other.at || joiners.some((at, nth) => at < until && !java.permitted[nth])) return false;
       const refused = joiners.indexOf(until);
       return refused < 0 || (java.rule === 'JOINER_OUT_OF_CONTEXT' && !java.permitted[refused]);

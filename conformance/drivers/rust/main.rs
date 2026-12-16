@@ -539,30 +539,26 @@ fn main() {
         "parser" => {
             let answers = |parser: &IdentifierParser, units: &[u16]| -> String {
                 let (bytes, map) = wtf8(units);
-                let unit_at = |byte: usize| {
+                // The index of a byte in code points of the text, which holds one for each character,
+                // a lone surrogate being one.
+                let code_points = |byte: usize| {
                     map.iter()
-                        .find(|(b, _)| *b == byte)
+                        .position(|(b, _)| *b == byte)
                         .expect("a character's start")
-                        .1
                 };
                 let fmt = |r: &Result<Cow<str>, IdentifierParserError>| -> String {
                     match r {
                         Ok(v) => format!("= {}", hex(v)),
-                        Err(IdentifierParserError::Syntax {
-                            rule, index, value, ..
-                        }) => match value {
-                            Some(v) => {
-                                format!("{}@{} of {}", rule.name(), u16_at(v, *index), hex(v))
-                            }
-                            None => format!("{}@{}", rule.name(), unit_at(*index)),
-                        },
+                        Err(IdentifierParserError::Syntax { rule, index, .. }) => {
+                            format!("{}@{}", rule.name(), code_points(*index))
+                        }
                         Err(IdentifierParserError::Constraint { constraint, .. }) => match constraint {
                             Constraint::MinLength => "MIN_LENGTH".into(),
                             Constraint::MaxLength => "MAX_LENGTH".into(),
                             _ => panic!("a constraint the driver does not know"),
                         },
                         Err(IdentifierParserError::Limit { limit, index, .. }) => {
-                            format!("{}@{}", limit.name(), unit_at(*index))
+                            format!("{}@{}", limit.name(), code_points(*index))
                         }
                         Err(_) => panic!("an error the driver does not know"),
                     }
@@ -570,10 +566,20 @@ fn main() {
                 let r = parser.parse(&bytes[..]);
                 let parsed = fmt(&r);
                 // The text judged: the value, or the text. A lone surrogate, which no &str holds,
-                // is asked as U+FFFD: of three bytes too, and like it of no context's classes.
+                // is asked as U+FFFD: of three bytes too, and like it of no context's classes. A
+                // refusal holds no value, so the form of the text is the value of a refusal of its
+                // syntax, but for a text with a lone surrogate.
                 let judged: String = match &r {
                     Ok(v) => v.to_string(),
-                    Err(IdentifierParserError::Syntax { value: Some(v), .. }) => v.clone(),
+                    Err(IdentifierParserError::Syntax { .. })
+                        if std::str::from_utf8(&bytes).is_ok() =>
+                    {
+                        parser
+                            .profile()
+                            .normalization()
+                            .apply(&String::from_utf16_lossy(units))
+                            .to_string()
+                    }
                     _ => String::from_utf16_lossy(units),
                 };
                 let mut joiners = String::new();
