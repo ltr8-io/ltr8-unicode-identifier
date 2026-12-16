@@ -20,9 +20,7 @@ language. A port that changes a name changes it here too.
   text is given by position. A question of a `Unicode` or of a profile is a method, and one of
   neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
-  type. A refusal holds no value. Its index is into the text passed once the Python moves under
-  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58); until then `error.in_value`
-  says that the index is into the text in the profile's form.
+  type. A refusal holds no value, and its index is into the text passed.
 - **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,
   which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
   with a `bool`.
@@ -157,8 +155,7 @@ and the Python, the Go and the Rust in their first implementations. Every port r
 the input ceiling and more than 30 marks in a row as limits, and counts the value for `minLength`
 and `maxLength`. No release holds it yet. A syntax refusal's index is into the text passed, and no
 refusal holds the value
-([#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58)): the Java answers so, and the
-TypeScript, the Python, the Go and the Rust move to it, each in a change of its own.
+([#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58)).
 
 | Question                                   | Java                                         | TypeScript                               | Python | Go | Rust |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
@@ -192,7 +189,8 @@ given ([`parser.md`](parser.md), What a length counts). Each port names the limi
 own cell above, and the base its refusals share permits it.
 
 A caution for Java callers. A `switch` statement over `Limit` with no `default` compiles, and
-silently skips a reason added later, such as `MARKS_IN_A_ROW` was after `INPUT_LENGTH`. Only a
+silently skips a reason added later, as it would have skipped `MARKS_IN_A_ROW` had that been added
+after `INPUT_LENGTH`. Only a
 `switch` expression is made to list every reason, and fails to compile where one is missing. A
 caller that names the reasons uses an expression.
 
@@ -204,7 +202,7 @@ A text is a `CharSequence` in the Java, as of every question that judges one.
 | What it is made with               | `IdentifierParser.Builder<T>`                                 | `IdentifierParserOptions`                 | the keywords of `IdentifierParser` | `ParserOptions` | `IdentifierParserBuilder` |
 | The error of a text that is no identifier | `IdentifierSyntaxException`, an `IdentifierParserException` | `IdentifierSyntaxError`, a `SyntaxError` | `IdentifierSyntaxError`, an `IdentifierParserError`, which is a `ValueError` | `*SyntaxError` | `IdentifierParserError::Syntax` |
 | The error of a refused length      | `IdentifierConstraintException`, an `IdentifierParserException` | `IdentifierConstraintError`, a `RangeError` | `IdentifierConstraintError`, an `IdentifierParserError` | `*ConstraintError` | `IdentifierParserError::Constraint` |
-| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`; `error.bound?`, a `number`, the figure a length was held to, absent for every other constraint | `error.constraint`, a `Constraint`, and `error.bound`, the figure a length was held to, an `int`, which was `error.limit` | `Constraint`, and `Bound`, the figure a length was held to, which was `Limit` | `constraint`, a `Constraint`, and `bound`, the figure a length was held to, an `Option<usize>`, `None` for every other constraint |
+| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`; `error.bound?`, a `number`, the figure a length was held to, absent for every other constraint | `error.constraint`, a `Constraint`, and `error.bound`, the figure a length was held to, an `int` | `Constraint`, and `Bound`, the figure a length was held to | `constraint`, a `Constraint`, and `bound`, the figure a length was held to, an `Option<usize>`, `None` for every other constraint |
 | Every refusal of a parse | `IdentifierParserException`, sealed, an `IllegalArgumentException`: the syntax, constraint and limit exceptions, and no other; a `switch` over it needs no default | `IdentifierParserError`, the type `IdentifierSyntaxError \| IdentifierConstraintError \| IdentifierLimitError`, and `isIdentifierParserError(e)`, a guard that stands for catching the base: `instanceof` narrows over the union, and a later minor version may add a kind, so a caller keeps a default arm | `IdentifierParserError`, a `ValueError`: an `IdentifierSyntaxError`, an `IdentifierConstraintError` or an `IdentifierLimitError`, and no other | `ParserError`, an interface that `*SyntaxError`, `*ConstraintError` and `*LimitError` alone implement, the target of `errors.As`; a type switch over it has a `default` | `IdentifierParserError`, the enum of `Syntax`, `Constraint` and `Limit`, `#[non_exhaustive]`, so a `match` on it has an arm for the rest |
 | What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      | — | — | — |
 | A refusal without an exception     | `IdentifierRefusal<T>`, of the caller's, every method required: `syntax(text, from, to, rule, index, value, valueIndex)`, `constraint(text, from, to, constraint, bound)` and `limit(text, from, to, limit, bound, index)`, each index into the caller's text; `IdentifierRefusal.of(syntax, constraint, limit)` takes one function for each | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index }`, `IdentifierConstraintRefusal`, `{ constraint, bound? }`, or `IdentifierLimitRefusal`, `{ limit, bound, index }`, and an `index` is absent where a refusal names no place | the same three errors, not raised | the same three errors | the same `IdentifierParserError` |
@@ -241,9 +239,8 @@ The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
 
 ## The Rust
 
-The Rust's column is the names of its first implementation, which is not released. It was written
-from the proposal, and every name the proposal gives is the port's. It settles what the proposal
-left unsaid:
+The Rust's column follows the proposal, and every name the proposal gives is the port's. It
+settles what the proposal left unsaid:
 
 - **`admits_also` takes `&[&[Script]]`**: a list of combinations, each a `&[Script]`, as the Java
   takes a list of sets.
@@ -259,9 +256,8 @@ left unsaid:
   slice of a `str` does. `joiner_permitted` panics at the end of the text, and `identifier_end` past
   it.
 - **The errors.** `IdentifierParserError` is `Syntax { rule, index }`,
-  `Constraint { constraint, bound }` or `Limit { limit, bound, index }`, once the Rust moves under
-  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until then it is
-  `Syntax { rule, index, value }`, whose index is into `value` where there is one. An incoherent
+  `Constraint { constraint, bound }` or `Limit { limit, bound, index }`, and a `Syntax` index is
+  into the text as given. An incoherent
   profile is an `IncoherentProfile`, whose `violations()` list what is wrong in order. Options that
   make no parser are a `ParserBuildError`: `MaxLengthOutOfRange` or `MinLengthAboveMaxLength`. A
   text that names no version is a `ParseVersionError`, and one that names no script a
@@ -273,20 +269,17 @@ left unsaid:
 It has some public items that the proposal does not name: `UnicodeVersion::text()`, and `Display`
 and `FromStr` of a `UnicodeVersion` and of a `Script`; `Rule::name()` and `Display`, the names
 above; `Constraint::name()`, `min_length` and `max_length`, the names of the options;
-`Limit::name()`, `INPUT_LENGTH`; `Normalization::ALL`; and `ConfusableScope::is_empty`. Every type
+`Limit::name()`, `INPUT_LENGTH` or `MARKS_IN_A_ROW`; `Normalization::ALL`; and `ConfusableScope::is_empty`. Every type
 is `Clone`, `Eq` and `Hash`, but for the two builders, which are not `Hash`, and a
 `ConfusableScope`, which is neither `Eq` nor `Hash`.
 
 ## The Go
 
-The Go's column is the names of its first implementation, which is not released. It was written from
-the proposal, and settles what the proposal left unsaid:
+The Go's column follows the proposal, and settles what the proposal left unsaid:
 
 - **`MaxLength` of 0 is the default**, 256, since a struct's field is 0 until it is set. A parser of
   a 256 that was set is equal to the zero `Parser`.
-- **A refusal holds no text.** `*SyntaxError` is `Rule` and `Index`, which is into the text passed,
-  once the Go moves under [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until
-  then it has `InForm` too, which says that the index is into `profile.Normalization().Apply(text)`.
+- **A refusal holds no text.** `*SyntaxError` is `Rule` and `Index`, which is into the text passed.
   No message, `%v`, `%+v`, `%#v` or `json.Marshal` of one holds a character of the text. A
   `Violation` holds the `CodePoint` it found as a field, and prints none. An index that is none is
   -1.

@@ -65,8 +65,8 @@ the Rust have released nothing.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
-| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | Text as a `CharSequence`, and a range of it |
-| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | Unicode 15.0 and 15.1           |
+| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | A parser of identifiers with its limits, text as a `CharSequence`, and a range of it |
+| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | A parser of identifiers with its limits, and Unicode 15.0 and 15.1 |
 | Python     | nothing                                                     | a first implementation          |
 | Go         | nothing                                                     | a first implementation          |
 | Rust       | nothing                                                     | a first implementation          |
@@ -75,25 +75,20 @@ This table is the record of what each port has released, and is changed with eac
 
 ## The comparison
 
-The Java at commit `a173d3a`, whose library is 1.0.1's, and the TypeScript at commit `ccb74bc`,
-which carries Unicode 15.0 and 15.1 and is not released, answer alike over every code point and
-19,057 texts, but for the two differences [`docs/differences.md`](docs/differences.md) gives a rule.
-They were compared on runtimes of Unicode 15.0, Java 21 and Node 20.8.1, of 15.1, Java 23 and Node
-21.7.3, of 16.0, Java 25 and Node 24.3.0, of 17.0, Java 26 and Node 26.14.0, and of 18.0, an
-early-access build of Java 28 and a nightly build of Node 28. No released Node carries 18.0
-([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust at commit `34f2c14`,
-which is not released, answers as the Java at `beea8fb` and the TypeScript at `651260f` do over
-every code point and 19,074 texts, on those runtimes of 18.0, but for what it cannot ask of a lone
-surrogate and the difference of `Script_Extensions` that the TypeScript has:
-[`docs/differences.md`](docs/differences.md) gives each a rule. Its tables are of 18.0, so it is
-compared on no other version. The Go at commit `7784ab3` and the Python at `82e35a9`, neither
-released, were compared with the Java at `beea8fb` and the TypeScript at `651260f` over the same
-corpus: the Go on a host of 17.0 with Java 26, Node 26.14.0 and Python 3.15, and the Python on hosts
-of 16.0 and of 17.0. They answer alike but for the differences
-[`docs/differences.md`](docs/differences.md) gives a rule: the halves of a pair that come together
+The ports answer alike over every code point and the corpus's texts, but for the differences
+[`docs/differences.md`](docs/differences.md) gives a rule. A run pairs hosts of one version: 15.0
+(Java 21, Node 20.8.1), 15.1 (Java 23, Node 21.7.3), 16.0 (Java 25, Node 24.3.0), 17.0 (Java 26,
+Node 26.14.0) and 18.0 (an early-access build of Java 28 and a nightly build of Node 28). The Go and
+the Python are compared on hosts of 17.0, and the Python on those of 16.0 too. No released Node
+carries 18.0 ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust's
+tables are of 18.0, so it is compared on no other version, and it differs from the others in what
+it cannot ask of a lone surrogate and in the `Script_Extensions` difference that the TypeScript
+has. The differences that are rules of the comparison are the halves of a pair that come together
 in either, a greatest length of 0 in the Go, and `Script_Extensions` under a forced version.
-[`conformance/README.md`](conformance/README.md) says what is asked
-and how to run it.
+[`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
+
+A run is recorded here, with the commit of each port it compared, when a version is tagged. The
+record for 1.1.0 is made by the change that tags it, from a run of that change's own.
 
 ## No port is the reference
 
@@ -136,9 +131,10 @@ say who is wrong.
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
   the mapping, and NFD again.
-- **It depends on nothing** but its platform. A port in a language whose standard library has no
-  normalization may depend on one package for that alone: `golang.org/x/text` in Go,
-  `unicode-normalization` in Rust.
+- **It depends on the ltr8 family alone.** Every port counts a length, and quotes text it must
+  show, through ltr8-unicode-units, and depends on nothing else but its platform. A port in a
+  language whose standard library has no normalization may depend on one package for that alone:
+  `golang.org/x/text` in Go, `unicode-normalization` in Rust.
 
 ## Reporting a problem
 

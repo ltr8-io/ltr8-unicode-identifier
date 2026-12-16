@@ -213,7 +213,7 @@ JAVA_HOME=<a JDK of the Node's Unicode version> conformance/run.sh java typescri
 JAVA_HOME=<a JDK of 18.0> conformance/run.sh java typescript rust
 node conformance/corpus.mjs --check    # corpus.txt is what its generator writes
 python3 conformance/tools/check.py     # the stated cases: their form, and every answer again
-scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists, and every port pins main
+scripts/check-ucd.sh                   # ucd/ is what SOURCES.txt lists; every pin is on main
 gh issue list --milestone X.Y.Z        # what a project version waits on
 ```
 

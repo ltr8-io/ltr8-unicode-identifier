@@ -211,18 +211,15 @@ answers none, and its port is its own host.
   table of 18.0 and the nine older answers of characters that moved, narrowed by the characters
   the Go assigns, as `BidiClassOf`. ltr8-internet asks for it. The Java and the TypeScript have no
   name for it, and the comparison asks it of neither, but it is held against the file by the port.
-- **A refusal holds no text, in Python.** An `IdentifierSyntaxError` is a rule and an index, once
-  the Python moves under [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until
-  then it has `in_value` too, which says that the index is into the text in the profile's form. The
-  text is no attribute of it, and no `str`, `repr`, `args` or pickle holds a character. A
-  `Violation` holds the one character it is of, as every port's does, and its `repr` leaves it
-  out.
+- **A refusal holds no text, in Python.** An `IdentifierSyntaxError` is a rule and an index, which
+  is into the text passed. The text is no attribute of it, and no `str`, `repr`, `args` or pickle
+  holds a character. A `Violation` holds the one character it is of, as every port's does, and its
+  `repr` leaves it out.
 - **`Bidi_Class` and `General_Category`, in Python.** `unicodedata` answers both, so the Python has
   no name for either, and asks its host, as the Go cannot ([above](#ones-that-change-no-answer)).
-- **A refusal holds no text, in the Go.** A `*SyntaxError` is a rule and an index, once the Go
-  moves under [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until then it has
-  `InForm` too, which says that the index is into the text in the profile's form. The text is no
-  field of it, and no `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character.
+- **A refusal holds no text, in the Go.** A `*SyntaxError` is a rule and an index, which is into the
+  text passed. The text is no field of it, and no `%v`, `%+v`, `%#v` or `json.Marshal` of it holds
+  a character.
 - **A `Unicode` is the caller's own, in the Go.** `Of`, `Latest` and `Runtime` each give a pointer
   to a copy, and two are equal as values and not as pointers. The zero `Unicode` is of 15.0, the
   zero `ConfusableScope` of the host's, and a null of `encoding/json/v2` sets a field to the zero.
@@ -267,10 +264,8 @@ answers none, and its port is its own host.
   text, as the rule of every ltr8 library has it (the contract's Judging a case). The Java gives the
   value, and the index of the character refused in it, to the caller's `syntax` function, beside
   the refusal and apart from what is thrown. The other four give neither: a caller makes the value
-  with the profile's form, and finds the character in it with `violation`. The Java answers so; the
-  TypeScript, the Python, the Go and the Rust move to it under
-  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58), and until one does, its
-  refusal holds the value or says that its index is into it, as its README says.
+  with the profile's form, and finds the character in it with `violation`. No port's refusal holds
+  the value.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
@@ -282,8 +277,7 @@ answers none, and its port is its own host.
   refusal, `syntax`, `constraint` and `limit`, and each is required. The TypeScript answers a frozen
   record, and the Rust the `Err` of `parse`; the Go the `error` of `Parse`, and the Python the error
   itself, not raised. They hold the same rule and constraint for the same texts. They hold the same
-  index where the form left the text as it was, and in every case once
-  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58) is done.
+  index, into the caller's own text, whether or not the form changed it.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
   reads, and `Builder.reading` binds the two functions to a parser once. The TypeScript answers the
   string, and the Rust a `Cow<str>`, for the caller to make what it likes of.

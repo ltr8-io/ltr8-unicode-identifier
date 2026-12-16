@@ -212,9 +212,7 @@ what order, is the same.
 
 None of them holds the value. A caller of a port other than the Java that shows it makes it with
 the profile's form, and finds the character refused in it with `violation`, which judges the value
-as the parser did. Each of the four answers so once it moves under
-[#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58). Until then the TypeScript's and
-the Rust's refusals hold the value, and the Python's and the Go's say that the index is into it.
+as the parser did.
 
 ### The index
 
@@ -263,11 +261,6 @@ UTF-16 code unit or one octet of UTF-8: U+014C, U+0323, U+0328 is five octets of
 U+0328 and four after it. So 4 leaves room in the unit of every port's strings. A port holds both
 properties by a test over random texts in every form, and holds the bisection to the scan, as the
 Java's `WrittenIndexTest` does.
-
-The Java answers so. The TypeScript, the Python, the Go and the Rust move to it under
-[#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58), each in a change of its own,
-and until one does, where the form changed the text, its refusal holds the value, or an index into
-it, as its README says.
 
 A limit refusal holds the reason, the index and the figure the text passed, as `bound`: 8,192 for
 `INPUT_LENGTH` and 30 for `MARKS_IN_A_ROW` ([`surface.md`](surface.md)). A refusal without an
