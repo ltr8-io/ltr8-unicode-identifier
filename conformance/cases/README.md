@@ -336,10 +336,17 @@ A text is judged in this order, and refused for the first that refuses it:
    `UTF8-octets`, so an overlong form, a surrogate's three octets, a value beyond U+10FFFF and a
    character cut short are refused at their first octet. An octet from 80 to BF that continues no
    character is refused at its own place.
-3. It is put in the form that `normalization` names. Nothing is refused here.
-4. The length in code points of what that makes, the value, against `min_length` and then
+3. More than 30 marks in a row, counted in the text as written, whatever the profile and its form
+   would make of it. This is a limit too, which no option moves, and it holds under every form,
+   `NONE` and `ASCII_CASEFOLD` among them. A character of `General_Category` `Mn`, `Mc` or `Me`
+   counts one, and so do U+FF9E and U+FF9F. A `Default_Ignorable_Code_Point` that is no mark,
+   assigned or not, neither counts nor ends a run. Anything else ends it: a letter, a space, a
+   control. A lone surrogate or an octet of no UTF-8 is refused before this, so it never ends a run
+   here.
+4. It is put in the form that `normalization` names. Nothing is refused here.
+5. The length in code points of what that makes, the value, against `min_length` and then
    `max_length`.
-5. The value is judged from the left by the profile, whose shape is UAX #31's D1:
+6. The value is judged from the left by the profile, whose shape is UAX #31's D1:
    `Start Continue* (Medial Continue+)*`. A U+200C or a U+200D that is a Continue character is
    judged by the contexts of UTS #39 section 3.1.1.1 too.
 
@@ -352,19 +359,21 @@ a profile incoherent.
 |---|---|---|
 | `EMPTY` | there is no character, in the text or after its form | 0 |
 | `INPUT_LENGTH` | the text has more than 8,192 code points, a limit | 8,192, the code point that passes it: in octets, where that code point starts |
+| `MARKS_IN_A_ROW` | the text has more than 30 marks in a row, as it is written, a limit | the run's first mark: in octets, where that mark starts |
 | `NOT_START_CHARACTER` | the first character starts no identifier, or is a lone surrogate or an octet of no character | 0 |
 | `JOINER_OUT_OF_CONTEXT` | a U+200C or U+200D that is Continue stands in no permitted context | that character |
 | `MEDIAL_AFTER_MEDIAL` | a medial character follows another | the second |
 | `NOT_IDENTIFIER_CHARACTER` | a later character is neither Continue nor medial, or is a lone surrogate or an octet of no character | that character |
 | `MEDIAL_AT_END` | the last character is medial | that character |
 
-Every reason names an index. All but `INPUT_LENGTH` are the rules of a `Violation`, by the same
-names; `INPUT_LENGTH` is a limit's reason, and no `Violation` has it.
+Every reason names an index. All but `INPUT_LENGTH` and `MARKS_IN_A_ROW` are the rules of a
+`Violation`, by the same names; those two are a limit's reasons, and no `Violation` has them.
 
 **A refusal of this format carries a value**, by the contract's key of that name: what the form made
 of the text, exactly where it made another. The index is then into the value. A case with none says
 that the port's refusal has none, and the index is into the text. A lone surrogate, and an octet of
-no character, are refused before there is a value.
+no character, are refused before there is a value, and so is a run of marks: the index of each is
+into the text.
 
 This declaration departs from the contract's rule, that a refusal holds nothing of the input and
 that its index counts in the caller's own text (Judging a case): the value is made of the input, and
@@ -463,9 +472,9 @@ and refuses one of 257 for `max_length`. They are run and not skipped.
 
 | Capability | Cases | A port lacks it where |
 |---|---:|---|
-| `joiners` | 107 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
-| `lone_surrogates` | 42 | its string cannot hold a lone surrogate, or its text is octets |
-| `octets` | 266 | its parser reads no octets |
+| `joiners` | 110 | U+200C and U+200D are no `XID_Continue` there: on a host of Unicode 15.0 |
+| `lone_surrogates` | 55 | its string cannot hold a lone surrogate, or its text is octets |
+| `octets` | 296 | its parser reads no octets |
 
 `joiners` is this hub's own. It marks a case whose `input` holds U+200C or U+200D, whose
 `continue_base` is `XID` or `ID`, set or by default, and whose `normalization` is not
@@ -479,12 +488,13 @@ lacks it nowhere.
 |---|---:|---|---|
 | [`choice-ceiling`](choice-ceiling.json) | 38 | A text of more than 8,192 code points, refused as a limit at the 8,193rd before its form is asked for: at the edge, whose value is short or long, far over, in characters of one octet of UTF-8 to four, before a lone surrogate, a length and the profile, and in octets | `docs/parser.md`, What a length counts |
 | [`choice-lengths`](choice-lengths.json) | 101 | The length of a value in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four, and of a text whose form makes it longer, shorter or none | `docs/parser.md`, What a length counts |
+| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 234 | Texts with more than 30 marks in a row, refused as a limit at the run's first mark: at 30 and 31, at the start, of each kind of mark, over default ignorables that are no mark, U+FF9E and U+FF9F, around what ends a run, long, and counted as written; and the order: the input ceiling first, then a lone surrogate or octets of no UTF-8, then the run, then the form, the value's length and the profile | `docs/answers.md`, Marks in a row; `docs/parser.md`, Reading a text |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
 | [`joiners`](joiners.json) | 107 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
-| [`long-runs`](long-runs.json) | 88 | Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, which a library may cut: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147 |
+| [`long-runs`](long-runs.json) | 98 | Runs of 30 marks and fewer as written that a form makes longer, to the 63 non-starters in a row that a parser puts in order: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147; `docs/answers.md`, Marks in a row |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
 | [`options`](options.json) | 108 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
 | [`profiles`](profiles.json) | 160 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together; additions that begin with the leading octets `properties` has none of | UAX #31 D1 and section 2.4 |
@@ -492,7 +502,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 1,859 | | |
+| Total | 2,103 | | |
 
 ## The limits
 
@@ -504,10 +514,19 @@ this list onto its port's kind of refusal.
 | Refusal | Reads | What it holds | Bound |
 |---|---|---|---|
 | `INPUT_LENGTH` | `identifier` | a text's code points, which the form is asked of | 8,192 |
+| `MARKS_IN_A_ROW` | `identifier` | a run of marks in the text as written, which the form puts in order | 30 |
 
 The input ceiling is the text's, judged before its form and not a multiple of `max_length`; its
 index is that of the 8,193rd code point, the first that passes it, 8,192. It guards the cost of the
 form.
+
+The run of marks is the text's too, and is judged after the ceiling and a lone surrogate or an octet
+of no UTF-8, and before the form. Its figure is 30, UAX #15's Stream-Safe Text Format, a run being
+refused at the 31st mark; its index is the run's first mark, counted in code points, or in octets
+for a read of octets, and not into any value. No option moves it, and no form: a text refused for
+it under `NFC` is refused under every other, and under `NONE` and `ASCII_CASEFOLD`, which put
+nothing in order. It guards the form's reordering, whose cost is linear in a text where no run is
+longer. A text that the ceiling refuses is refused for the ceiling, whatever runs it holds.
 
 `max_length` is a constraint, which a caller raises up to its ceiling. A text over a
 `max_length` at its ceiling can be moved no further.
@@ -540,12 +559,18 @@ from `ucd/`, and a case is written only where the two agree. None is taken from 
   regular expression of UAX31-D1, and UTS #39 section 3.1.1.1's own expressions. It has its own
   reader of `ucd/`, and its own account of the additions and the exclusions, of one script, of a
   vowel sign and of the joining type of a character that `ArabicShaping.txt` does not list.
+- **A run of marks** is found twice. One reading counts from the left with the sets that
+  `DerivedGeneralCategory.txt` and `DerivedCoreProperties.txt` list. The other matches a regular
+  expression, `m(?:i*m){30}`, over the categories and the derivation of
+  `Default_Ignorable_Code_Point` that the second reading has. A case is written only where the two
+  agree and its characters are stable from 15.0 to 18.0.
 
 They share what follows, so the two agreeing is no check of it:
 
 - the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
 - what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
-- the input ceiling, a text that is not well formed, and the length of the value;
+- the input ceiling, the figure 30 and the two sound marks U+FF9E and U+FF9F, a text that is not
+  well formed, and the length of the value;
 - which options make no parser.
 
 ## Disputed cases

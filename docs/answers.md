@@ -136,6 +136,56 @@ that folds to a letter, and two spellings of one text would fold apart without i
 
 A text is in a form when the form of it is the same text. An empty text is in every form.
 
+## Marks in a row
+
+A parser refuses a text that has more than 30 marks in a row, whatever its profile and its form
+([`parser.md`](parser.md), Marks in a row). This says what counts, and where the count departs from
+the standard it takes its figure from.
+
+- **A mark counts one**: a character whose `General_Category` is `Mn`, `Mc` or `Me`, and so do
+  U+FF9E and U+FF9F, which are letters by category and which NFKC makes the marks U+3099 and U+309A.
+- **A default ignorable that is no mark neither counts nor ends a run**, assigned or not: U+00AD,
+  U+200C and U+200D, the fillers, U+2060, a tag. `NFKC_CASEFOLD` takes each out, so a text that put
+  one between two runs would be one run in its value. A default ignorable that is a mark, as U+034F,
+  U+FE0F and U+E0100 are, counts.
+- **Anything else ends a run**: a letter, a digit, a space, a symbol, a control, U+FFFD.
+- **The run is counted in the text as written**, before any form, and by code point. A lone
+  surrogate or an octet of no UTF-8 is refused before the count, so none is met in it.
+- **The limit is 30**: the 31st mark of a run is the one that refuses, and the index is the run's
+  first mark, so a text of 30 is read and a text of 31 is refused at its first. The index is in code
+  points, or in octets for a read of octets.
+
+This is a choice, and a departure from UAX #15. Its Stream-Safe Text Format counts non-starters, the
+characters of a combining class other than 0, in the NFKD of the text, and cuts a run with a U+034F
+after 30. The library keeps the figure and refuses what the standard would cut, and counts
+otherwise:
+
+- **A mark is counted by its category, and not by its class.** U+0E31 and U+0903 are marks of class
+  0, which the standard does not count, and here count.
+- **The text is counted as written, and not its NFKD.** U+0344 is one mark here and two non-starters
+  there, and a text of 16 of them is read, whose NFD holds 32 marks in a row. A form can lengthen a
+  run so: a counted mark gives at most 2 non-starters, and a character before the run adds at most
+  3, as U+1F82 does (2 under `NFKC_CASEFOLD`, U+01D5). So the most non-starters in a row that a
+  parser puts in order is 63 under `NFD`, `NFKD`, `NFC` and `NFKC`, and 62 under `NFKC_CASEFOLD`,
+  and U+1F82 followed by 30 of U+0344 reaches 63. A port measures its cost at that text. A mark that
+  a form takes out, as `NFKC_CASEFOLD` takes out U+034F, counts all the same.
+- **A character that is no mark but decomposes to non-starters is not counted.** U+309B and U+309C
+  are no mark, and their NFKD is a space and U+3099. U+FF9E and U+FF9F are the exception, and are
+  counted: on every version from 15.0 to 18.0 they are the only characters that are no mark and
+  whose NFKC is marks alone.
+- **A default ignorable that is no mark is passed over**, where the standard has it end a run as a
+  starter. A form that removes it, and a text that holds many of them between two runs, are the
+  reason.
+
+The figures that a case of the family `choice-marks-in-a-row` holds are the same from Unicode 15.0
+to 18.0, and a case whose run turns on a character that one version of those marks and another does
+not is not in the suite.
+
+**No question of its own.** The parser's refusal carries the answer. A standalone question, whether
+a text has such a run and where, is not a format of the suite and not a surface of any port: it
+would be one more entry point to name and keep in five ports, for what the parser's refusal gives.
+This is the manager's choice of 2026-12-16, and the owner may reverse it.
+
 ## Identifier profiles
 
 A profile is seven things: a base for Start and one for Continue, additions to each, the medial

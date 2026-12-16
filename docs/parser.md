@@ -11,9 +11,9 @@ by text.
 and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
 No release holds either yet. What is said here was written before them, and both are written to it,
-but for the length of the value and the input ceiling of 8,192: no port yet counts the value for
-`minLength` and `maxLength`, or has the input ceiling. The Rust has one in its first implementation,
-written to it as well, and not released.
+but for the length of the value, the input ceiling of 8,192 and the limit on marks in a row: no port
+yet counts the value for `minLength` and `maxLength`, or has either limit. The Rust has one in its
+first implementation, written to it as well, and not released.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it
@@ -37,8 +37,8 @@ A profile is nothing but its sets and its form, so what is wrong with one is wha
 its incoherence answers. Only a port that builds a profile unchecked can meet one here.
 
 The value is what the profile's form makes of the text, and its length is what both options count
-("What a length counts", below). A text has one more limit that no option sets or moves: 8,192 code
-points.
+("What a length counts", below). A text has two limits that no option sets or moves: 8,192 code
+points, and 30 marks in a row.
 
 A parser is immutable and keeps nothing of what it read.
 
@@ -50,15 +50,20 @@ A text is judged in this order, and is refused for the first that refuses it:
    of it. A text over it is a limit, and no option moves it.
 2. A lone surrogate, at the first of them, whatever the profile and its form would make of it ("A
    lone surrogate", below).
-3. The text is put in the profile's form, once. Nothing is refused here: every text has each form.
-4. The value's length against `minLength`, then against `maxLength`.
-5. The value is judged as `violation` judges a text under the profile.
+3. More than 30 marks in a row, counted in the text as it is written ("Marks in a row", below). This
+   is a limit too, and no option moves it, and no form: it holds under `NONE` and `ASCII_CASEFOLD`
+   as under the rest.
+4. The text is put in the profile's form, once. Nothing is refused here: every text has each form.
+5. The value's length against `minLength`, then against `maxLength`.
+6. The value is judged as `violation` judges a text under the profile.
 
 The input ceiling is judged on the text as it is given because the form is what it guards: the cost
 of a form turns on the text's length, and the value is not known until the form has been applied. A
-lone surrogate stands before the value's length because a text that holds one has no value. A text
-that the form makes empty is refused for `minLength` where that is above 0, and for `EMPTY`
-otherwise.
+lone surrogate stands before the value's length because a text that holds one has no value. The
+marks stand after both, and before the form, because they bound what the form's reordering costs: a
+port scans a text of at most 8,192 code points for a run, and puts in order only runs of at most 63
+non-starters ("Marks in a row", below). A text that the form makes empty is refused for `minLength`
+where that is above 0, and for `EMPTY` otherwise.
 
 The value is the answer. Where the text is in the form already the value is the text, and a
 port given it as a string answers that string and makes no other.
@@ -83,6 +88,7 @@ or keeps a name uses the value and never the text.
 | Refused for | Kind | Carries | Index |
 | ----------- | ---- | ------- | ----- |
 | a text over 8,192 code points | limit | `INPUT_LENGTH` | 8,192, in the text |
+| more than 30 marks in a row | limit | `MARKS_IN_A_ROW` | the run's first mark, in the text |
 | a value shorter than `minLength` | constraint | `MIN_LENGTH` | none |
 | a value longer than `maxLength` | constraint | `MAX_LENGTH` | none |
 | a lone surrogate that comes first | syntax | `NOT_START_CHARACTER` | 0, in the text |
@@ -98,12 +104,14 @@ The three kinds are three errors, none a kind of another. A syntax error says th
 identifier of the profile. A constraint error says that the parser declines the value's length, and
 nothing about what it holds: `1` under a `minLength` of 2 is refused for its length. A limit error
 says that the text is more than the library reads, which no option moves: its receiver stores the
-value another way or reads it with another reader (`docs/limits.md` of ltr8-io-standards). It
-carries the reason `INPUT_LENGTH`, the index where the text passes the input ceiling, and the figure
-8,192 as data, and none of the text.
+value another way or reads it with another reader (`docs/limits.md` of ltr8-io-standards). There
+are two. One carries the reason `INPUT_LENGTH`, the index where the text passes the input ceiling,
+and the figure 8,192 as data. The other carries `MARKS_IN_A_ROW`, the index of the first mark of the
+run, and the figure 30. Neither holds any of the text.
 
 A syntax error carries a rule of the ones a `Violation` names, so that a caller has one list. A
-parser gives those six and no other; `INPUT_LENGTH` is a limit's reason, and no `Violation` has it.
+parser gives those six and no other; `INPUT_LENGTH` and `MARKS_IN_A_ROW` are a limit's reasons, and
+no `Violation` has them.
 `NOT_NORMALIZED` cannot arise, the value of a well-formed text being in the form. The words of a
 message are each port's, and one of a length says that it is in code points.
 
@@ -123,7 +131,10 @@ anybody wrote.
   So it is under a profile that adds a surrogate, which `violation` then admits.
 - **It need cost an ordinary text nothing.** A text that the form leaves as it is holds no lone
   surrogate if a profile that adds none admits it, so a port looks for one only in a text that the
-  form changes, whose value's length is refused, or the profile refuses.
+  form changes, whose value's length is refused, or the profile refuses. A text with a run of more
+  than 30 marks is another: the run is refused after a lone surrogate, so a port looks the whole
+  text over for one before it answers the run, a surrogate after the run being refused first. A text
+  with no such run is as it was.
 - **The value of any other text is in the form**, so a port does not ask. Each port's tests do, of
   random texts.
 - **A port whose text is bytes** refuses the first byte that is part of no UTF-8 character, by the
@@ -133,6 +144,31 @@ anybody wrote.
 - **A port whose strings hold neither has nothing to do.**
 
 `violation`, `isNormalized` and the forms judge a lone surrogate as they did.
+
+### Marks in a row
+
+A text with more than 30 marks in a row is refused, whatever its profile and its form. The 30 is
+UAX #15's Stream-Safe Text Format, and the count is of the text as it is written, before any form is
+applied ([`answers.md`](answers.md), Marks in a row).
+
+- **It bounds the reordering.** A form puts the marks of a run in order by their combining class,
+  and a host's sort of them is quadratic in the run, as the table under Why 8,192 shows. With no run
+  past 30, a sort is over at most 63 non-starters in a row (62 under `NFKC_CASEFOLD`), so a form's
+  cost is linear in the text. The 63: a counted mark gives at most 2 non-starters (U+0344), and a
+  character before the run adds at most 3 (U+1F82), so U+1F82 and 30 of U+0344 reach it.
+- **It is judged before the form** so that no form is asked for a run that is too long, and under
+  every form, `NONE` and `ASCII_CASEFOLD` among them, so that one text is one answer. A text of any
+  form has the same rule: a run that `NFC` would compose or `NFKC_CASEFOLD` would cut short is
+  counted as it stands.
+- **It follows the input ceiling and a lone surrogate.** The ceiling bounds the scan to 8,192 code
+  points, and a text that holds a lone surrogate or octets of no UTF-8 is refused for them first,
+  wherever the run stands. Neither ends a run, since neither is reached.
+- **It is a limit**, beside the input ceiling, and its refusal holds nothing of the text: the
+  reason, the index of the run's first mark and the figure 30. Its index counts as the input
+  ceiling's does: in the unit of the port's strings, as every index is, which is octets for a port
+  that reads octets. In a range of a larger text it counts from the larger text's start.
+- **No question but a parser's asks it.** `violation`, `isNormalized`, the forms and a skeleton
+  answer as they did, for a run of any length.
 
 ### A refusal without an exception
 
@@ -193,8 +229,9 @@ place, and no host says where there is one.
 What a port holds of a limit refusal beyond its reason and index, and how a refusal without an
 exception answers one, is for the port work to settle and is not stated here yet.
 
-A limit error has an index too, and no value: it is the place of the 8,193rd code point of the text,
-counted in the unit of the port's strings, which is 8,192 code points in. No form has been applied.
+A limit error has an index too, and no value. The input ceiling's is the place of the 8,193rd code
+point of the text, counted in the unit of the port's strings, which is 8,192 code points in. The
+run's is the place of its first mark. No form has been applied.
 
 A value is there when it differs from the text, unit by unit, and not whenever the form was applied.
 A lone surrogate is refused before there is a value, and its index is always into the text.
@@ -272,11 +309,12 @@ and 2,048 bytes, the unit its limits counted when it was measured.
 | halves of pairs with a joiner between, refused | 0.1 ms | 0.4 ms | 0.02 ms | 0.2 ms |
 
 Each is the best of 200 reads, under the slowest of the forms, on Java 25 and Node 24.3.0. The marks
-grow faster than the text, the host's sort of them being quadratic. These were taken at 2,048 code
-points, and none at 8,192: a port measures its own cost at the input ceiling, and the marks are what
-to measure first. `violation` and `isNormalized` make the same sort and have no limit, so they carry
-that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take either of them
-3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+grow faster than the text, the host's sort of them being quadratic. The rows of marks are of runs
+that a parser refuses past 30, and show the growth that the limit bounds. None is of a text of 8,192
+code points: a port measures its own cost there, with the longest run a parser sorts, 63
+non-starters in a row. `violation` and `isNormalized` make the same sort and have no limit, so they
+carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take either
+of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 

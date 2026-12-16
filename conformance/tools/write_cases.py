@@ -289,28 +289,29 @@ def forms(w: Writer) -> None:
 def long_runs(w: Writer) -> None:
     w.family(
         "long-runs",
-        "Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, which a"
-        " library may cut: they are put in order and composed as a short run is.",
+        "Runs of 30 marks and fewer as written that a form makes longer, to the 63 non-starters in a"
+        " row that a parser puts in order, which are put in order and composed as a short run is.",
     )
-    below, above, graphemes = "\u0316", "\u0301", "\u034f"
+    below, above, graphemes, two = "\u0316", "\u0301", "\u034f", "\u0344"
+    # U+0344 is one mark, and two non-starters of one class, in each form but NONE.
     texts = {
-        "one-class": "q" + below * 31,
-        "host-name": "q" + below * 55,
-        "order": "q" + below * 20 + above * 20,
-        "order-otherwise": "q" + above * 20 + below * 20,
-        "by-turns": "q" + (above + below) * 27 + above,
+        "one-class": "q" + below * 30,
+        "host-name": "q" + two * 30,
+        "order": "q" + below * 15 + two * 15,
+        "order-otherwise": "q" + two * 15 + below * 15,
+        "by-turns": "q" + (two + below) * 15,
         # Each is a letter and a mark, or marks alone, so the run is longer than it is written.
         "of-a-letter": "\u00e9" + below * 30,
         "of-two": "q" + "\u0344" * 16,
         "of-two-after": below * 29 + "\u0344",
         # The mark that composes is the run's last, and moves to its front or past what is there.
-        "composes": "e" + below * 31 + above,
-        "composes-twice": "u" + below * 31 + "\u0308" + above,
-        "kana": "\u304b" + below * 31 + "\u3099",
-        "kana-half-width": "\uff76" + "\uff9e" * 31,
-        "hangul": "\u1100\u1161" + below * 31 + "\u11a8",
-        "hangul-vowel": "\u1100" + below * 31 + "\u1161",
-        "hangul-syllable": "\uac01" + above * 16 + below * 16,
+        "composes": "e" + below * 14 + two * 15 + above,
+        "composes-twice": "u" + below * 12 + "\u0308" + two * 12 + above,
+        "kana": "\u304b" + below * 10 + two * 10 + "\u3099",
+        "kana-half-width": "\uff76" + "\uff9e" * 30,
+        "hangul": "\u1100\u1161" + below * 5 + two * 15 + "\u11a8",
+        "hangul-vowel": "\u1100" + below * 10 + two * 10 + "\u1161",
+        "hangul-syllable": "\uac01" + two * 15 + below * 15,
     }
     for form in ("NFC", "NFD", "NFKC", "NFKD", CASEFOLD):
         for name, text in texts.items():
@@ -318,17 +319,29 @@ def long_runs(w: Writer) -> None:
     otherwise = texts["order-otherwise"]
     w.read("none", otherwise, normalization="NONE")
     # U+034F is of class 0, so it stands between two runs. A text may hold one of its own.
-    w.reads("grapheme-joiner", (f"q{above * 20}{graphemes}{below * 20}", "q" + graphemes * 31))
-    w.read("grapheme-joiner", otherwise + graphemes + otherwise[1:])
+    w.reads(
+        "grapheme-joiner",
+        (
+            f"q{above * 7}{below * 7}{graphemes}{above * 7}{below * 7}",
+            "q" + graphemes * 30,
+            f"q{two * 7}{graphemes}{below * 7}{two * 7}{graphemes}{below * 7}",
+        ),
+    )
     # The form of it takes out what stood between two runs, and they are one.
-    w.read("folded", "q" + above * 20 + "\u00ad" + below * 20, normalization=CASEFOLD)
-    w.read("folded", "q" + above * 20 + graphemes + below * 20, normalization=CASEFOLD)
+    w.read("folded", "q" + two * 14 + "\u00ad" + below * 14, normalization=CASEFOLD)
+    w.read("folded", "q" + two * 14 + graphemes + below * 14, normalization=CASEFOLD)
     # The index is into the value, where the form put the run in order, or else into the text.
-    w.reads("refused", (otherwise + "!", "q" + below * 31 + "!", "e" + below * 31 + above + "!"))
-    w.reads("mark-first", (below * 31, otherwise[1:]))
-    # A run as long as a text may be.
-    w.read("greatest", "q" + (above + below) * 511 + above, max_length=2048)
-    w.read("greatest", "\u0344" * 1024, max_length=2048, start_add="\u0308")
+    w.reads("refused", (otherwise + "!", "q" + below * 30 + "!", "e" + below * 29 + above + "!"))
+    w.reads("mark-first", (below * 30, otherwise[1:]))
+    # A run as long as a text may be, in a value as long as a parser admits.
+    w.read("greatest", ("q" + two * 30) * 33, max_length=2048)
+    w.read("greatest", two * 30, max_length=2048, start_add="\u0308")
+    # The most non-starters in a row that a parser puts in order: a character before the run adds
+    # three, and each of 30 marks adds two. U+1F82 reaches 63 in four forms, and U+01D5 62 in the
+    # fifth.
+    for form in ("NFC", "NFD", "NFKC", "NFKD", CASEFOLD):
+        for before in ("\u1f82", "\u01d5"):
+            w.read(f"{form.lower().replace('_', '-')}.most", before + two * 30, normalization=form)
 
 
 def values(w: Writer) -> None:
@@ -903,11 +916,194 @@ def sampled(w: Writer) -> None:
         made += 1
 
 
+def marks_in_a_row(w: Writer) -> None:
+    w.family(
+        "choice-marks-in-a-row",
+        "Texts with more than 30 marks in a row, UAX #15's Stream-Safe limit counted in the text as"
+        " written and refused as a limit after the input ceiling and a lone surrogate, and before"
+        " the form, the value's length and the profile.",
+    )
+    above, below = "\u0301", "\u0316"
+
+    def read(group: str, text: str, **options) -> None:
+        # A text that an earlier family asks the same of is that family's, and is not asked again.
+        try:
+            w.read(group, text, **options)
+        except ValueError as e:
+            if "asks the same" not in str(e):
+                raise
+
+    def reads(group: str, texts, **options) -> None:
+        for text in texts:
+            read(group, text, **options)
+
+    def octets(group: str, data: bytes, **options) -> None:
+        w.octets(group, data, **options)
+
+    folded = {"normalization": CASEFOLD}
+
+    def turns(n: int) -> str:
+        return ((above + below) * (n // 2 + 1))[:n]
+
+    for n in (29, 30, 31, 32):
+        read("boundary", "q" + above * n)
+    reads("boundary", ("q" + turns(30), "q" + turns(31)))
+    for n in (30, 31):
+        reads("at-start", (above * n, turns(n)))
+    reads("at-start", (above * 30 + "q" + above * 30, above * 30 + "q" + above * 31))
+    reads("at-start", ("\u200c" + above * 31, "\u200c\u200c" + above * 30), **folded)
+    # A mark of each category, whatever its combining class: U+0E31 and U+0903 are of class 0.
+    for start, mark in (
+        ("q", "\u0328"), ("\u0e01", "\u0e31"), ("\u0915", "\u0903"), ("q", "\U0001d165"),
+        ("q", "\u20dd"), ("q", "\u0488"), ("q", "\ua670"), ("\U0001d400", "\U0001d167"),
+    ):  # fmt: skip
+        reads("kinds", (start + mark * 30, start + mark * 31))
+    mixed = ("\u0301\u0903\u20dd" * 11)[:31]
+    reads("kinds", ("q" + mixed[:30], "q" + mixed, "q" + above * 15 + "\U0001d167" + above * 15))
+    # A default ignorable that is no mark joins the two sides of it, assigned or not. The form
+    # takes it out of 30, so the text is read, and the run of 31 is refused before the form.
+    ignorables = (
+        "\u00ad\u061c\u115f\u1160\u180e\u200b\u200c\u200d\u200e\u2060\u2065\u3164\ufeff\uffa0"
+        "\ufff0\U0001d173\U000e0001\U000e0020\U000e0fff"
+    )
+    for c in ignorables:
+        read("ignorable", "q" + above * 15 + c + above * 16, **folded)
+        read("ignorable", "q" + above * 15 + c + above * 15, **folded)
+    read("ignorable", "q" + above * 15 + "\u00ad" + above * 16)
+    read("ignorable", "q" + above * 15 + "\u00ad" + above * 15)
+    read("ignorable-many", "q" + above * 15 + "\u200c" * 100 + above * 16, **folded)
+    read("ignorable-many", "q" + (turns(10) + "\u00ad") * 3 + above, **folded)
+    for text in ("q\u200c" + above * 31, "q\u200c" + above * 30, "q" + above * 31 + "\u200c"):
+        read("ignorable-beside", text, **folded)
+    read("ignorable-beside", "q" + above * 30 + "\u200c", **folded)
+    read("ignorable-beside", "q" + above * 20 + "\u200cq\u200c" + above * 20, **folded)
+    # One that is a mark counts as a mark.
+    for c in "\u034f\u17b4\u180b\ufe0f\U000e0100":
+        reads("ignorable-mark", ("q" + above * 30 + c, "q" + c * 30, "q" + c * 31))
+    # U+FF9E and U+FF9F count, and other letters and symbols of the voiced sound marks do not.
+    for c in "\uff9e\uff9f":
+        reads(
+            "sound-marks",
+            ("\uff76" + c * 30, "\uff76" + c * 31, "q" + above * 15 + c + above * 15),
+        )
+    reads("sound-marks", ("\uff76" + ("\uff9e\uff9f" * 16)[:31], "\uff9e" * 31))
+    read("sound-marks", "\uff76" + "\u3099" * 31)
+    for c in "\u309b\u309c\uff70\u02bc":
+        read("not-sound-marks", "q" + above * 15 + c + above * 16)
+        read("not-sound-marks", "q" + above * 15 + c + above * 15, normalization="NFKC")
+    # Anything else ends a run: a letter, a digit, a control, a Hangul vowel that NFC composes with
+    # the syllable before it, a character that only a profile admits. A medial one is admitted
+    # between two runs of 30.
+    for c in "q1\u0000\u00b7\u0640\u1161\u4e00\uac00":
+        read("starter", "q" + above * 30 + c + above * 30)
+    for c in " !\ufffd\U0001f600":
+        read("starter", "q" + above * 30 + c + above * 30, medial=c)
+        read("starter", "q" + above * 30 + c + above * 31, medial=c)
+    read("starter", "q" + above * 31 + "q")
+    read("starter", "q" + above * 30 + "q" + above * 31)
+    # The first run past 30 is named, by its first mark, as an index in code points.
+    reads(
+        "position",
+        (
+            "q" + above * 31 + "q" + above * 31,
+            "q" + above * 10 + "!" + above * 31,
+            "\U00020000" * 3 + above * 31,
+            "\U0001f600" + above * 30 + "\U0001f600" + above * 31,
+        ),
+    )
+    # The marks are counted in the text as written, whatever the form makes of them. A form that
+    # takes the marks out, or puts more in, is asked after.
+    read("as-written", "q" + "\u034f" * 31, **folded)
+    read("as-written", "q" + "\u034f" * 30, **folded)
+    reads("as-written", ("q" + "\u0344" * 16, "q" + "\u0344" * 31, "q" + "\u0344" * 15 + "\u0301"))
+    # Under each form, as it is and with a run of 30.
+    for form in judge.FORMS:
+        read("form", "q" + above * 31, normalization=form)
+        read("form", "q" + turns(30), normalization=form)
+        read("form", "\uff76" + "\uff9e" * 31, normalization=form)
+    # A text may be long, and its run long.
+    reads("long", ("q" + above * 1024, "q" + turns(4096), above * 4096), max_length=2048)
+    read("long", ("q" + turns(30)) * 64, max_length=2048)
+    read("long", ("q" + turns(30)) * 63 + "q" + turns(31), max_length=2048)
+    read("long", ("q" + turns(15) + "\u200c" + turns(15)) * 64, max_length=2048, **folded)
+    read("long", ("q" + turns(16) + "\u200c" + turns(15)) * 64, max_length=2048, **folded)
+    # The two texts of 65,536 characters that issue #34 timed are over the input ceiling, and are
+    # refused for it. These are their pattern at the input ceiling, which is refused as marks.
+    read("timed", ("\uff76" + "\uff9e\uff9f" * 4096)[:8192], normalization="NFKC")
+    read("timed", ("q" + (turns(30) + "\u200c") * 270)[:8192], **folded)
+
+    # The order: the input ceiling, then a lone surrogate or octets of no UTF-8, then the run, then
+    # the form, the value's length and the profile.
+    read("order-ceiling", "q" + above * 31 + "a" * 8160)
+    read("order-ceiling", "q" + above * 31 + "a" * 8161)
+    read("order-ceiling", "q" * 8192 + above * 31)
+    read("order-ceiling", "q" * 8191 + above * 31)
+    read("order-ceiling", "q" + above * 31 + "q" * 8200)
+    read("order-ceiling", "q" + above * 31 + "a" * 8161, normalization="NONE")
+    read("order-ceiling", "q" + above * 31 + "a" * 8161, normalization="ASCII_CASEFOLD")
+    high, low = chr(0xD835), chr(0xDC00)
+    for c in (high, low):
+        read("order-ill-formed", "q" + above * 20 + c + above * 20)
+        read("order-ill-formed", c + above * 31)
+        read("order-ill-formed", "q" + above * 31 + c)
+    reads(
+        "order-ill-formed",
+        (
+            "q" + above * 20 + high + above * 31,
+            above * 31 + high,
+            above * 15 + low + high + above * 16,
+            "q" + above * 15 + high + "\u200c" + low + above * 16,
+        ),
+    )
+    reads("order-ill-formed", ("q" + above * 31 + high, above * 31 + low), normalization="NONE")
+    read("order-ill-formed", "q" + above * 31 + low, normalization="ASCII_CASEFOLD")
+    a, zwnj = above.encode(), "\u200c".encode()
+    bad = {
+        "continuation": b"\x80",
+        "overlong": b"\xc0\xaf",
+        "surrogate": b"\xed\xa0\x80",
+        "past-the-last": b"\xf4\x90\x80\x80",
+        "never": b"\xff",
+        "cut-mark": b"\xcc",
+        "cut-four": b"\xf0\x9d\x85",
+    }
+    for name, run in bad.items():
+        octets(f"order-octets.{name}", b"q" + a * 15 + run + a * 16)
+        octets(f"order-octets.{name}", b"q" + run + a * 31)
+        octets(f"order-octets.{name}", b"q" + a * 31 + run)
+    octets("order-octets.first", b"\xff" + a * 31)
+    octets("order-octets.first", a * 31 + b"\xff")
+    octets("order-octets.index", b"q" + a * 20 + b"\xff" + a * 31)
+    octets("order-octets.index", "\U00020000".encode() * 2 + b"\xff" + a * 31)
+    octets("order-octets.cut", b"q" + a * 30 + b"\xcc")
+    octets("order-octets.cut", b"q" + a * 30 + b"\xcc" + a)
+    octets("order-octets.joined", b"q" + a * 15 + zwnj + a * 16 + b"\xff", **folded)
+    octets("order-octets.joined", b"\xff" + a * 15 + zwnj + a * 15, **folded)
+    octets("order-octets.ceiling", b"q" + a * 8192 + b"\xff")
+    # The run comes before the value's length and the profile.
+    read("order-length", "q" + above * 40, max_length=5)
+    read("order-length", "q" + above * 31, max_length=1)
+    read("order-length", "q" + above * 31, min_length=100)
+    read("order-length", "q" + above * 30, min_length=100)
+    read("order-length", "q" + above * 30, max_length=5)
+    read("order-length", "q" + "\u034f" * 31, min_length=2, **folded)
+    read("order-profile", "1" + above * 31)
+    read("order-profile", "!" + above * 31)
+    read("order-profile", "q" + above * 31 + "!")
+    read("order-profile", "q!" + above * 31)
+    read("order-profile", "q" + above * 31, start_base=ASCII, continue_base=ASCII)
+    read("order-profile", "q" + above * 31, continue_base=NONE, start_base=XID)
+    read("order-profile", "q" + above * 30, continue_base=NONE, start_base=XID)
+    read("order-profile", "q" + above * 15 + "\u200c" + above * 16)
+    read("order-profile", "q\u200c" + above * 31, medial="-")
+    read("order-profile", "q--" + above * 31, **DOTTED)
+
+
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
     w = Writer()
     for write in (
         shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, ceiling,
-        surrogates, octets, order, options, sampled,
+        surrogates, octets, order, options, sampled, marks_in_a_row,
     ):  # fmt: skip
         write(w)
     return w.families, []
