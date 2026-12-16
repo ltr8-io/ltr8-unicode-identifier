@@ -78,17 +78,31 @@ This table is the record of what each port has released, and is changed with eac
 The ports answer alike over every code point and the corpus's texts, but for the differences
 [`docs/differences.md`](docs/differences.md) gives a rule. A run pairs hosts of one version: 15.0
 (Java 21, Node 20.8.1), 15.1 (Java 23, Node 21.7.3), 16.0 (Java 25, Node 24.3.0), 17.0 (Java 26,
-Node 26.14.0) and 18.0 (an early-access build of Java 28 and a nightly build of Node 28). The Go and
-the Python are compared on hosts of 17.0, and the Python on those of 16.0 too. No released Node
-carries 18.0 ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust's
+Node 26.14.0) and 18.0 (an early-access build of Java 28 and a nightly build of Node 28). The Go is
+compared on hosts of 15.0 and 17.0, the Python on those of 15.0, 15.1, 16.0 and 17.0. No released
+Node carries 18.0 ([#7](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/7)). The Rust's
 tables are of 18.0, so it is compared on no other version, and it differs from the others in what
 it cannot ask of a lone surrogate and in the `Script_Extensions` difference that the TypeScript
 has. The differences that are rules of the comparison are the halves of a pair that come together
 in either, a greatest length of 0 in the Go, and `Script_Extensions` under a forced version.
 [`conformance/README.md`](conformance/README.md) says what is asked and how to run it.
 
-A run is recorded here, with the commit of each port it compared, when a version is tagged. The
-record for 1.1.0 is made by the change that tags it, from a run of that change's own.
+A run is recorded here, with the commit of each port it compared, when a version is tagged.
+
+The record for 1.1.0, run on 2026-12-17 from this repository at `8e726e4`. Every run ended `0` and
+said "The ports answer alike otherwise". The counts are the differences that
+[`docs/differences.md`](docs/differences.md) gives a rule.
+
+| Unicode | Hosts | Ports compared | Deliberate differences |
+| ------- | ----- | -------------- | ---------------------- |
+| 15.0 | Java 21, Node 20.8.1, Go 1.26, Python 3.12 | Java, TypeScript, Go, Python | 24 halves of a pair, 6 greatest length of 0, 38,997 `Script_Extensions`, 10,608 joiners |
+| 15.1 | Java 23, Node 21.7.3, Python 3.13 | Java, TypeScript, Python | 12 halves of a pair, 24,338 `Script_Extensions` |
+| 16.0 | Java 25, Node 24.3.0, Python 3.14 | Java, TypeScript, Python | 12 halves of a pair, 20,106 `Script_Extensions` |
+| 17.0 | Java 26, Node 26.14.0, Go 1.27, Python 3.15 | Java, TypeScript, Go, Python | 24 halves of a pair, 6 greatest length of 0, 29,265 `Script_Extensions` |
+| 18.0 | Java 28 early access, Node 28 nightly, the Rust's own tables | Java, TypeScript, Rust | 83,412 text with no UTF-8, 19,351 `Script_Extensions` |
+
+The ports were at these commits: Java `5c97d75`, TypeScript `05a5775`, Python `071f061`, Go
+`6f8851c` and Rust `0a15a79`.
 
 ## No port is the reference
 
