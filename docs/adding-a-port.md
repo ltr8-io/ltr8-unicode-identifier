@@ -192,5 +192,5 @@ in `compare.mjs`.
 2. A release candidate through a trusted publisher where the registry has one, with no token stored
    anywhere, approved by the owner. A Go module has no candidate: its tag is as public and as
    lasting as a release's.
-3. The release that aligns it, on the owner's word: the current project version
-   ([`releasing.md`](releasing.md)).
+3. The release that aligns it, on the owner's word: the current `MAJOR.MINOR`, at a patch of its
+   own ([`releasing.md`](releasing.md)).
