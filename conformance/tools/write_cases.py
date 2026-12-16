@@ -651,7 +651,7 @@ def ceiling(w: Writer) -> None:
     # the ceiling, and a limit above it.
     w.read("emptied", "a" + "\u00ad" * (top - 1), normalization=CASEFOLD)
     w.read("emptied", "a" + "\u00ad" * top, normalization=CASEFOLD)
-    w.read("emptied", "a" + "\u00ad" * (10 * top), normalization=CASEFOLD)
+    w.read("emptied", "a" + "\u00ad" * 20000, normalization=CASEFOLD)
     w.read("emptied", "\u00ad" * top, normalization=CASEFOLD)
     # A text of the ceiling whose value is longer than any length is refused for that, and one more
     # code point is a limit.
@@ -661,9 +661,9 @@ def ceiling(w: Writer) -> None:
     w.read("grown", "\ufdfa" * top, normalization="NFKC")
     w.read("grown", "\ufdfa" * (top + 1), normalization="NFKC")
     # Far over, and a text that is a limit of the same kind under every option.
-    w.read("far", "a" * 100000)
-    w.read("far", "a" * 100000, min_length=2048, max_length=2048)
-    w.read("far", "\U00020000" * 50000, normalization="NONE")
+    w.read("far", "a" * 20000)
+    w.read("far", "a" * 20000, min_length=2048, max_length=2048)
+    w.read("far", "\U00020000" * 16385, normalization="NONE")
     # A character of more than one UTF-16 unit or UTF-8 octet is one code point, and the index counts
     # code points in the text (and octets, in octets).
     w.read("supplementary", "\U00020000" * top)
@@ -689,7 +689,7 @@ def ceiling(w: Writer) -> None:
     w.octets("octets", e * (top - 1) + b"\xff")
     w.octets("octets", b"a" + b"\xe4\xb8" * top)
     w.octets("octets", b"\xe4\xb8" * (top + 1) + b"a")
-    w.octets("octets", b"\xbf" * 100000, max_length=2048)
+    w.octets("octets", b"\xbf" * 32769, max_length=2048)
 
 
 def surrogates(w: Writer) -> None:

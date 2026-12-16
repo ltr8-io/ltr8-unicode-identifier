@@ -176,15 +176,15 @@ and the Python, the Go and the Rust in their first implementations. No release h
 | Where                                      | `e.index()`                                  | `error.index`                            | `error.index` | `err.Index` | `index` |
 | Whether the index is into the text in the profile's form, and that text (a departure from the rule that a refusal holds nothing of the input, which the move onto ltr8-unicode-units removes) | `e.value()` → `Optional<String>` | `error.value`, or `undefined` | `error.in_value`: the index is into `normalize(profile.normalization, text)`, and no value is held | `err.InForm`: the index is into `profile.Normalization().Apply(text)`, and no value is held | `value`, an `Option<String>` |
 | Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH` | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'`; `error.bound?`, a `number`: the figure a length was held to, absent for every other constraint | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'` | `err.Constraint`: `MinLength`, `MaxLength` | `constraint`: `Constraint::MinLength`, `MaxLength` |
-| A text over the ceiling of 8,192 code points, a limit | to be named | to be named | to be named | to be named | to be named |
+| A text over the input ceiling of 8,192 code points, a limit | to be named | to be named | to be named | to be named | to be named |
 
 A parser refuses for three kinds of cause, each its own kind of refusal: a text that is no
-identifier, a value whose length a constraint declines, and a text over the ceiling of 8,192 code
-points, which is a limit that no option moves. The limit carries the reason `INPUT_LENGTH`, the
+identifier, a value whose length a constraint declines, and a text over the input ceiling of 8,192
+code points, which is a limit that no option moves. The limit carries the reason `INPUT_LENGTH`, the
 index of the 8,193rd code point, and the figure 8,192 as data, and none of the text. `minLength` and
-`maxLength` count the value that the form makes, and the ceiling counts the text as it is given
-([`parser.md`](parser.md), What a length counts). Each port names the limit's refusal in its own
-cell above, and the base its refusals share permits it.
+`maxLength` count the value that the form makes, and the input ceiling counts the text as it is
+given ([`parser.md`](parser.md), What a length counts). Each port names the limit's refusal in its
+own cell above, and the base its refusals share permits it.
 
 A text is a `CharSequence` in the Java, as of every question that judges one.
 

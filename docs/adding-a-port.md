@@ -21,8 +21,12 @@ do not answer is an issue here, and is answered here for every port.
    [The three next](#python-go-and-rust) have theirs below, as written.
 3. **The oldest runtime** is the oldest whose character data is at least 15.0, the oldest version
    carried here.
-4. **What a text is**, and what an index counts: characters, code units or bytes. A length is the
-   text's code points in every port, whatever its strings hold.
+4. **What a text is**, and what an index counts: characters, code units or bytes. Two lengths
+   are counted in code points in every port, whatever its strings hold. The text's, against the
+   input ceiling of 8,192, a limit, is judged first. The value's, which is what the form makes of
+   the text, is judged against `minLength` and `maxLength` after the form and before the profile. A
+   lone surrogate or a byte of no character is refused between the two, since such a text has no
+   value ([`parser.md`](parser.md), Reading a text).
 5. **How it refuses.** Only a parser refuses a text, with a typed error that carries the rule and
    the index, and the value or the length that refused it where the port may hold the text: the Go
    and the Python hold none, and whether any port may is the owner's to decide
@@ -105,8 +109,9 @@ to 0.25 ms, and one of 1 MiB about 512 times that.
 `unicodedata.normalize` puts the marks of a text in order by a sort whose time grows with the square
 of a run, and so does its decomposition of U+0F81, in CPython 3.12.0, 3.13.0 and 3.14.0. 3.12.16,
 3.13.18, 3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of
-its own, and says what a text of 2,048 code points costs on each in its README. The length limit
-bounds it.
+its own, and says what a text of 2,048 code points costs on each in its README. The input ceiling
+bounds it, and the longest text a port puts in a form is now 8,192 code points: each port times
+that, marks included, and says so in its README.
 
 ## The repository
 

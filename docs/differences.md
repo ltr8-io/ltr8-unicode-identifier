@@ -306,9 +306,9 @@ answers none, and its port is its own host.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
   reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
   `Cow<str>`, for the caller to make what it likes of.
-- **How a length is counted.** It is in code points in every port, and one answer: the ceiling
+- **How a length is counted.** It is in code points in every port, and one answer: the input ceiling
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes
-  that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The
-  Java's and the TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's
-  own length gives it but for a text of ASCII. A difference of unit between two ports is a defect;
-  the one that remains is in A lone surrogate counted in UTF-8, in Go and Rust.
+  that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The Java's and the
+  TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's own length gives
+  it but for a text of ASCII. A difference of unit between two ports is a defect; the one that
+  remains is in A lone surrogate counted in UTF-8, in Go and Rust.

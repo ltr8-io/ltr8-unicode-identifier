@@ -2,16 +2,18 @@
 
 A parser is made once from a profile and the lengths it admits, and then reads a text in one call.
 It puts the text in the profile's form, judges the length of what that makes and then what it is,
-and answers it: the identifier. This
-is what a port's parser answers. [`surface.md`](surface.md) gives its names, and
-[`conformance/cases/`](../conformance/cases/README.md) states its answers, text by text.
+and answers it: the identifier. This is what a port's parser answers. [`surface.md`](surface.md)
+gives its names, and [`conformance/cases/`](../conformance/cases/README.md) states its answers, text
+by text.
 
 **The Java, the TypeScript and the Rust have one.** The Java's came with
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29),
 and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
-No release holds either yet. What is said here was written before them, and both are written to it.
-The Rust has one in its first implementation, written to it as well, and not released.
+No release holds either yet. What is said here was written before them, and both are written to it,
+but for the length of the value and the input ceiling of 8,192: no port yet counts the value for
+`minLength` and `maxLength`, or has the input ceiling. The Rust has one in its first implementation,
+written to it as well, and not released.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it
@@ -44,16 +46,16 @@ A parser is immutable and keeps nothing of what it read.
 
 A text is judged in this order, and is refused for the first that refuses it:
 
-1. The text's length against the ceiling of 8,192 code points, before anything else is asked of it.
-   A text over it is a limit, and no option moves it.
+1. The text's length against the input ceiling of 8,192 code points, before anything else is asked
+   of it. A text over it is a limit, and no option moves it.
 2. A lone surrogate, at the first of them, whatever the profile and its form would make of it ("A
    lone surrogate", below).
 3. The text is put in the profile's form, once. Nothing is refused here: every text has each form.
 4. The value's length against `minLength`, then against `maxLength`.
 5. The value is judged as `violation` judges a text under the profile.
 
-The ceiling is judged on the text as it is given because the form is what it guards: the cost of a
-form turns on the text's length, and the value is not known until the form has been applied. A
+The input ceiling is judged on the text as it is given because the form is what it guards: the cost
+of a form turns on the text's length, and the value is not known until the form has been applied. A
 lone surrogate stands before the value's length because a text that holds one has no value. A text
 that the form makes empty is refused for `minLength` where that is above 0, and for `EMPTY`
 otherwise.
@@ -97,7 +99,7 @@ identifier of the profile. A constraint error says that the parser declines the 
 nothing about what it holds: `1` under a `minLength` of 2 is refused for its length. A limit error
 says that the text is more than the library reads, which no option moves: its receiver stores the
 value another way or reads it with another reader (`docs/limits.md` of ltr8-io-standards). It
-carries the reason `INPUT_LENGTH`, the index where the text passes the ceiling, and the figure
+carries the reason `INPUT_LENGTH`, the index where the text passes the input ceiling, and the figure
 8,192 as data, and none of the text.
 
 A syntax error carries a rule of the ones a `Violation` names, so that a caller has one list. A
@@ -121,7 +123,7 @@ anybody wrote.
   So it is under a profile that adds a surrogate, which `violation` then admits.
 - **It need cost an ordinary text nothing.** A text that the form leaves as it is holds no lone
   surrogate if a profile that adds none admits it, so a port looks for one only in a text that the
-  form changes or the profile refuses.
+  form changes, whose value's length is refused, or the profile refuses.
 - **The value of any other text is in the form**, so a port does not ask. Each port's tests do, of
   random texts.
 - **A port whose text is bytes** refuses the first byte that is part of no UTF-8 character, by the
@@ -186,6 +188,9 @@ A port does not answer an index into the text for a value it changed. One charac
 come of several of the text, and one of the text be spread over several, so there is often no such
 place, and no host says where there is one.
 
+What a port holds of a limit refusal beyond its reason and index, and how a refusal without an
+exception answers one, is for the port work to settle and is not stated here yet.
+
 A limit error has an index too, and no value: it is the place of the 8,193rd code point of the text,
 counted in the unit of the port's strings, which is 8,192 code points in. No form has been applied.
 
@@ -195,7 +200,7 @@ A lone surrogate is refused before there is a value, and its index is always int
 ## What a length counts
 
 **Two lengths are counted, both in code points in every language**, so that every port refuses the
-same texts. One is the text's, against the ceiling of 8,192. The other is the value's, against
+same texts. One is the text's, against the input ceiling of 8,192. The other is the value's, against
 `minLength` and `maxLength`. A lone surrogate counts one, and no character is replaced to be
 counted. In a range the text's length is the range's, and the half of a pair that the range cuts is
 a lone one. A port whose text is bytes counts one for each whole character and one for each maximal
@@ -203,11 +208,11 @@ subpart of a sequence that is no UTF-8 (Unicode section 3.9), the one U+FFFD a d
 place. Every limit that is the library's own counts code points; no standard states this one in
 bytes.
 
-- **The ceiling is fixed.** It is 8,192 code points of the text as it is given, before it is
+- **The input ceiling is fixed.** It is 8,192 code points of the text as it is given, before it is
   normalized, and no option sets it or moves it. It is not a multiple of `maxLength`: a parser of
   every `maxLength` refuses a text of 8,193 code points alike. A text over it is refused as a limit,
-  whatever its value would be: 8,192 soft hyphens and a letter are read under a profile in
-  `NFKC_CASEFOLD`, and 8,193 are not.
+  whatever its value would be: 8,191 soft hyphens and a letter are read under a profile in
+  `NFKC_CASEFOLD`, and 8,192 and a letter are not.
 - **`minLength` and `maxLength` count the value.** It is what the profile's form makes of the text.
   `e` and U+0301 are two code points, and a profile in NFC makes one of them: a `maxLength` of 1
   admits them, and a `minLength` of 2 does not. A text of 128 soft hyphens has none under
@@ -217,8 +222,8 @@ bytes.
   are refused before the form is applied, and are refused so under every `minLength` and
   `maxLength`.
 
-A port counts only where it has to. For the ceiling, `n` UTF-16 code units are from `n / 2` to `n`
-code points, and `n` bytes of UTF-8 from `n / 4` to `n`, so the length in the port's own units
+A port counts only where it has to. For the input ceiling, `n` UTF-16 code units are from `n / 2` to
+`n` code points, and `n` bytes of UTF-8 from `n / 4` to `n`, so the length in the port's own units
 settles most texts with none of them read: a text of at most 8,192 units is under it, and of more
 than 16,384 units, or 32,768 bytes, is over it. The value's length is known when the form has been
 applied, and a port cannot settle it earlier but where the form keeps every code point's place,
@@ -227,10 +232,10 @@ value may be longer or shorter than the text, and the text's length says nothing
 two questions of the value, `minLength` first: whether it is shorter than the one, and whether it is
 longer than the other.
 
-## What the ceiling guards
+## What the input ceiling guards
 
-The form's cost grows with the text, and the ceiling is the longest text that a parser puts in a
-form. A value has no limit of its own but `maxLength`, which is at most 2,048. A form makes of a
+The form's cost grows with the text, and the input ceiling is the longest text that a parser puts in
+a form. A value has no limit of its own but `maxLength`, which is at most 2,048. A form makes of a
 text at most, in code points:
 
 | Form | Times as long | Of 8,192 |
@@ -250,11 +255,11 @@ port holds for a moment while it reads.
 
 ## Why 8,192
 
-The ceiling is four times the greatest `maxLength`. It leaves a text room to be longer than its
-value, and holds what a form is asked to do to a bound that no option moves. The slowest text found
-of each kind, of each length, was read by each port's parser, the Java's of 256 and 2,048 code
-points, and the TypeScript's of 256 and 2,048 bytes, the unit its limits counted when it was
-measured.
+The input ceiling is 8,192 code points. It is fixed, and follows no `maxLength` that a parser
+holds. It leaves a text room to be longer than its value, and holds what a form is
+asked to do to a bound that no option moves. The slowest text found of each kind, of each length,
+was read by each port's parser, the Java's of 256 and 2,048 code points, and the TypeScript's of 256
+and 2,048 bytes, the unit its limits counted when it was measured.
 
 | Text | Java, 256 | Java, 2,048 | TypeScript, 256 bytes | TypeScript, 2,048 bytes |
 | ---- | --------- | ----------- | --------------------- | ----------------------- |
@@ -265,17 +270,17 @@ measured.
 | halves of pairs with a joiner between, refused | 0.1 ms | 0.4 ms | 0.02 ms | 0.2 ms |
 
 Each is the best of 200 reads, under the slowest of the forms, on Java 25 and Node 24.3.0. The marks
-grow faster than the text, the host's sort of them being quadratic. These were taken at
-2,048 code points, and none at 8,192: a port measures its own cost at the ceiling, and the marks
-are what to measure first. `violation` and `isNormalized` make
-the same sort and have no limit, so they carry that cost on a long untrusted text: 131,073 UTF-16
-units of marks that alternate take either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on
-Node 24.3.0.
+grow faster than the text, the host's sort of them being quadratic. These were taken at 2,048 code
+points, and none at 8,192: a port measures its own cost at the input ceiling, and the marks are what
+to measure first. `violation` and `isNormalized` make the same sort and have no limit, so they carry
+that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take either of them
+3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 
 - **Restriction levels and confusables.** They are asked of a `Unicode` and of a set of names. A
   caller asks them of the value.
-- **A pattern, a list of names, or a length of the value.** They are the caller's, over the value.
+- **A pattern, or a list of names.** They are the caller's, over the value. `minLength` and
+  `maxLength` are the parser's, and count the value.
 - **Find where an identifier ends in a text.** `identifierEnd` does, and a tokenizer reads the range
   it finds.

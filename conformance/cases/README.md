@@ -329,8 +329,8 @@ parser of the default profile and the default lengths.
 
 A text is judged in this order, and refused for the first that refuses it:
 
-1. Its length in code points, against the ceiling of 8,192, before anything else is asked of it.
-   The ceiling is a limit, which no option moves.
+1. Its length in code points, against the input ceiling of 8,192, before anything else is asked of
+   it. The input ceiling is a limit, which no option moves.
 2. A lone surrogate, or in octets the first that is part of no UTF-8 character, whatever the profile
    and its form would make of the text. The characters of UTF-8 are RFC 3629 section 4's
    `UTF8-octets`, so an overlong form, a surrogate's three octets, a value beyond U+10FFFF and a
@@ -358,7 +358,8 @@ a profile incoherent.
 | `NOT_IDENTIFIER_CHARACTER` | a later character is neither Continue nor medial, or is a lone surrogate or an octet of no character | that character |
 | `MEDIAL_AT_END` | the last character is medial | that character |
 
-Every reason names an index. They are the rules of a `Violation`, by the same names.
+Every reason names an index. All but `INPUT_LENGTH` are the rules of a `Violation`, by the same
+names; `INPUT_LENGTH` is a limit's reason, and no `Violation` has it.
 
 **A refusal of this format carries a value**, by the contract's key of that name: what the form made
 of the text, exactly where it made another. The index is then into the value. A case with none says
@@ -393,10 +394,10 @@ code points, so that its own language's comparison of strings folds nothing.
 text: a text is refused for either whether or not it is an identifier. The text may be longer or
 shorter than its value: `e` and U+0301 are two code points that `NFC` makes one, and 128 soft
 hyphens are none under `NFKC_CASEFOLD`. A text that holds a lone surrogate, or octets that are no
-UTF-8, has no value, and is refused for that before any length of one. The ceiling of 8,192 counts
-the text and not the value, whatever the options: a lone surrogate counts one code point there, and
-octets count one for each whole character and one for each maximal subpart of a sequence that is no
-UTF-8: `E2 82`, a character cut short, is one, and `C0 80` two.
+UTF-8, has no value, and is refused for that before any length of one. The input ceiling of 8,192
+counts the text and not the value, whatever the options: a lone surrogate counts one code point
+there, and octets count one for each whole character and one for each maximal subpart of a sequence
+that is no UTF-8: `E2 82`, a character cut short, is one, and `C0 80` two.
 
 A parser is not made, and the case is `{"options": true}`, where:
 
@@ -504,8 +505,9 @@ this list onto its port's kind of refusal.
 |---|---|---|---|
 | `INPUT_LENGTH` | `identifier` | a text's code points, which the form is asked of | 8,192 |
 
-The ceiling is the text's, judged before its form and not a multiple of `max_length`; its index is
-that of the 8,193rd code point, the first that passes it, 8,192. It guards the cost of the form.
+The input ceiling is the text's, judged before its form and not a multiple of `max_length`; its
+index is that of the 8,193rd code point, the first that passes it, 8,192. It guards the cost of the
+form.
 
 `max_length` is a constraint, which a caller raises up to its ceiling. A text over a
 `max_length` at its ceiling can be moved no further.
@@ -543,7 +545,8 @@ They share what follows, so the two agreeing is no check of it:
 
 - the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
 - what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
-- the first two steps, a length and a text that is not well formed;
+- the first three steps: the input ceiling, a text that is not well formed, and the form with the
+  length of its value;
 - which options make no parser.
 
 ## Disputed cases
