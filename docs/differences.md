@@ -75,7 +75,8 @@ A parser of identifiers differs in the same way: the other port's is refused at 
 joiner, at its index in code points of the text, and the Java's reads it, or refuses it later. The
 rule allows that of the four profiles built on one of the two properties whose form keeps a joiner,
 `NFKC_CASEFOLD` removing it, and requires it of each. It allows no parser whose four ways in
-disagree, and no read that is not the text in the profile's form. The counts above leave the parsers out.
+disagree, and no read that is not the text in the profile's form.
+The counts above leave the parsers out.
 
 ### A text with no UTF-8, in Rust
 

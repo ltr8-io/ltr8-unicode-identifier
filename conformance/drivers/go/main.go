@@ -4,7 +4,8 @@
 //
 // <mode> is version, texts, incoherence, codepoints or parser. A Go string is bytes, and the output is in
 // UTF-16: each text it reads is made into a Go string, each it writes and each index is made UTF-16
-// again, but a parser's refusal, whose index is written in code points of the text. A lone surrogate is the three bytes that UTF-8 would give it, and is read as the surrogate again.
+// again, but a parser's refusal, whose index is written in code points of the text.
+// A lone surrogate is the three bytes that UTF-8 would give it, and is read as the surrogate again.
 package main
 
 import (
