@@ -190,8 +190,9 @@ same.
   - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
     is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
     `constraint(text, from, to, constraint, bound)` and
-    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `IdentifierRefusal.of(syntax, constraint, limit)` makes
-    one of three functions, and `IdentifierRefusal.throwing()` is the one that throws.
+    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text.
+    `IdentifierRefusal.of(syntax, constraint, limit)` makes one of three functions, and
+    `IdentifierRefusal.throwing()` is the one that throws.
   - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
     caller's own. `tryParse` never calls the refusal, and answers empty for a null value;
     `isValid` calls neither function.
@@ -202,7 +203,7 @@ same.
   otherwise a frozen record of one of three kinds: `{ rule, index }` or `{ rule, index, value }` for
   a text that is no identifier, `{ constraint, bound? }` for a refused length, and
   `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit. A caller tells them apart by
-  `'rule' in refusal`, `'limit' in refusal`, or the guard that the port gives
+  `'rule' in refusal`, `'limit' in refusal`, or `'constraint' in refusal`
   ([`surface.md`](surface.md)). A `value` is there only where the error has one.
 
 ### The index, and the value
@@ -325,7 +326,8 @@ of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 The limit on marks in a row bounds one thing: the form's sort of non-starters, to 63 in a row, or 62
 under `NFKC_CASEFOLD`. It does not bound expansion. A form still makes a text up to 18 times as long
 (What the input ceiling guards), and the dearest texts a parser still reads come of that, under the
-compatibility forms. 8,192 of U+FDFA under `NFKC` or `NFKC_CASEFOLD`, with a `maxLength` of 2,048, takes about:
+compatibility forms. 8,192 of U+FDFA under `NFKC` or `NFKC_CASEFOLD`, with a `maxLength` of 2,048,
+takes about:
 
 | Port | Time |
 | ---- | ---- |
