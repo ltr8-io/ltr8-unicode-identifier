@@ -256,8 +256,8 @@ port holds for a moment while it reads.
 ## Why 8,192
 
 The input ceiling is 8,192 code points. It is fixed, and follows no `maxLength` that a parser
-holds. It leaves a text room to be longer than its value, and holds what a form is
-asked to do to a bound that no option moves. The slowest text found of each kind, of each length,
+holds. It leaves a text room to be longer than its value, and holds what a form is asked to do to a
+bound that no option moves. The slowest text found of each kind, of each length,
 was read by each port's parser, the Java's of 256 and 2,048 code points, and the TypeScript's of 256
 and 2,048 bytes, the unit its limits counted when it was measured.
 

@@ -545,8 +545,7 @@ They share what follows, so the two agreeing is no check of it:
 
 - the files of `ucd/`, and the decomposition and the full case fold that Python gives a character;
 - what of `Other_ID_Continue` 15.0 did not have, which is four characters written in the code;
-- the first three steps: the input ceiling, a text that is not well formed, and the form with the
-  length of its value;
+- the input ceiling, a text that is not well formed, and the length of the value;
 - which options make no parser.
 
 ## Disputed cases
