@@ -162,7 +162,7 @@ and the Python, the Go and the Rust in their first implementations. No release h
 | A parser of a profile                      | `IdentifierParser.builder(profile)…build()`  | `identifierParser({ profile, … })`       | `IdentifierParser(profile, ...)`, the lengths by keyword | `NewParser(profile, ParserOptions{...})`, and an `error` | `IdentifierParser::builder(profile)` ... `.build()`, a `Result` whose error is `ParserBuildError` |
 | The least length of a text in code points, 0 by default | `.minLength(int)`                            | `minLength`                              | `min_length` | `MinLength`, a field of `ParserOptions` | `min_length(usize)` |
 | The greatest, 256 by default and 2,048 at most | `.maxLength(int)`                        | `maxLength`                              | `max_length` | `MaxLength`, a field of `ParserOptions`, whose 0 is one not set | `max_length(usize)` |
-| The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          | `parser.parse(text)` → `str` | `parser.Parse(text)`, a `string` and an `error` | `parser.parse(text)` → `Result<Cow<str>, IdentifierError>` |
+| The identifier a text is, or the refusal raised | `parser.parse(text)` → `String`         | `parser.parse(text)` → `string`          | `parser.parse(text)` → `str` | `parser.Parse(text)`, a `string` and an `error` | `parser.parse(text)` → `Result<Cow<str>, IdentifierParserError>` |
 | The identifier, or nothing                 | `parser.tryParse(text)` → `Optional<String>` | `parser.tryParse(text)` → `string` or `undefined` | `parser.try_parse(text)` → `str` or `None` | the `error` is `nil` where it reads | `.ok()` of the `Result`, the language's |
 | Whether a text reads                       | `parser.isValid(text)`                       | `parser.isValid(text)`                   | `parser.is_valid(text)` | `parser.Valid(text)` | `.is_ok()` of the `Result`, the language's |
 | The same of a range of a text              | each of `parse`, `tryParse`, `isValid` and `read` with `from, to` after the text | —                                        | `pos` and `endpos` of each of `parse`, `try_parse`, `is_valid` and `refusal` | a slice of the text | a slice of the text or of its bytes |
@@ -183,12 +183,13 @@ A text is a `CharSequence` in the Java, as of every question that judges one.
 | ---------------------------------- | ---------------------------------------------------------- | ----------------------------------------- | --- | --- | --- |
 | A parser                           | `IdentifierParser`                                         | `IdentifierParser`                        | `IdentifierParser` | `Parser` | `IdentifierParser` |
 | What it is made with               | `IdentifierParser.Builder`                                 | `IdentifierParserOptions`                 | the keywords of `IdentifierParser` | `ParserOptions` | `IdentifierParserBuilder` |
-| The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` | `IdentifierSyntaxError`, an `IdentifierError`, which is a `ValueError` | `*ParseError` | `IdentifierError::Syntax` |
-| The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` | `IdentifierConstraintError`, an `IdentifierError` | `*ConstraintError` | `IdentifierError::Constraint` |
-| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    | `Constraint` | `Constraint` | `Constraint` |
+| The error of a text that is no identifier | `IdentifierSyntaxException`, an `IllegalArgumentException` | `IdentifierSyntaxError`, a `SyntaxError` | `IdentifierSyntaxError`, an `IdentifierParserError`, which is a `ValueError` | `*SyntaxError` | `IdentifierParserError::Syntax` |
+| The error of a refused length      | `IdentifierConstraintException`, an `IllegalArgumentException` | `IdentifierConstraintError`, a `RangeError` | `IdentifierConstraintError`, an `IdentifierParserError` | `*ConstraintError` | `IdentifierParserError::Constraint` |
+| The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`                    | `error.constraint`, a `Constraint`, and `error.bound`, the figure a length was held to, an `int`, which was `error.limit` | `Constraint`, and `Bound`, the figure a length was held to, which was `Limit` | `constraint`, a `Constraint`, and `bound`, the figure a length was held to, an `Option<usize>`, `None` for every other constraint |
+| Every refusal of a parse | |  | `IdentifierParserError`, a `ValueError`: an `IdentifierSyntaxError` or an `IdentifierConstraintError`, and no other | `ParserError`, an interface that `*SyntaxError` and `*ConstraintError` alone implement, the target of `errors.As`; a type switch over it has a `default` | `IdentifierParserError`, the enum of `Syntax` and `Constraint`, `#[non_exhaustive]`, so a `match` on it has an arm for the rest |
 | What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      | — | — | — |
 | A parser with its functions bound  | `IdentifierReader<T>`: `read(text)`, `read(text, from, to)`, `parser()` | —                            | — | — | — |
-| A refusal without an exception     | `IdentifierRefusal<T>`, a function of the caller's: `syntax(text, from, to, rule, index, value)`, and `constraint(text, from, to, constraint)`, which throws unless overridden | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, or `IdentifierConstraintRefusal`, `{ constraint }` | the same two errors, not raised | the same two errors | the same `IdentifierError` |
+| A refusal without an exception     | `IdentifierRefusal<T>`, a function of the caller's: `syntax(text, from, to, rule, index, value)`, and `constraint(text, from, to, constraint)`, which throws unless overridden | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, or `IdentifierConstraintRefusal`, `{ constraint }` | the same two errors, not raised | the same two errors | the same `IdentifierParserError` |
 
 ## The types
 
@@ -233,15 +234,15 @@ left unsaid:
   within the library: no question answers one.
 - **`parse` answers a `Cow<str>`**, as proposed: the text itself, borrowed, where it is in the
   profile's form, and what the form made of it where it is not.
-- **Every public enum is `#[non_exhaustive]`**, and so are each variant of `IdentifierError`, the
-  structs `Violation` and `Collision`, and the errors `ParseVersionError` and `ParseScriptError`: a
-  `match` on one has an arm for the rest, and no caller makes one.
+- **Every public enum is `#[non_exhaustive]`**, and so are each variant of `IdentifierParserError`,
+  the structs `Violation` and `Collision`, and the errors `ParseVersionError` and
+  `ParseScriptError`: a `match` on one has an arm for the rest, and no caller makes one.
 - **`joiner_permitted` and `identifier_end` panic** on an index that is no character's start, as a
   slice of a `str` does. `joiner_permitted` panics at the end of the text, and `identifier_end` past
   it.
-- **The errors.** `IdentifierError` is `Syntax { rule, index, value }` or
-  `Constraint { constraint }`. An incoherent profile is an `IncoherentProfile`, whose `violations()`
-  list what is wrong in order. Options that make no parser are a `ParserBuildError`:
+- **The errors.** `IdentifierParserError` is `Syntax { rule, index, value }` or
+  `Constraint { constraint, bound }`. An incoherent profile is an `IncoherentProfile`, whose
+  `violations()` list what is wrong in order. Options that make no parser are a `ParserBuildError`:
   `MaxLengthOutOfRange` or `MinLengthAboveMaxLength`. A text that names no version is a
   `ParseVersionError`, and one that names no script a `ParseScriptError`. Each is a
   `core::error::Error`.
@@ -264,7 +265,7 @@ the proposal, and settles what the proposal left unsaid:
 
 - **`MaxLength` of 0 is the default**, 256, since a struct's field is 0 until it is set. A parser of
   a 256 that was set is equal to the zero `Parser`.
-- **A refusal holds no text.** `*ParseError` is `Rule`, `Index` and `InForm`, which says that the
+- **A refusal holds no text.** `*SyntaxError` is `Rule`, `Index` and `InForm`, which says that the
   index is into `profile.Normalization().Apply(text)`. No message, `%v`, `%+v`, `%#v` or
   `json.Marshal` of one holds a character of the text. A `Violation` holds the `CodePoint` it found
   as a field, and prints none. An index that is none is -1.
