@@ -20,11 +20,7 @@ language. A port that changes a name changes it here too.
   text is given by position. A question of a `Unicode` or of a profile is a method, and one of
   neither is a function of the module. A code point is a `str` of one character, as `unicodedata`
   takes it. A value with a name, such as a level or a rule, is that name as a string, of a `Literal`
-  type. A refusal holds no value: `error.in_value` says that its index is into the text in the
-  profile's form, which the caller makes with `normalize`. An index into that form, as the Go's
-  `InForm` says, and a `value` in the TypeScript and the Rust, depart from the rule of
-  every ltr8 library that a refusal holds nothing of the input and counts its index in the caller's
-  own text. The move onto ltr8-unicode-units removes them.
+  type. A refusal holds no value, and its index is into the text passed.
 - **Go**: the module `ltr8.io/unicode-identifier`, whose package is `identifier`,
   which [The Go](#the-go) says more of. A code point is a `rune`. An answer that may be absent comes
   with a `bool`.
@@ -157,7 +153,10 @@ and the TypeScript by
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
 and the Python, the Go and the Rust in their first implementations. Every port refuses a text over
 the input ceiling and more than 30 marks in a row as limits, and counts the value for `minLength`
-and `maxLength`. No release holds it yet.
+and `maxLength`. No release holds it yet. A syntax refusal's index is into the text passed, and no
+refusal holds the value
+([#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58)): the Java answers so, and the
+TypeScript, the Python, the Go and the Rust move to it, each in a change of its own.
 
 | Question                                   | Java                                         | TypeScript                               | Python | Go | Rust |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
@@ -174,10 +173,10 @@ and `maxLength`. No release holds it yet.
 | The words of a refusal, for a message of the caller's | `IdentifierRefusal.detail(rule, index)`, `e.detail()`, and `profile.explain(rule, codePoint)`, why the profile refuses under a rule | — | `str(error)` | `err.Error()` | `Display` of the error, which shows no character of the text |
 | What a parser was made with                | `profile()`, `minLength()`, `maxLength()`    | `parser.options`, frozen, every default filled in | `parser.profile`, `min_length`, `max_length` | `parser.Profile()`, `MinLength()`, `MaxLength()` | `parser.profile()`, `min_length()`, `max_length()` |
 | Why a text is no identifier: the rule      | `e.rule()`, a `Violation.Rule`               | `error.rule`, a `ViolationRule`          | `error.rule` | `err.Rule` | `rule`, a `Rule` |
-| Where                                      | `e.index()`                                  | `error.index`                            | `error.index` | `err.Index` | `index` |
-| Whether the index is into the text in the profile's form, and that text (a departure from the rule that a refusal holds nothing of the input, which the move onto ltr8-unicode-units removes) | none: the Java gives no value, and every index is into the caller's text | `error.value`, or `undefined` | `error.in_value`: the index is into `normalize(profile.normalization, text)`, and no value is held | `err.InForm`: the index is into `profile.Normalization().Apply(text)`, and no value is held | `value`, an `Option<String>` |
+| Where, in the text passed, whether or not the form changed it | `e.index()`, in UTF-16 units | `error.index`, in UTF-16 units | `error.index`, in code points, from the start of the text and not of `pos` | `err.Index`, in bytes | `index`, in bytes |
+| The value, and where in it the character refused is | `IdentifierRefusal.syntax` is given `value`, an `Optional<String>`, empty where the form left the text as it was, and `valueIndex`, -1 where there is no value; no refusal holds either | none held: `normalize(profile.normalization, text)`, and `identifierViolation(profile, value)` | none held: `normalize(profile.normalization, text)`, and `profile.violation(value)` | none held: `profile.Normalization().Apply(text)`, and `profile.Violation(value)` | none held: `profile.normalization().apply(text)`, and `profile.violation(&value)` |
 | Which length refused a text                | `e.constraint()`: `MIN_LENGTH`, `MAX_LENGTH`; `e.bound()`, the `minLength` or `maxLength` figure, -1 otherwise | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'`; `error.bound?`, a `number`: the figure a length was held to, absent for every other constraint | `error.constraint`: `'MIN_LENGTH'`, `'MAX_LENGTH'`; `error.bound`, the figure a length was held to | `err.Constraint`: `MinLength`, `MaxLength` | `constraint`: `Constraint::MinLength`, `MaxLength` |
-| A text over the input ceiling of 8,192 code points, a limit | `IdentifierLimitException`, an `IdentifierParserException`: `limit()`, `INPUT_LENGTH`; `bound()`, 8192; `index()` | `IdentifierLimitError`, a `RangeError`: `limit`, `'INPUT_LENGTH'`; `bound`, a `number`, 8192; `index`, the 8,193rd code point's, in UTF-16 units as every index of the TypeScript is; in the data, `IdentifierLimitRefusal` | `IdentifierLimitError`, an `IdentifierParserError` and so a `ValueError`, beside `IdentifierSyntaxError` and `IdentifierConstraintError`: `error.limit`, `'INPUT_LENGTH'`, a `Limit`; `error.bound`, an `int`, 8192; `error.index`, an `int`, the 8,193rd code point's, in code points, from the start of the text passed and not of its range; no `in_value`, there being no value | `*LimitError`, a `ParserError`: `Limit`, `LimitInputLength`, the text `INPUT_LENGTH`; `Bound`, an `int64`, 8192, or -1 where a caller built the error with none; `Index`, the byte where the 8,193rd code point starts, counted in bytes as every index of the Go is | `IdentifierParserError::Limit`: `limit`, a `Limit`, `Limit::InputLength`, named `INPUT_LENGTH` by `name()`; `bound`, an `i64`, 8192; `index`, a `usize`, the byte where the 8,193rd code point starts, counted in bytes as every index of the Rust is |
+| A text over the input ceiling of 8,192 code points, a limit | `IdentifierLimitException`, an `IdentifierParserException`: `limit()`, `INPUT_LENGTH`; `bound()`, 8192; `index()` | `IdentifierLimitError`, a `RangeError`: `limit`, `'INPUT_LENGTH'`; `bound`, a `number`, 8192; `index`, the 8,193rd code point's, in UTF-16 units as every index of the TypeScript is; in the data, `IdentifierLimitRefusal` | `IdentifierLimitError`, an `IdentifierParserError` and so a `ValueError`, beside `IdentifierSyntaxError` and `IdentifierConstraintError`: `error.limit`, `'INPUT_LENGTH'`, a `Limit`; `error.bound`, an `int`, 8192; `error.index`, an `int`, the 8,193rd code point's, in code points, from the start of the text passed and not of its range | `*LimitError`, a `ParserError`: `Limit`, `LimitInputLength`, the text `INPUT_LENGTH`; `Bound`, an `int64`, 8192, or -1 where a caller built the error with none; `Index`, the byte where the 8,193rd code point starts, counted in bytes as every index of the Go is | `IdentifierParserError::Limit`: `limit`, a `Limit`, `Limit::InputLength`, named `INPUT_LENGTH` by `name()`; `bound`, an `i64`, 8192; `index`, a `usize`, the byte where the 8,193rd code point starts, counted in bytes as every index of the Rust is |
 | A text with more than 30 marks in a row, a limit | `IdentifierLimitException`: `limit()`, `MARKS_IN_A_ROW`; `bound()`, 30; `index()`, the run's first mark | `IdentifierLimitError`: `limit`, `'MARKS_IN_A_ROW'`; `bound`, 30; `index`, the run's first mark, in UTF-16 units; in the data, `IdentifierLimitRefusal` | `IdentifierLimitError`: `error.limit`, `'MARKS_IN_A_ROW'`; `error.bound`, 30; `error.index`, an `int`, the run's first mark, in code points, from the start of the text passed and not of its range | `*LimitError`: `Limit`, `LimitMarksInARow`, the text `MARKS_IN_A_ROW`; `Bound`, 30; `Index`, the byte where the run's first mark starts | `IdentifierParserError::Limit`: `limit`, `Limit::MarksInARow`, named `MARKS_IN_A_ROW` by `name()`; `bound`, 30; `index`, the byte where the run's first mark starts |
 
 A parser refuses for three kinds of cause, each its own kind of refusal: a text that is no
@@ -206,7 +205,7 @@ A text is a `CharSequence` in the Java, as of every question that judges one.
 | The option that refused it         | `IdentifierConstraintException.Constraint`                 | `IdentifierConstraint`; `error.bound?`, a `number`, the figure a length was held to, absent for every other constraint | `error.constraint`, a `Constraint`, and `error.bound`, the figure a length was held to, an `int`, which was `error.limit` | `Constraint`, and `Bound`, the figure a length was held to, which was `Limit` | `constraint`, a `Constraint`, and `bound`, the figure a length was held to, an `Option<usize>`, `None` for every other constraint |
 | Every refusal of a parse | `IdentifierParserException`, sealed, an `IllegalArgumentException`: the syntax, constraint and limit exceptions, and no other; a `switch` over it needs no default | `IdentifierParserError`, the type `IdentifierSyntaxError \| IdentifierConstraintError \| IdentifierLimitError`, and `isIdentifierParserError(e)`, a guard that stands for catching the base: `instanceof` narrows over the union, and a later minor version may add a kind, so a caller keeps a default arm | `IdentifierParserError`, a `ValueError`: an `IdentifierSyntaxError`, an `IdentifierConstraintError` or an `IdentifierLimitError`, and no other | `ParserError`, an interface that `*SyntaxError`, `*ConstraintError` and `*LimitError` alone implement, the target of `errors.As`; a type switch over it has a `default` | `IdentifierParserError`, the enum of `Syntax`, `Constraint` and `Limit`, `#[non_exhaustive]`, so a `match` on it has an arm for the rest |
 | What makes a caller's own value    | `IdentifierValue<T>`, a function of the caller's: `of(text, from, to, value)` | —                      | — | — | — |
-| A refusal without an exception     | `IdentifierRefusal<T>`, of the caller's, every method required: `syntax(text, from, to, rule, index, value, valueIndex)`, `constraint(text, from, to, constraint, bound)` and `limit(text, from, to, limit, bound, index)`, each index into the caller's text; `IdentifierRefusal.of(syntax, constraint, limit)` takes one function for each | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index, value? }`, `IdentifierConstraintRefusal`, `{ constraint, bound? }`, or `IdentifierLimitRefusal`, `{ limit, bound, index }`, and an `index` is absent where a refusal names no place | the same three errors, not raised | the same three errors | the same `IdentifierParserError` |
+| A refusal without an exception     | `IdentifierRefusal<T>`, of the caller's, every method required: `syntax(text, from, to, rule, index, value, valueIndex)`, `constraint(text, from, to, constraint, bound)` and `limit(text, from, to, limit, bound, index)`, each index into the caller's text; `IdentifierRefusal.of(syntax, constraint, limit)` takes one function for each | `IdentifierRefusal`, which is `IdentifierSyntaxRefusal`, `{ rule, index }`, `IdentifierConstraintRefusal`, `{ constraint, bound? }`, or `IdentifierLimitRefusal`, `{ limit, bound, index }`, and an `index` is absent where a refusal names no place | the same three errors, not raised | the same three errors | the same `IdentifierParserError` |
 
 ## The types
 
@@ -257,15 +256,14 @@ left unsaid:
 - **`joiner_permitted` and `identifier_end` panic** on an index that is no character's start, as a
   slice of a `str` does. `joiner_permitted` panics at the end of the text, and `identifier_end` past
   it.
-- **The errors.** `IdentifierParserError` is `Syntax { rule, index, value }`,
+- **The errors.** `IdentifierParserError` is `Syntax { rule, index }`,
   `Constraint { constraint, bound }` or `Limit { limit, bound, index }`. An incoherent profile is an
   `IncoherentProfile`, whose `violations()` list what is wrong in order. Options that make no parser
   are a `ParserBuildError`: `MaxLengthOutOfRange` or `MinLengthAboveMaxLength`. A text that names no
   version is a `ParseVersionError`, and one that names no script a `ParseScriptError`. Each is a
   `core::error::Error`.
 - **No `Display` and no `Debug` shows a character of the text.** A `Violation` holds its
-  `code_point` in a field, and the `Syntax` error its `value`, which a caller reads by name. The
-  `Debug` of a `value` gives its length in bytes alone.
+  `code_point` in a field, which a caller reads by name.
 - **`Collision`** holds `first` and `second`, each a `String`.
 
 It has some public items that the proposal does not name: `UnicodeVersion::text()`, and `Display`
@@ -282,10 +280,10 @@ the proposal, and settles what the proposal left unsaid:
 
 - **`MaxLength` of 0 is the default**, 256, since a struct's field is 0 until it is set. A parser of
   a 256 that was set is equal to the zero `Parser`.
-- **A refusal holds no text.** `*SyntaxError` is `Rule`, `Index` and `InForm`, which says that the
-  index is into `profile.Normalization().Apply(text)`. No message, `%v`, `%+v`, `%#v` or
-  `json.Marshal` of one holds a character of the text. A `Violation` holds the `CodePoint` it found
-  as a field, and prints none. An index that is none is -1.
+- **A refusal holds no text.** `*SyntaxError` is `Rule` and `Index`, which is into the text passed.
+  No message, `%v`, `%+v`, `%#v` or `json.Marshal` of one holds a character of the text. A
+  `Violation` holds the `CodePoint` it found as a field, and prints none. An index that is none is
+  -1.
 - **`Of`, `Latest` and `Runtime` give a pointer to a copy**, so that nothing is shared and decoding
   into a field changes no other `Unicode`. The zero `Unicode` is the Unicode of 15.0 and the zero
   `ConfusableScope` is of the host's. `HostVersion()` is the version `Runtime` stands for.

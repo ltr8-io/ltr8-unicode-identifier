@@ -112,10 +112,8 @@ def answer(a: judge.Answer) -> dict:
         return {"refused": {"constraint": a.constraint}}
     if a.reason is None:
         return {"accepted": a.value}
-    refused = {"reason": a.reason, "index": a.index}
-    if a.value is not None:
-        refused["value"] = a.value
-    return {"refused": refused}
+    # A refusal holds nothing of the text: its index is into the text, and no value is stated.
+    return {"refused": {"reason": a.reason, "index": a.index}}
 
 
 # The families
@@ -330,7 +328,7 @@ def long_runs(w: Writer) -> None:
     # The form of it takes out what stood between two runs, and they are one.
     w.read("folded", "q" + two * 14 + "\u00ad" + below * 14, normalization=CASEFOLD)
     w.read("folded", "q" + two * 14 + graphemes + below * 14, normalization=CASEFOLD)
-    # The index is into the value, where the form put the run in order, or else into the text.
+    # The index is into the text, at the start of a run the form put in order.
     w.reads("refused", (otherwise + "!", "q" + below * 30 + "!", "e" + below * 29 + above + "!"))
     w.reads("mark-first", (below * 30, otherwise[1:]))
     # A run as long as a text may be, in a value as long as a parser admits.
@@ -347,8 +345,8 @@ def long_runs(w: Writer) -> None:
 def values(w: Writer) -> None:
     w.family(
         "values",
-        "Texts that a form changes and the profile refuses: the index is into the value the"
-        " refusal carries, and there is none where the form changed nothing.",
+        "Texts that a form changes and the profile refuses: the index is into the text, at the"
+        " character written whose form holds the one refused.",
     )
     w.reads(
         "nfc",
@@ -513,7 +511,7 @@ def joiners(w: Writer) -> None:
             "\u0628\u200c\u200c\u0628",
         ),
     )
-    # The context is asked of the value, and the index is into it.
+    # The context is asked of the value, and the index is into the text.
     w.reads("in-value", ("\u0958\u094d\u200d\u0937", "\u0958\u200d\u0937", "e\u0301\u200d"))
     w.reads("in-value-nfkc", ("\ufe91\u200c\ufe91", "\ufb01\u200c"), normalization="NFKC")
     w.reads(

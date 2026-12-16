@@ -192,8 +192,8 @@ answers none, and its port is its own host.
 - **`pos` and `endpos`, in Python.** A parser's four ways in take them after the text, and read the
   part of a larger text as `re.Pattern.match` reads its own: a `pos` below 0 is 0, a `pos` or an
   `endpos` past the end is the end, and an `endpos` below `pos` is the empty text, which `EMPTY`
-  refuses. The length asked is the part's, and an index of a refusal that holds no value is into
-  the whole text, as the Java's is.
+  refuses. The length asked is the part's, and the index of a refusal is into the whole text, as
+  the Java's is.
 - **How a profile is made.** A builder in the Java and in the Rust; a declaration, a plain record,
   in the TypeScript, whose `start` and `continue` are the words a format's schema uses for what the
   profile calls `startBase` and `continueBase`. The TypeScript also builds a profile unchecked
@@ -211,23 +211,14 @@ answers none, and its port is its own host.
   table of 18.0 and the nine older answers of characters that moved, narrowed by the characters
   the Go assigns, as `BidiClassOf`. ltr8-internet asks for it. The Java and the TypeScript have no
   name for it, and the comparison asks it of neither, but it is held against the file by the port.
-- **A refusal holds no text, in Python.** An `IdentifierSyntaxError` is a rule, an index and
-  `in_value`, which says that the index is into the text in the profile's form, which the caller
-  makes with `normalize`. The text is no attribute of it, and no `str`, `repr`, `args` or pickle
-  holds a character. A `Violation` holds the one character it is of, as every port's does, and its
-  `repr` leaves it out. The other ports' refusals have a `value`, which departs from the rule that a
-  refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
-  rule holds the Python until then, and the driver makes the form of the text again where the
-  index is into it, as the Go's does.
+- **A refusal holds no text, in Python.** An `IdentifierSyntaxError` is a rule and an index. The
+  text is no attribute of it, and no `str`, `repr`, `args` or pickle holds a character. A
+  `Violation` holds the one character it is of, as every port's does, and its `repr` leaves it
+  out.
 - **`Bidi_Class` and `General_Category`, in Python.** `unicodedata` answers both, so the Python has
   no name for either, and asks its host, as the Go cannot ([above](#ones-that-change-no-answer)).
-- **A refusal holds no text, in the Go.** A `*SyntaxError` is a rule, an index and `InForm`, which
-  says that the index is into the text in the profile's form. The text is no field of it, and no
-  `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character. The other ports' refusals have a
-  `value`, as [a parser's](#of-a-parser-of-identifiers) says, which departs from the rule that a
-  refusal holds nothing of the input, and the move onto ltr8-unicode-units removes it. The family
-  rule holds the Go until then, and the driver makes the form of the text again where the index is
-  into it.
+- **A refusal holds no text, in the Go.** A `*SyntaxError` is a rule and an index. The text is no
+  field of it, and no `%v`, `%+v`, `%#v` or `json.Marshal` of it holds a character.
 - **A `Unicode` is the caller's own, in the Go.** `Of`, `Latest` and `Runtime` each give a pointer
   to a copy, and two are equal as values and not as pointers. The zero `Unicode` is of 15.0, the
   zero `ConfusableScope` of the host's, and a null of `encoding/json/v2` sets a field to the zero.
@@ -241,8 +232,8 @@ answers none, and its port is its own host.
   text, as indexing a string does.
 - **The words of a message.** A violation's `rule`, `index` and `codePoint` are compared; its
   message is each port's, and the TypeScript's says which Unicode version the host carries. In the
-  Rust no `Display` and no `Debug` of a refusal shows a character of the text: the `value` and the
-  `code_point` are fields a caller reads.
+  Rust no `Display` and no `Debug` of a refusal shows a character of the text: a violation's
+  `code_point` is a field a caller reads.
 - **What the host is asked about itself.** `hostUnicodeVersion`, `detectUnicodeVersion`,
   `describeHostUnicode` and `hostJudgement` are the TypeScript's alone, as are `scriptOf` and
   `scriptNamed`, which stand where the Java reads the JDK's.
@@ -265,17 +256,17 @@ answers none, and its port is its own host.
 
 - **How a parser is made.** A builder in the Java and in the Rust; a record of options in the
   TypeScript; a struct of options, `ParserOptions`, in the Go, whose fields are 0 until set.
-- **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and where
-  normalizing changed nothing the index of a refusal is into the larger text. The TypeScript reads a
+- **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and the index
+  of a refusal is into the larger text. The TypeScript reads a
   whole text. The Rust reads a slice, of a text or of its bytes.
-- **Whether a refusal has a value.** The rule of every ltr8 library is that a refusal holds nothing
-  of the input, and that its index counts in the caller's own text (the contract's Judging a case).
-  A refusal's `value`, and an index into the normalized text, depart from it. The move of this
-  library onto ltr8-unicode-units removes both. Until then: `Optional<String>` in the Java;
-  `undefined` in the TypeScript where there is none; an `Option<String>` in the Rust. They have one
-  for the same texts. The Go has none: its refusal says with `InForm` that the index is into the
-  form of the text, which the caller makes, as the driver does. Nor has the Python: its refusal says
-  it with `in_value`.
+- **The value of a refused text.** No refusal holds it, and every index is into the caller's own
+  text, as the rule of every ltr8 library has it (the contract's Judging a case). The Java gives the
+  value, and the index of the character refused in it, to the caller's `syntax` function, beside
+  the refusal and apart from what is thrown. The other four give neither: a caller makes the value
+  with the profile's form, and finds the character in it with `violation`. The Java answers so; the
+  TypeScript, the Python, the Go and the Rust move to it under
+  [#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58), and until one does, its
+  refusal holds the value or says that its index is into it, as its README says.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
   is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
@@ -286,8 +277,7 @@ answers none, and its port is its own host.
   it answers, so that nothing is made to hold the refusal; it has one function for each kind of
   refusal, `syntax`, `constraint` and `limit`, and each is required. The TypeScript answers a frozen
   record, and the Rust the `Err` of `parse`; the Go the `error` of `Parse`, and the Python the error
-  itself, not raised. They hold the same rule, index and constraint for the same texts, and the
-  value but for the Go and the Python.
+  itself, not raised. They hold the same rule, index and constraint for the same texts.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
   reads, and `Builder.reading` binds the two functions to a parser once. The TypeScript answers the
   string, and the Rust a `Cow<str>`, for the caller to make what it likes of.

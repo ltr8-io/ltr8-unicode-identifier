@@ -67,7 +67,6 @@ SPEC = lc.Spec(
             defaults=frozenset({"min_length", "max_length"}),
             value=a_text,
             options_refused=True,
-            refusal_value=True,
         )
     },
     marks,

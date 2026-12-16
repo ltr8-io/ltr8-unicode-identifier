@@ -603,8 +603,10 @@ def grammar(options: Options, text: str, version: str, newer: bool) -> tuple:
 
 @dataclass(frozen=True)
 class Answer:
-    """What a parser answers: the identifier, a reason, its index and the value the index is into,
-    or a constraint."""
+    """What a parser answers: the identifier; a reason and its index, which is into the text; or a
+    constraint. A refusal's ``value`` is the form the index was found through, where the form
+    changed the text, which no case states: it keeps an answer that turns on the version of Unicode
+    from passing for one that does not."""
 
     value: str | None = None
     reason: str | None = None
@@ -659,7 +661,33 @@ def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True
         return refused
     if reason is None:
         return Answer(value=value)
-    return Answer(reason=reason, index=index, value=value if value != text else None)
+    if value == text:
+        return Answer(reason=reason, index=index)
+    if reason == "EMPTY":
+        return Answer(reason=reason, index=0, value=value)
+    # The index is into the text as written, found twice, through each reading's forms.
+    form = options.normalization
+    by_python = written(lambda part: form_by_python(form, part), text, value, index)
+    by_algorithm = written(lambda part: form_again(form, part), text, value, index)
+    if by_python != by_algorithm:
+        raise ValueError(f"the written index parts on {text!a} under {options}")
+    return Answer(reason=reason, index=by_python, value=value)
+
+
+def written(form, text: str, value: str, at: int) -> int:
+    """Where in ``text`` the character written starts whose form holds the one at ``at`` of
+    ``value``, the form of the whole text: the last boundary whose prefix's form is a prefix of the
+    value no longer than ``at``, found by the form of every prefix from the left. A run the form
+    composes or reorders as one is answered by its start, and a character it deletes is passed
+    over. An index is in code points, and a well-formed text's every index is a boundary."""
+    start = 0
+    for end in range(1, len(text) + 1):
+        prefix = form(text[:end])
+        if value.startswith(prefix):
+            if len(prefix) > at:
+                return start
+            start = end
+    return start
 
 
 def octet_at(octets: bytes, code_point: int) -> int:
