@@ -38,21 +38,31 @@ public class ParserDriver {
     /** What the refusal functions saw of the last text: the value judged, and the value the parse is held to. */
     static String judged, expected;
 
+    /** The reason and the index into the text that the last refusal function saw, as {@link #thrown} writes them. */
+    static String seen;
+
     /** The refusal's functions, which write a refusal as the comparison writes it. A limit's index is into the text. */
     static final IdentifierRefusal<String> WRITING = IdentifierRefusal.of(
             (text, from, to, rule, index, value, valueIndex) -> {
                 judged = value.orElse(text.subSequence(from, to).toString());
+                seen = rule + "@" + (index - from);
                 return refused(rule, value.isPresent() ? Math.max(valueIndex, 0) : index - from, value);
             },
-            (text, from, to, constraint, bound) -> constraint.toString(),
-            (text, from, to, limit, bound, index) -> limit + "@" + (index - from));
+            (text, from, to, constraint, bound) -> {
+                seen = constraint.toString();
+                return seen;
+            },
+            (text, from, to, limit, bound, index) -> {
+                seen = limit + "@" + (index - from);
+                return limit + "@" + (index - from);
+            });
 
-    /** The reason an exception holds, which {@link #WRITING} writes first. Its index is into the text, and is no more. */
+    /** What an exception holds, as {@link #WRITING} writes a refusal that has no value: the reason, and an index into the text. */
     static String thrown(IdentifierParserException e) {
-        if (e instanceof IdentifierSyntaxException s) return s.rule().toString();
+        if (e instanceof IdentifierSyntaxException s) return s.rule() + "@" + s.index();
         if (e instanceof IdentifierConstraintException c) return c.constraint().toString();
         IdentifierLimitException l = (IdentifierLimitException) e;
-        return l.limit().toString();
+        return l.limit() + "@" + l.index();
     }
 
     /** The three parsers of a row: one that throws, one that writes what it reads, and one held to a value. */
@@ -84,7 +94,9 @@ public class ParserDriver {
     static String answers(Parsers parsers, String t) {
         TEXT = t;
         judged = t;
+        seen = "";
         String parsed = parsers.writing().parse(t);
+        String recorded = seen;
         if (parsers.plain().isValid(t)) judged = parsers.plain().parse(t);
         expected = judged;
         String viaException;
@@ -94,7 +106,7 @@ public class ParserDriver {
         } catch (IdentifierParserException e) {
             viaException = thrown(e);
         }
-        if (!viaException.isEmpty() && !parsed.startsWith(viaException)) {
+        if (!viaException.equals(recorded)) {
             parsed = parsed + " but the exception is " + viaException;
         }
         StringBuilder joiners = new StringBuilder();

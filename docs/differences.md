@@ -283,13 +283,14 @@ answers none, and its port is its own host.
   `usize` and hold no negative. An `*OptionError` in the Go, which has no option for a profile that
   is none, a `Profile{}` being the plain one.
 - **A refusal without an exception.** The Java calls a function the caller gives, and returns what
-  it answers, so that nothing is made to hold the refusal; its `constraint` throws unless
-  overridden. The TypeScript answers a frozen record, and the Rust the `Err` of `parse`; the Go the
-  `error` of `Parse`, and the Python the error itself, not raised. They hold the same rule, index
-  and constraint for the same texts, and the value but for the Go and the Python.
+  it answers, so that nothing is made to hold the refusal; it has one function for each kind of
+  refusal, `syntax`, `constraint` and `limit`, and each is required. The TypeScript answers a frozen
+  record, and the Rust the `Err` of `parse`; the Go the `error` of `Parse`, and the Python the error
+  itself, not raised. They hold the same rule, index and constraint for the same texts, and the
+  value but for the Go and the Python.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
-  reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
-  `Cow<str>`, for the caller to make what it likes of.
+  reads, and `Builder.reading` binds the two functions to a parser once. The TypeScript answers the
+  string, and the Rust a `Cow<str>`, for the caller to make what it likes of.
 - **How a length is counted.** It is in code points in every port, and one answer: the input ceiling
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes
   that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The Java's and the

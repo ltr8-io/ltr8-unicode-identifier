@@ -91,16 +91,20 @@ The forced versions are 15.0, 15.1, 16.0, 17.0 and 18.0: the ones every port car
 `corpus.txt` is 19,080 texts as UTF-16 code units in hex, lone surrogates among them. `corpus.mjs`
 writes it and is the source: a text is added there, at the end, since a text's number is its line.
 
-`lengths.json` is 179 rows about a parser's lengths, written by hand, one object a line: the number
+`lengths.json` is 180 rows about a parser's lengths, written by hand, one object a line: the number
 of a profile in the drivers' list, the `minLength` and `maxLength` the parser is made with, each
 absent where the parser takes its default, and a text as runs of `<units>*<how many>`, `<units>`
 being UTF-16 code units in hex with a `.` between two. They stand at each edge of each limit as
 bytes of UTF-8 counted it, which a limit counted when they were written, in ASCII and in characters
 of two, three and four bytes, and one byte past it; in code points, which a limit counts, those of
-ASCII are at the edge and the rest within it. Some options make no parser. The last 16 rows reach
-the input ceiling of 8,192 code points, in ASCII and in characters outside the BMP, with the
-ceiling's 8,193rd code point and a lone surrogate after it, and the limit of 30 marks in a row, at
-30, at 31 and in two runs of 15. A row is added at the end. The ports have one answer for each row
+ASCII are at the edge and the rest within it. Some options make no parser. Rows 163 to 179 reach
+the input ceiling of 8,192 code points, in ASCII and in characters outside the BMP, and the limit
+of 30 marks in a row, at 30, at 31 and in two runs of 15. Some of them hold the order of the
+checks: row 172 is a lone surrogate after a text over the ceiling, which is refused at the ceiling;
+row 173 is a letter and 8,192 marks, refused at the ceiling and not for the marks; row 178 is a
+lone surrogate after 31 marks, refused for the surrogate; row 176 is the 31 marks in NFD, refused
+for the marks; and row 179 is a lone surrogate under a `maxLength` of 1, refused for the surrogate
+before the length is counted. A row is added at the end. The ports have one answer for each row
 but two, 41 and 51, whose greatest length is 0 ([`docs/differences.md`](../docs/differences.md), A
 greatest length of 0, in Go).
 
@@ -140,8 +144,8 @@ difference on every line. [The lines](#the-lines) has each one. What matters in 
   text in UTF-16 units. `<try>` is `= ` and the value, or `-`. `<refusal>` is the refusal answered
   without an exception, written as `<parse>` writes one, or `-` where the text reads; a port that
   answers it of a range reads the text as a range of a larger one, and writes an index into the
-  larger text as one into the text. The Java asks a parser bound to a refusal for it, and holds the read of
-  the whole text and the read of a range to the same answer. `<joiners>` is a boolean for
+  larger text as one into the text. The Java asks a parser bound to a refusal for it, and holds the
+  read of the whole text and the read of a range to the same answer. `<joiners>` is a boolean for
   each joiner of the value judged, whether it is permitted.
 
 ### Units
@@ -255,7 +259,7 @@ Of `codepoints`, the runs of each of these, from 0 to 10ffff:
 
 The value of `skel<k>` or of a form is `=` where it is the code point itself.
 
-`parser` is the 179 rows of `lengths.json`, then each text under each profile, with a parser of the
+`parser` is the 180 rows of `lengths.json`, then each text under each profile, with a parser of the
 default lengths.
 
 ## A difference

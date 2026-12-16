@@ -328,6 +328,8 @@ const RULES = [
       if (!KEEPING_A_JOINER.includes(profileOfBoth(a, b))) return false;
       const [java, other] = (pair[0] === 'java' ? [a, b] : [b, a]).map(parsed);
       if (java === undefined || other === undefined) return false;
+      // A limit is judged before the profile, so it is never this difference.
+      if ([java.rule, other.rule].some((rule) => rule === 'INPUT_LENGTH' || rule === 'MARKS_IN_A_ROW')) return false;
       if (java.judged !== other.judged || java.permitted.join() !== other.permitted.join()) return false;
       const joiners = [...other.judged.matchAll(/[\u200c\u200d]/g)].map((match) => match.index);
       if (other.rule !== 'NOT_IDENTIFIER_CHARACTER' || other.at !== joiners[0]) return false;

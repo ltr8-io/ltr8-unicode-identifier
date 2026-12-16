@@ -177,5 +177,6 @@
  {"profile":0,"text":"61*1 301*31"},
  {"profile":4,"text":"61*1 301*31"},
  {"profile":0,"text":"61*1 301*15 61*1 301*15"},
- {"profile":0,"text":"61*1 301*31 d800*1"}
+ {"profile":0,"text":"61*1 301*31 d800*1"},
+ {"profile":0,"maxLength":1,"text":"61*2 d800*1"}
 ]
