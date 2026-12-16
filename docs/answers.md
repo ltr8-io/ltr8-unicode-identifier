@@ -152,8 +152,8 @@ the standard it takes its figure from.
 - **The run is counted in the text as written**, before any form, and by code point. A lone
   surrogate or an octet of no UTF-8 is refused before the count, so none is met in it.
 - **The limit is 30**: the 31st mark of a run is the one that refuses, and the index is the run's
-  first mark, so a text of 30 is read and a text of 31 is refused at its first. The index is in code
-  points, or in octets for a read of octets.
+  first mark, so a text of 30 is read and a text of 31 is refused at its first. The index is in the
+  unit of the port's strings, as every index is.
 
 This is a choice, and a departure from UAX #15. Its Stream-Safe Text Format counts non-starters, the
 characters of a combining class other than 0, in the NFKD of the text, and cuts a run with a U+034F

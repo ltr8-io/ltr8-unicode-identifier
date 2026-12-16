@@ -126,22 +126,6 @@ TypeScript, on every host: 24 where both are in the run. The Go port holds the a
 its own, `TestHalvesOfAPairThatComeTogetherStayApart`, and the Python by
 `test_a_text_with_halves_that_come_together_is_answered_with_the_halves_apart`.
 
-### A lone surrogate counted in UTF-8, in Go and Rust
-
-Every port counts code points. No Go or Rust string holds a lone surrogate, so their drivers give
-one as the three bytes UTF-8 would give it, which are three maximal subparts and count three where
-the others count one: the ports count in one unit, and the texts differ. Of the eight rows of
-`conformance/lengths.json` that hold lone surrogates after `a`, written at limits in bytes, four
-have two answers (146, 147, 150 and 151): a length refused in one and the surrogate refused in the
-other.
-
-The rule `lone-surrogates-counted-in-utf-8-in-go-and-rust` is of the Go or the Rust against a port
-that is neither. It allows the line of those four rows only where the Go or the Rust writes the
-refusal of the length or the surrogate that three subparts give, and the other port the one that
-one gives, as each row's answers are stated in the rule. It requires the four to differ so. The Go
-against the Rust is no pair of it, since both count three. A run counts 4 under it for each of the
-Go and the Rust against each other port that has a parser.
-
 ### A greatest length of 0, in Go
 
 A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
@@ -299,16 +283,19 @@ answers none, and its port is its own host.
   `usize` and hold no negative. An `*OptionError` in the Go, which has no option for a profile that
   is none, a `Profile{}` being the plain one.
 - **A refusal without an exception.** The Java calls a function the caller gives, and returns what
-  it answers, so that nothing is made to hold the refusal; its `constraint` throws unless
-  overridden. The TypeScript answers a frozen record, and the Rust the `Err` of `parse`; the Go the
-  `error` of `Parse`, and the Python the error itself, not raised. They hold the same rule, index
-  and constraint for the same texts, and the value but for the Go and the Python.
+  it answers, so that nothing is made to hold the refusal; it has one function for each kind of
+  refusal, `syntax`, `constraint` and `limit`, and each is required. The TypeScript answers a frozen
+  record, and the Rust the `Err` of `parse`; the Go the `error` of `Parse`, and the Python the error
+  itself, not raised. They hold the same rule, index and constraint for the same texts, and the
+  value but for the Go and the Python.
 - **A value of the caller's own.** The Java calls a second function to make the value of a text that
-  reads, and a reader binds the two once. The TypeScript answers the string, and the Rust a
-  `Cow<str>`, for the caller to make what it likes of.
+  reads, and `Builder.reading` binds the two functions to a parser once. The TypeScript answers the
+  string, and the Rust a `Cow<str>`, for the caller to make what it likes of.
 - **How a length is counted.** It is in code points in every port, and one answer: the input ceiling
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes
   that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The Java's and the
   TypeScript's strings are UTF-16, and the Go's and the Rust's UTF-8, so no port's own length gives
-  it but for a text of ASCII. A difference of unit between two ports is a defect; the one that
-  remains is in A lone surrogate counted in UTF-8, in Go and Rust.
+  it but for a text of ASCII. A difference of unit between two ports is a defect, but for an
+  index, which is in the unit of the port's strings: UTF-16 units in the Java and the TypeScript,
+  bytes in the Go and the Rust, and code points in the Python. The comparison's drivers write every
+  index in UTF-16 units, so no rule of `compare.mjs` is needed for it.

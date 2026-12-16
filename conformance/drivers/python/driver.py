@@ -247,11 +247,13 @@ elif MODE == "parser":
         return f"{rule}@{index}" + ("" if value is None else f" of {hexed(value)}")
 
     def written(
-        parser: "L.IdentifierParser", error: "L.IdentifierError", t: str, larger: str, start: int
+        parser: "L.IdentifierParser", error: "L.IdentifierParserError", t: str, larger: str, start: int
     ) -> str:
         """A refusal as the lines write it: an index into the value or the text, in UTF-16 units."""
         if isinstance(error, L.IdentifierConstraintError):
             return error.constraint
+        if isinstance(error, L.IdentifierLimitError):
+            return f"{error.limit}@{at(larger, error.index) - at(larger, start)}"
         assert isinstance(error, L.IdentifierSyntaxError)
         if error.in_value:
             value = L.normalize(parser.profile.normalization, t)
@@ -262,7 +264,7 @@ elif MODE == "parser":
         """What `parse` answers, written, and the value it read, where it read one."""
         try:
             value = parser.parse(t)
-        except L.IdentifierError as error:
+        except L.IdentifierParserError as error:
             return written(parser, error, t, t, 0), ""
         return f"= {hexed(value)}", value
 

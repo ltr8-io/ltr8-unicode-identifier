@@ -545,10 +545,10 @@ fn main() {
                         .expect("a character's start")
                         .1
                 };
-                let fmt = |r: &Result<Cow<str>, IdentifierError>| -> String {
+                let fmt = |r: &Result<Cow<str>, IdentifierParserError>| -> String {
                     match r {
                         Ok(v) => format!("= {}", hex(v)),
-                        Err(IdentifierError::Syntax {
+                        Err(IdentifierParserError::Syntax {
                             rule, index, value, ..
                         }) => match value {
                             Some(v) => {
@@ -556,11 +556,14 @@ fn main() {
                             }
                             None => format!("{}@{}", rule.name(), unit_at(*index)),
                         },
-                        Err(IdentifierError::Constraint { constraint, .. }) => match constraint {
+                        Err(IdentifierParserError::Constraint { constraint, .. }) => match constraint {
                             Constraint::MinLength => "MIN_LENGTH".into(),
                             Constraint::MaxLength => "MAX_LENGTH".into(),
                             _ => panic!("a constraint the driver does not know"),
                         },
+                        Err(IdentifierParserError::Limit { limit, index, .. }) => {
+                            format!("{}@{}", limit.name(), unit_at(*index))
+                        }
                         Err(_) => panic!("an error the driver does not know"),
                     }
                 };
@@ -570,7 +573,7 @@ fn main() {
                 // is asked as U+FFFD: of three bytes too, and like it of no context's classes.
                 let judged: String = match &r {
                     Ok(v) => v.to_string(),
-                    Err(IdentifierError::Syntax { value: Some(v), .. }) => v.clone(),
+                    Err(IdentifierParserError::Syntax { value: Some(v), .. }) => v.clone(),
                     _ => String::from_utf16_lossy(units),
                 };
                 let mut joiners = String::new();
