@@ -107,7 +107,9 @@ sent to.
 
 - `all ports` stands in place of the per-port labels. It means every port in the README's table
   when the fix is released, a port added meanwhile included.
-- There is a milestone for each project version, `X.Y.Z`.
+- A milestone is a minor or major version, titled `MAJOR.MINOR.0`. An issue that a patch of one
+  port fixes is labelled with that port and sits in no milestone; it closes when that port
+  releases the patch. A milestone made before the rule, such as `1.0.1`, keeps its name.
 - An issue that names ports is closed when its fix is released in every port it names, not when a
   pull request merges. A port's commits and pull request name the issue as
   `Refs ltr8-io/ltr8-unicode-identifier#N`, never with a closing keyword (`Closes`, `Fixes`),
