@@ -11,6 +11,11 @@ The two share the files of ``ucd/``, and the decomposition and the full case fol
 a character. What comes before the form, a text's length and whether it is well formed, has one
 implementation, and so has whether options make a parser.
 
+Where a text has more than 30 marks in a row is worked out twice too, before its form is asked for:
+``run_by_scan`` counts from the left with the files' own sets, and ``run_by_expression`` matches a
+regular expression over the categories and the derivation of ``Default_Ignorable_Code_Point`` that
+the second reading reads.
+
 ``judge`` answers where the two agree and stops where they do not. ``unstable`` says what in a case
 turns on the version of Unicode.
 """
@@ -30,6 +35,7 @@ NEWEST = "18.0"
 OLDEST = "15.0"
 VERSIONS = (OLDEST, "15.1", "16.0", "17.0", NEWEST)
 ZWNJ, ZWJ = 0x200C, 0x200D
+MARKS_IN_A_ROW = "MARKS_IN_A_ROW"
 SIZE = 0x110000
 FORMS = ("NONE", "NFC", "NFD", "NFKC", "NFKD", "NFKC_CASEFOLD", "ASCII_CASEFOLD")
 BASES = ("XID", "ID", "ASCII", "NONE")
@@ -41,6 +47,7 @@ REASONS = (
     "NOT_IDENTIFIER_CHARACTER",
     "MEDIAL_AT_END",
     "INPUT_LENGTH",
+    "MARKS_IN_A_ROW",
 )
 DEFAULT_LENGTH, GREATEST_LENGTH = 256, 2048
 # The limit no option moves: the most code points a text may hold, judged before its form.
@@ -638,6 +645,9 @@ def judge(options: Options, text: str, version: str = NEWEST, newer: bool = True
     lone = next((i for i, c in enumerate(text) if 0xD800 <= ord(c) <= 0xDFFF), None)
     if lone is not None:
         return ill_formed(lone)
+    run = run_of_marks(text, version)
+    if run is not None:
+        return Answer(reason=MARKS_IN_A_ROW, index=run)
     # The length that min_length and max_length judge is the value's, so both readings make it.
     first = scan(options, text, version, newer)
     second = grammar(options, text, version, newer)
@@ -678,6 +688,57 @@ def judge_octets(options: Options, octets: bytes) -> Answer:
     except UnicodeDecodeError as e:
         return ill_formed(e.start)
     raise ValueError(f"{octets.hex()} is UTF-8")
+
+
+# Marks in a row: the 30 of UAX #15's Stream-Safe Text Format, counted in the text as written
+
+MOST_MARKS = 30
+# Letters by category that NFKC makes U+3099 and U+309A, marks, so they count here too.
+SOUND_MARKS = (0xFF9E, 0xFF9F)
+
+
+def run_by_scan(text: str, version: str = NEWEST) -> int | None:
+    """From the left: a mark counts one, so does U+FF9E or U+FF9F, a default ignorable that is no
+    mark neither counts nor ends a run, and anything else ends it. The index in code points of the
+    first mark of the first run of more than 30, or None."""
+    ignorable = has("Default_Ignorable_Code_Point", version)
+    run, begun = 0, 0
+    for at, character in enumerate(text):
+        c = ord(character)
+        if category(c, version).startswith("M") or c in SOUND_MARKS:
+            begun = at if run == 0 else begun
+            run += 1
+            if run > MOST_MARKS:
+                return begun
+        elif c not in ignorable:
+            run = 0
+    return None
+
+
+# A mark, m; a default ignorable that is no mark, i; anything else, x. A run of 31 is 31 of m with
+# no x between them, and the leftmost match begins at the first mark of the first such run.
+RUN_OF_31 = re.compile(f"m(?:i*m){{{MOST_MARKS}}}")
+
+
+def run_by_expression(text: str) -> int | None:
+    def place(c: int) -> str:
+        if general_category(c).startswith("M") or c in SOUND_MARKS:
+            return "m"
+        return "i" if default_ignorable(c) else "x"
+
+    found = RUN_OF_31.search("".join(place(ord(c)) for c in text))
+    return found.start() if found else None
+
+
+def run_of_marks(text: str, version: str = NEWEST) -> int | None:
+    """Where the first run of more than 30 marks begins, or None. The expression reads the newest
+    version alone, so it is asked there, and the other versions are read by the scan."""
+    first = run_by_scan(text, version)
+    if version == NEWEST:
+        second = run_by_expression(text)
+        if first != second:
+            raise ValueError(f"the readings of marks in a row part on {text!a}: {first}, {second}")
+    return first
 
 
 # What turns on the version
@@ -731,6 +792,8 @@ def unstable(options: Options, text: str) -> str | None:
         fault = character_unstable(c)
         if fault:
             return fault
+    if run_by_scan(text, OLDEST) != run_by_scan(text):
+        return "its run of marks is another at 15.0"
     if no_lengths(options) or incoherent(options):
         return None
     answer = judge(options, text)
