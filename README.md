@@ -50,16 +50,18 @@ carries 16.0, 17.0 and 18.0.
 
 ## Versions
 
-There is one project version, `X.Y.Z`. The same version means the same answers in every language
-on runtimes of one Unicode version, but for the differences
-[`docs/differences.md`](docs/differences.md) lists. A release is cut across all ports together,
-and a port with nothing to change still releases that number. A prerelease is a port's own,
-spelled as its ecosystem spells one, and claims no alignment with the other ports. A new port
-joins at the current project version, once the comparison passes. The comparison at project
-version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
+The ports agree on `MAJOR.MINOR`, and the patch is each port's own. Every port at `1.0.x` has the
+same surface and gives the answers of the suite at `1.0`, on runtimes of one Unicode version, but
+for the differences [`docs/differences.md`](docs/differences.md) lists. A minor or major version is
+released in every port together, and a port with nothing to change still releases the number. A
+patch is one port's, and moves no other port's number. A prerelease is a port's own, spelled as its
+ecosystem spells one, and claims no alignment with the other ports. A new port joins at the current
+`MAJOR.MINOR`, at a patch of its own, normally `.0` and higher where its registry already holds
+that number, once the comparison passes. The comparison at project version `MAJOR.MINOR` is this
+repository at the tag `vMAJOR.MINOR.0`.
 
-The project version is 1.0.1, released by the Java and the TypeScript. The Python, the Go and the
-Rust have released nothing.
+The project version is 1.0, released as 1.0.1 by the Java and the TypeScript. The Python, the Go and
+the Rust have released nothing.
 
 | Port       | Released                                                    | On `main`, for the next version |
 | ---------- | ----------------------------------------------------------- | ------------------------------- |
@@ -69,7 +71,7 @@ Rust have released nothing.
 | Go         | nothing                                                     | a first implementation          |
 | Rust       | nothing                                                     | a first implementation          |
 
-This table is the record of what is released, and is changed with each release.
+This table is the record of what each port has released, and is changed with each release.
 
 ## The comparison
 

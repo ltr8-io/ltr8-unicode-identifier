@@ -130,9 +130,9 @@ sent to.
    assessment is clean. The comparison is run again on the merged `main` branches.
 5. The release of the project version in every port, each by that port's own Releasing section,
    on the owner's word for that version of that port. A port with nothing to change releases it
-   too. `docs/releasing.md` is the rule.
+   too. A patch is released by one port alone. `docs/releasing.md` is the rule.
 6. `README.md`'s tables name the version each port has released, and this repository is tagged
-   `vX.Y.Z`.
+   `vMAJOR.MINOR.0` for a minor or major version.
 
 The exception is a change of prose alone in a port: its README, its `CLAUDE.md`, a comment. It
 goes through a pull request as every change does, needs no issue here and no assessment, and does
@@ -174,17 +174,28 @@ commit's run. The merge is `gh pr merge <n> --merge`.
 
 ## Versions
 
-- There is one project version, `X.Y.Z`. The same version means the same answers in every port on
-  hosts of one Unicode version, but for the differences `docs/differences.md` lists, and a
-  comparison that passed between the commits released.
-- The comparison at project version `X.Y.Z` is this repository at the tag `vX.Y.Z`.
-- A release is cut across all ports together. A port with nothing to change still releases that
-  number, and a fix that touches one port alone still moves the project's version.
+- The ports agree on `MAJOR.MINOR`, and the patch is each port's own, by the owner's ruling of
+  2026-12-16. Every port at `1.0.x` has the same surface and gives the answers of the suite at
+  `1.0`, on hosts of one Unicode version, but for the differences `docs/differences.md` lists, and
+  a comparison that passed between the commits released. The project version is that
+  `MAJOR.MINOR`.
+- A minor or major version changes what a caller sees: a feature, a member of a closed set, or an
+  answer the suite asks for. It is released in every port together, and a port with nothing to
+  change still releases the number.
+- A patch is one port's: a fix to a defect against the suite, to the cost or to the build, or
+  packaging that its language alone needs and that breaks no dependent, such as a Cargo feature
+  that is on by default. It changes nothing of the surface and no answer the suite asks for. It is
+  released in that port alone and moves no other port's number.
+- A Go port is tagged with a minor or major version only when every port is ready to release it,
+  and with a patch when it is ready itself.
+- The comparison at project version `MAJOR.MINOR` is this repository at the tag `vMAJOR.MINOR.0`.
+  The hub's patch stays 0, and a patch of a port moves no tag here.
 - A prerelease is a port's own and carries no claim of alignment. Its spelling differs by
   ecosystem: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
-- A new port joins at the current project version, once the comparison passes.
-- Where things stand is `README.md`'s table: the project version is 1.0.1, released by the Java
-  and the TypeScript.
+- A new port joins at the current `MAJOR.MINOR`, at a patch of its own, normally `.0` and higher
+  where its registry already holds that number, once the comparison passes.
+- Where things stand is `README.md`'s table: the project version is 1.0, released as 1.0.1 by the
+  Java and the TypeScript.
 
 ## Contributions
 
