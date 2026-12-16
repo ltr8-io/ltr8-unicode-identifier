@@ -260,10 +260,10 @@ left unsaid:
 
 It has some public items that the proposal does not name: `UnicodeVersion::text()`, and `Display`
 and `FromStr` of a `UnicodeVersion` and of a `Script`; `Rule::name()` and `Display`, the names
-above; `Constraint::name()`, `min_length` and `max_length`, the names of the options; `Limit::name()`,
-`INPUT_LENGTH`; `Normalization::ALL`; and `ConfusableScope::is_empty`. Every type is `Clone`, `Eq` and `Hash`, but
-for the two builders, which are not `Hash`, and a `ConfusableScope`, which is neither `Eq` nor
-`Hash`.
+above; `Constraint::name()`, `min_length` and `max_length`, the names of the options;
+`Limit::name()`, `INPUT_LENGTH`; `Normalization::ALL`; and `ConfusableScope::is_empty`. Every type
+is `Clone`, `Eq` and `Hash`, but for the two builders, which are not `Hash`, and a
+`ConfusableScope`, which is neither `Eq` nor `Hash`.
 
 ## The Go
 
