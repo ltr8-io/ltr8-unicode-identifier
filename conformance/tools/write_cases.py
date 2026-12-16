@@ -1097,6 +1097,13 @@ def marks_in_a_row(w: Writer) -> None:
     read("order-profile", "q" + above * 15 + "\u200c" + above * 16)
     read("order-profile", "q\u200c" + above * 31, medial="-")
     read("order-profile", "q--" + above * 31, **DOTTED)
+    # Two runs split by ASCII letters, so that a port which skips ASCII a word at a time still
+    # resets its count at the letters: each is read. The same runs with no letter between them are
+    # one run, refused at its first mark.
+    for first, second in ((15, 16), (16, 16), (20, 20), (30, 30)):
+        for letters in (1, 7, 8, 9, 15, 16, 17, 24):
+            read("split", "q" + above * first + "a" * letters + below * second)
+        read("joined", "q" + above * first + below * second)
 
 
 def families() -> tuple[list[lc.Family], list[lc.Family]]:

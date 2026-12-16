@@ -155,7 +155,9 @@ The Java has it by
 [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
 and the TypeScript by
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
-and the Python, the Go and the Rust in their first implementations. No release holds it yet.
+and the Python, the Go and the Rust in their first implementations. Every port refuses a text over
+the input ceiling and more than 30 marks in a row as limits, and counts the value for `minLength`
+and `maxLength`. No release holds it yet.
 
 | Question                                   | Java                                         | TypeScript                               | Python | Go | Rust |
 | ------------------------------------------ | -------------------------------------------- | ---------------------------------------- | --- | --- | --- |
@@ -187,6 +189,11 @@ unit of the port's strings, and the figure 30. Neither holds any of the text. `m
 `maxLength` count the value that the form makes, and the input ceiling counts the text as it is
 given ([`parser.md`](parser.md), What a length counts). Each port names the limit's refusal in its
 own cell above, and the base its refusals share permits it.
+
+A caution for Java callers. A `switch` statement over `Limit` with no `default` compiles, and
+silently skips a reason added later, such as `MARKS_IN_A_ROW` was after `INPUT_LENGTH`. Only a
+`switch` expression is made to list every reason, and fails to compile where one is missing. A
+caller that names the reasons uses an expression.
 
 A text is a `CharSequence` in the Java, as of every question that judges one.
 
