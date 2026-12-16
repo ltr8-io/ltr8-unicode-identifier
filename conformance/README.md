@@ -174,8 +174,10 @@ each text it writes and each index.
 - Each port's refusal holds a rule and an index into the text in the port's own unit, and no value:
   UTF-16 units in the Java and the TypeScript, code points in the Python, bytes in the Go and the
   Rust. The driver writes the index in code points of the text, as the corpus gives it. The Java's
-  and the TypeScript's counts the code points of the text before the index, the Go's and the Rust's
-  maps a byte to the character it starts in, and the Python's is the index itself.
+  and the TypeScript's drivers count the code points of the text before the index, the Go's and the
+  Rust's map a byte to the character that starts at it, and the Python's is the index itself. An
+  index that no character starts at, as one between the halves of a pair or inside a character's
+  bytes, is refused.
 - The Rust's driver gives the same three bytes to a parser, whose text is bytes. It can ask nothing
   else of such a text, nor of the code points U+D800 to U+DFFF. So it writes
   `<i> <question> unasked`, `<i> v<k> <question> unasked` under a version, in place of each line of

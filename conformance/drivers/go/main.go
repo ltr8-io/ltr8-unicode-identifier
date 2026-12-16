@@ -4,7 +4,7 @@
 //
 // <mode> is version, texts, incoherence, codepoints or parser. A Go string is bytes, and the output is in
 // UTF-16: each text it reads is made into a Go string, each it writes and each index is made UTF-16
-// again. A lone surrogate is the three bytes that UTF-8 would give it, and is read as the surrogate again.
+// again, but a parser's refusal, whose index is written in code points of the text. A lone surrogate is the three bytes that UTF-8 would give it, and is read as the surrogate again.
 package main
 
 import (
@@ -428,16 +428,20 @@ func utf16Of(r rune) []uint16 {
 	return []uint16{uint16(r)}
 }
 
-// codePoints is the number of code points of the text before a byte, a lone surrogate being one.
+// codePoints is the number of code points of the text before a byte, a lone surrogate being one. A byte that no
+// character starts at is a defect of the port, and the driver stops on it.
 func codePoints(text string, byteIndex int) int {
-	count := 0
-	for i := 0; i < byteIndex; count++ {
+	count, i := 0, 0
+	for ; i < byteIndex; count++ {
 		if surrogateAt(text, i) >= 0 {
 			i += 3
 			continue
 		}
 		_, size := utf8.DecodeRuneInString(text[i:])
 		i += size
+	}
+	if i != byteIndex {
+		panic(fmt.Sprintf("the index %d is inside a character", byteIndex))
 	}
 	return count
 }

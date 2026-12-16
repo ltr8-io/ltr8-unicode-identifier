@@ -123,7 +123,13 @@ if (MODE === 'version') {
   w('none');
 } else if (MODE === 'parser') {
   // An index into the text counts its code points, a lone surrogate being one.
-  const codePoints = (t, units) => Array.from(t.slice(0, units)).length;
+  // An index that splits a pair is a defect of the port, and the driver stops on it.
+  const codePoints = (t, units) => {
+    const c = t.charCodeAt(units);
+    if (c >= 0xdc00 && c < 0xe000 && units > 0 && t.charCodeAt(units - 1) >= 0xd800 && t.charCodeAt(units - 1) < 0xdc00)
+      throw new Error(`the index ${units} splits a pair`);
+    return Array.from(t.slice(0, units)).length;
+  };
   const refused = (t, { rule, index, constraint, limit }) =>
     constraint ?? `${limit ?? rule}@${codePoints(t, index)}`;
   const holdsLoneSurrogate = (t) =>

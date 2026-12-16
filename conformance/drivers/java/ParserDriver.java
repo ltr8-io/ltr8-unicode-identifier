@@ -33,6 +33,11 @@ public class ParserDriver {
 
     /** A refusal as the comparison writes it: the rule and the index in code points of the text, which holds one for each character. */
     static String refused(Object rule, String text, int units) {
+        // An index that splits a pair is a defect of the port, and the driver stops on it.
+        if (units > 0 && units < text.length() && Character.isLowSurrogate(text.charAt(units))
+                && Character.isHighSurrogate(text.charAt(units - 1))) {
+            throw new IllegalStateException("the index " + units + " splits a pair");
+        }
         return rule + "@" + text.codePointCount(0, units);
     }
 

@@ -5,7 +5,8 @@ The Python port's driver: what conformance/README.md asks of every port, answere
         <lengths.json>
 
 <mode> is version, texts, incoherence, codepoints or parser. Every index the library gives is in
-code points, and is written here in UTF-16 units, as the other ports' are.
+code points. A parser's refusal is written in code points of the text, as the other ports' are, and
+any other index in UTF-16 units.
 """
 
 import json
