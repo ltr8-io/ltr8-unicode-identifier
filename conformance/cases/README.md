@@ -488,13 +488,13 @@ lacks it nowhere.
 |---|---:|---|---|
 | [`choice-ceiling`](choice-ceiling.json) | 38 | A text of more than 8,192 code points, refused as a limit at the 8,193rd before its form is asked for: at the edge, whose value is short or long, far over, in characters of one octet of UTF-8 to four, before a lone surrogate, a length and the profile, and in octets | `docs/parser.md`, What a length counts |
 | [`choice-lengths`](choice-lengths.json) | 101 | The length of a value in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four, and of a text whose form makes it longer, shorter or none | `docs/parser.md`, What a length counts |
-| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 229 | Texts with more than 30 marks in a row, refused as a limit at the run's first mark: at 30 and 31, at the start, of each kind of mark, over default ignorables that are no mark, U+FF9E and U+FF9F, around what ends a run, long, and counted as written; and the order: the input ceiling first, then a lone surrogate or octets of no UTF-8, then the run, then the form, the value's length and the profile | `docs/answers.md`, Marks in a row; `docs/parser.md`, Reading a text |
+| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 234 | Texts with more than 30 marks in a row, refused as a limit at the run's first mark: at 30 and 31, at the start, of each kind of mark, over default ignorables that are no mark, U+FF9E and U+FF9F, around what ends a run, long, and counted as written; and the order: the input ceiling first, then a lone surrogate or octets of no UTF-8, then the run, then the form, the value's length and the profile | `docs/answers.md`, Marks in a row; `docs/parser.md`, Reading a text |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
 | [`joiners`](joiners.json) | 107 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
-| [`long-runs`](long-runs.json) | 88 | Runs of marks of 31 and more under each form, refused as written for the run, and runs of 30 and fewer that a form makes longer, which are put in order and composed as a short run is | `docs/answers.md`, Marks in a row; UAX #15; the Unicode Standard 3.13, D147 |
+| [`long-runs`](long-runs.json) | 98 | Runs of 30 marks and fewer as written that a form makes longer, to the 63 non-starters in a row that a parser puts in order: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147; `docs/answers.md`, Marks in a row |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
 | [`options`](options.json) | 108 | Options that make no parser: a profile that admits nothing or is ambiguous, a character that cannot be seen added to one, and lengths that admit nothing | `docs/answers.md`, An incoherent profile; `docs/parser.md`, Making one |
 | [`profiles`](profiles.json) | 160 | The bases, the additions, the medial characters and the exclusions of a profile, alone and together; additions that begin with the leading octets `properties` has none of | UAX #31 D1 and section 2.4 |
@@ -502,7 +502,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the value the refusal carries, and there is none where the form changed nothing | UAX #15; UAX #31 D1 |
-| Total | 2,088 | | |
+| Total | 2,103 | | |
 
 ## The limits
 

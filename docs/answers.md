@@ -163,14 +163,16 @@ otherwise:
 - **A mark is counted by its category, and not by its class.** U+0E31 and U+0903 are marks of class
   0, which the standard does not count, and here count.
 - **The text is counted as written, and not its NFKD.** U+0344 is one mark here and two non-starters
-  there, and a text of 16 of them is read, whose NFD holds 32 marks in a row. So the guard bounds a
-  run that a form puts in order to a small multiple of 30, and not to 30 itself, and a port measures
-  its cost at the input ceiling with such runs. A mark that a form takes out, as `NFKC_CASEFOLD`
-  takes out U+034F, counts all the same.
+  there, and a text of 16 of them is read, whose NFD holds 32 marks in a row. A form can lengthen a
+  run so: a counted mark gives at most 2 non-starters, and a character before the run adds at most
+  3, as U+1F82 does (2 under `NFKC_CASEFOLD`, U+01D5). So the most non-starters in a row that a
+  parser puts in order is 63 under `NFD`, `NFKD`, `NFC` and `NFKC`, and 62 under `NFKC_CASEFOLD`,
+  and U+1F82 followed by 30 of U+0344 reaches 63. A port measures its cost at that text. A mark that
+  a form takes out, as `NFKC_CASEFOLD` takes out U+034F, counts all the same.
 - **A character that is no mark but decomposes to non-starters is not counted.** U+309B and U+309C
   are no mark, and their NFKD is a space and U+3099. U+FF9E and U+FF9F are the exception, and are
-  counted: on Unicode 15.1 they are the only characters that are no mark and whose NFKC is marks
-  alone.
+  counted: on every version from 15.0 to 18.0 they are the only characters that are no mark and
+  whose NFKC is marks alone.
 - **A default ignorable that is no mark is passed over**, where the standard has it end a run as a
   starter. A form that removes it, and a text that holds many of them between two runs, are the
   reason.

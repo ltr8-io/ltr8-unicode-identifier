@@ -289,29 +289,29 @@ def forms(w: Writer) -> None:
 def long_runs(w: Writer) -> None:
     w.family(
         "long-runs",
-        "Runs of marks of 31 and more, past the 30 of UAX #15's Stream-Safe Text Format, refused"
-        " under each form as the text is written, and runs of 30 and fewer that a form makes longer,"
-        " which are put in order and composed as a short run is.",
+        "Runs of 30 marks and fewer as written that a form makes longer, to the 63 non-starters in a"
+        " row that a parser puts in order, which are put in order and composed as a short run is.",
     )
-    below, above, graphemes = "\u0316", "\u0301", "\u034f"
+    below, above, graphemes, two = "\u0316", "\u0301", "\u034f", "\u0344"
+    # U+0344 is one mark, and two non-starters of one class, in each form but NONE.
     texts = {
-        "one-class": "q" + below * 31,
-        "host-name": "q" + below * 55,
-        "order": "q" + below * 20 + above * 20,
-        "order-otherwise": "q" + above * 20 + below * 20,
-        "by-turns": "q" + (above + below) * 27 + above,
+        "one-class": "q" + below * 30,
+        "host-name": "q" + two * 30,
+        "order": "q" + below * 15 + two * 15,
+        "order-otherwise": "q" + two * 15 + below * 15,
+        "by-turns": "q" + (two + below) * 15,
         # Each is a letter and a mark, or marks alone, so the run is longer than it is written.
         "of-a-letter": "\u00e9" + below * 30,
         "of-two": "q" + "\u0344" * 16,
         "of-two-after": below * 29 + "\u0344",
         # The mark that composes is the run's last, and moves to its front or past what is there.
-        "composes": "e" + below * 31 + above,
-        "composes-twice": "u" + below * 31 + "\u0308" + above,
-        "kana": "\u304b" + below * 31 + "\u3099",
-        "kana-half-width": "\uff76" + "\uff9e" * 31,
-        "hangul": "\u1100\u1161" + below * 31 + "\u11a8",
-        "hangul-vowel": "\u1100" + below * 31 + "\u1161",
-        "hangul-syllable": "\uac01" + above * 16 + below * 16,
+        "composes": "e" + below * 14 + two * 15 + above,
+        "composes-twice": "u" + below * 12 + "\u0308" + two * 12 + above,
+        "kana": "\u304b" + below * 10 + two * 10 + "\u3099",
+        "kana-half-width": "\uff76" + "\uff9e" * 30,
+        "hangul": "\u1100\u1161" + below * 5 + two * 15 + "\u11a8",
+        "hangul-vowel": "\u1100" + below * 10 + two * 10 + "\u1161",
+        "hangul-syllable": "\uac01" + two * 15 + below * 15,
     }
     for form in ("NFC", "NFD", "NFKC", "NFKD", CASEFOLD):
         for name, text in texts.items():
@@ -319,17 +319,29 @@ def long_runs(w: Writer) -> None:
     otherwise = texts["order-otherwise"]
     w.read("none", otherwise, normalization="NONE")
     # U+034F is of class 0, so it stands between two runs. A text may hold one of its own.
-    w.reads("grapheme-joiner", (f"q{above * 20}{graphemes}{below * 20}", "q" + graphemes * 31))
-    w.read("grapheme-joiner", otherwise + graphemes + otherwise[1:])
+    w.reads(
+        "grapheme-joiner",
+        (
+            f"q{above * 7}{below * 7}{graphemes}{above * 7}{below * 7}",
+            "q" + graphemes * 30,
+            f"q{two * 7}{graphemes}{below * 7}{two * 7}{graphemes}{below * 7}",
+        ),
+    )
     # The form of it takes out what stood between two runs, and they are one.
-    w.read("folded", "q" + above * 20 + "\u00ad" + below * 20, normalization=CASEFOLD)
-    w.read("folded", "q" + above * 20 + graphemes + below * 20, normalization=CASEFOLD)
+    w.read("folded", "q" + two * 14 + "\u00ad" + below * 14, normalization=CASEFOLD)
+    w.read("folded", "q" + two * 14 + graphemes + below * 14, normalization=CASEFOLD)
     # The index is into the value, where the form put the run in order, or else into the text.
-    w.reads("refused", (otherwise + "!", "q" + below * 31 + "!", "e" + below * 31 + above + "!"))
-    w.reads("mark-first", (below * 31, otherwise[1:]))
-    # A run as long as a text may be.
-    w.read("greatest", "q" + (above + below) * 511 + above, max_length=2048)
-    w.read("greatest", "\u0344" * 1024, max_length=2048, start_add="\u0308")
+    w.reads("refused", (otherwise + "!", "q" + below * 30 + "!", "e" + below * 29 + above + "!"))
+    w.reads("mark-first", (below * 30, otherwise[1:]))
+    # A run as long as a text may be, in a value as long as a parser admits.
+    w.read("greatest", ("q" + two * 30) * 33, max_length=2048)
+    w.read("greatest", two * 30, max_length=2048, start_add="\u0308")
+    # The most non-starters in a row that a parser puts in order: a character before the run adds
+    # three, and each of 30 marks adds two. U+1F82 reaches 63 in four forms, and U+01D5 62 in the
+    # fifth.
+    for form in ("NFC", "NFD", "NFKC", "NFKD", CASEFOLD):
+        for before in ("\u1f82", "\u01d5"):
+            w.read(f"{form.lower().replace('_', '-')}.most", before + two * 30, normalization=form)
 
 
 def values(w: Writer) -> None:

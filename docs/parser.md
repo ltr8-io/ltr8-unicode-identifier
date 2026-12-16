@@ -61,9 +61,9 @@ The input ceiling is judged on the text as it is given because the form is what 
 of a form turns on the text's length, and the value is not known until the form has been applied. A
 lone surrogate stands before the value's length because a text that holds one has no value. The
 marks stand after both, and before the form, because they bound what the form's reordering costs: a
-port scans a text of at most 8,192 code points for a run, and puts in order only runs of at most 30.
-A text that the form makes empty is refused for `minLength` where that is above 0, and for `EMPTY`
-otherwise.
+port scans a text of at most 8,192 code points for a run, and puts in order only runs of at most 63
+non-starters ("Marks in a row", below). A text that the form makes empty is refused for `minLength`
+where that is above 0, and for `EMPTY` otherwise.
 
 The value is the answer. Where the text is in the form already the value is the text, and a
 port given it as a string answers that string and makes no other.
@@ -153,7 +153,9 @@ applied ([`answers.md`](answers.md), Marks in a row).
 
 - **It bounds the reordering.** A form puts the marks of a run in order by their combining class,
   and a host's sort of them is quadratic in the run, as the table under Why 8,192 shows. With no run
-  past 30, each sort is over at most 30 marks, so a form's cost is linear in the text.
+  past 30, a sort is over at most 63 non-starters in a row (62 under `NFKC_CASEFOLD`), so a form's
+  cost is linear in the text. The 63: a counted mark gives at most 2 non-starters (U+0344), and a
+  character before the run adds at most 3 (U+1F82), so U+1F82 and 30 of U+0344 reach it.
 - **It is judged before the form** so that no form is asked for a run that is too long, and under
   every form, `NONE` and `ASCII_CASEFOLD` among them, so that one text is one answer. A text of any
   form has the same rule: a run that `NFC` would compose or `NFKC_CASEFOLD` would cut short is
@@ -175,24 +177,26 @@ refusal without an exception made or caught. It holds what the error would: the 
 the value where there is one, or the constraint. What refuses a text, and in what order, is the
 same.
 
-- **The Java** takes two functions of the caller's, as the family's other Java parsers do:
-  `parse(text, value, refusal)`, of a whole text or of a range. `parser.reader(value, refusal)`
-  binds the two once, for a caller that reads many texts with them, and answers an
-  `IdentifierReader<T>` whose `read(text)` is that parse.
+- **The Java** binds two functions of the caller's in its builder, as the family's other Java
+  parsers do: `IdentifierParser.builder(profile).reading(value, refusal).build()` answers an
+  `IdentifierParser<T>`, whose `parse(text)` and `parse(text, from, to)` answer what the two make.
+  `reading` answers a new builder and leaves the one it was called on unchanged. A parser built with
+  no `reading` answers the identifier, a `String`, and throws its refusal.
   - `IdentifierValue<T>` makes the read's answer. Its `of(text, from, to, value)` is given the
     sequence and the range the read was given, then the identifier in the profile's form. It is
     called once for a text that reads, and never for one refused. A caller judges its own patterns
     and lists of names there, and they are no option of the parser.
-  - `IdentifierRefusal<T>` answers in its place where the text is refused. Its
-    `syntax(text, from, to, rule, index, value)` is given the sequence and the range, then the
-    refusal, its `value` an `Optional<String>`. Its `constraint(text, from, to, constraint)` throws
-    the constraint error unless it is overridden, so a caller that must not be thrown at overrides
-    it. `IdentifierRefusal.throwing()` is the one that throws as `parse` does.
+  - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
+    is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
+    `constraint(text, from, to, constraint, bound)` and
+    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `IdentifierRefusal.of(syntax, constraint, limit)` makes
+    one of three functions, and `IdentifierRefusal.throwing()` is the one that throws.
   - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
-    caller's own.
-  - `IdentifierRefusal.detail(text, from, to, rule, index, value)` words a refusal for a person, as
-    a predicate on the text that does not quote it, so a caller can lead with its own subject. The
-    syntax error's message uses the same words, and its `detail()` answers them.
+    caller's own. `tryParse` never calls the refusal, and answers empty for a null value;
+    `isValid` calls neither function.
+  - `IdentifierRefusal.detail(rule, index)` words a refusal for a person, as a predicate on the
+    text that does not quote it, so a caller can lead with its own subject. The syntax error's
+    message uses the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
   otherwise a frozen record: `{ rule, index }`, `{ rule, index, value }` or `{ constraint }`.
   `'rule' in refusal` tells a text that is no identifier from one of a refused length. A `value` is
@@ -305,12 +309,12 @@ and 2,048 bytes, the unit its limits counted when it was measured.
 | halves of pairs with a joiner between, refused | 0.1 ms | 0.4 ms | 0.02 ms | 0.2 ms |
 
 Each is the best of 200 reads, under the slowest of the forms, on Java 25 and Node 24.3.0. The marks
-grow faster than the text, the host's sort of them being quadratic. These were taken before the
-limit on marks in a row, at 2,048 code points, and none at 8,192: a parser refuses a run of more
-than 30 now, and reads none of the marks' rows as they were. A port measures its own cost at the
-input ceiling with runs of 30. `violation` and `isNormalized` make the same sort and have no limit,
-so they carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take
-either of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
+grow faster than the text, the host's sort of them being quadratic. The rows of marks are of runs
+that a parser refuses past 30, and show the growth that the limit bounds. None is of a text of 8,192
+code points: a port measures its own cost there, with the longest run a parser sorts, 63
+non-starters in a row. `violation` and `isNormalized` make the same sort and have no limit, so they
+carry that cost on a long untrusted text: 131,073 UTF-16 units of marks that alternate take either
+of them 3.2 to 3.8 s on Java 25, and 6.0 to 6.2 s on Node 24.3.0.
 
 ## What a parser does not do
 

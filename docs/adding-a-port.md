@@ -112,8 +112,8 @@ of a run, and so does its decomposition of U+0F81, in CPython 3.12.0, 3.13.0 and
 3.13.18, 3.14.11 and 3.15.3 are linear. The port answers by the host in every form, adds no limit of
 its own to a form, and says what a text of 2,048 code points costs on each in its README. The input
 ceiling bounds it, and the longest text a port puts in a form is 8,192 code points. The limit on
-marks in a row bounds each sort to 30 marks in a parser: each port times that, runs of 30 included,
-and says so in its README.
+marks in a row bounds each sort in a parser to 63 non-starters in a row, 62 under `NFKC_CASEFOLD`:
+each port times that text, U+1F82 and 30 of U+0344, and says so in its README.
 
 ## The repository
 
