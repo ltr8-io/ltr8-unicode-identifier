@@ -12,8 +12,8 @@ and the TypeScript's with
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17).
 The Python, the Go and the Rust hold theirs in a first implementation. Each port counts the value
 for `minLength` and `maxLength`, refuses a text over the input ceiling of 8,192 code points as the
-limit `INPUT_LENGTH`, and refuses more than 30 marks in a row as the limit `MARKS_IN_A_ROW`. No
-release holds any of it yet.
+limit `INPUT_LENGTH`, and refuses more than 30 marks in a row as the limit `MARKS_IN_A_ROW`. Every
+port's 1.1.0 holds all of it.
 
 It adds one thing to the questions a port answers already. `violation` judges a text as it stands
 and refuses one that is not in the profile's form. A parser normalizes for the caller, who asks it
