@@ -23,8 +23,7 @@ is here.
 - **A prerelease is a port's own** and claims no alignment with the others. Its spelling is its
   ecosystem's: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
 - **A new port joins at the current `MAJOR.MINOR`**, at a patch of its own, normally `.0` and
-  higher where its registry already holds that number, once the comparison passes. The Python, the
-  Go and the Rust have released nothing.
+  higher where its registry already holds that number, once the comparison passes.
 - **`README.md`'s table is the record** of what each port has released.
 
 ## The rules every port keeps

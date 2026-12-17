@@ -153,8 +153,8 @@ and the TypeScript by
 [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
 and the Python, the Go and the Rust in their first implementations. Every port refuses a text over
 the input ceiling and more than 30 marks in a row as limits, and counts the value for `minLength`
-and `maxLength`. No release holds it yet. A syntax refusal's index is into the text passed, and no
-refusal holds the value
+and `maxLength`. Every port's 1.1.0 holds it. A syntax refusal's index is into the text passed, and
+no refusal holds the value
 ([#58](https://github.com/ltr8-io/ltr8-unicode-identifier/issues/58)).
 
 | Question                                   | Java                                         | TypeScript                               | Python | Go | Rust |

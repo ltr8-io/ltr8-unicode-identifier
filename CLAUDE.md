@@ -27,9 +27,8 @@ history and release steps. Its issues are here.
 | Rust       | `../ltr8-unicode-identifier-rust`       | `ltr8-io/ltr8-unicode-identifier-rust`       | `ltr8-unicode-identifier`, crates.io             |
 
 A new port's directory is `../ltr8-unicode-identifier-<language>` and its repository
-`ltr8-io/ltr8-unicode-identifier-<language>`. The Python, the Go and the Rust each hold a first
-implementation, and have released nothing. `docs/adding-a-port.md` is what the writer of a port is
-sent to.
+`ltr8-io/ltr8-unicode-identifier-<language>`. `docs/adding-a-port.md` is what the writer of a port
+is sent to.
 
 ## What is here, and what is not
 
@@ -196,8 +195,8 @@ commit's run. The merge is `gh pr merge <n> --merge`.
   ecosystem: `-SNAPSHOT` in Maven, `1.0.2-rc.0` on npm.
 - A new port joins at the current `MAJOR.MINOR`, at a patch of its own, normally `.0` and higher
   where its registry already holds that number, once the comparison passes.
-- Where things stand is `README.md`'s table: the project version is 1.0, released as 1.0.1 by the
-  Java and the TypeScript.
+- Where things stand is `README.md`'s table: the project version is 1.1, released as 1.1.0 by every
+  port. This repository is tagged `v1.1.0` at `9e02ea5`.
 
 ## Contributions
 

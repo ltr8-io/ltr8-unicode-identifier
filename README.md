@@ -29,13 +29,13 @@ Each port's README says how to install and use it.
 
 | Port       | Repository                                                                                        | Package                           | Runs on                         | Unicode versions carried |
 | ---------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | ------------------------------- | ------------------------ |
-| Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | `io.ltr8:ltr8-unicode-identifier` | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
-| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | `@ltr8/unicode-identifier`        | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
-| Python     | [ltr8-unicode-identifier-python](https://github.com/ltr8-io/ltr8-unicode-identifier-python)         | `ltr8-unicode-identifier`, a distribution | Python 3.12 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the host's own: 15.0 on 3.12, 15.1 on 3.13, 16.0 on 3.14 and 17.0 on 3.15 |
-| Go         | [ltr8-unicode-identifier-go](https://github.com/ltr8-io/ltr8-unicode-identifier-go)                 | `ltr8.io/unicode-identifier` | Go 1.26 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the Go's own: 15.0 on 1.26 and 17.0 on 1.27 |
-| Rust       | [ltr8-unicode-identifier-rust](https://github.com/ltr8-io/ltr8-unicode-identifier-rust)             | `ltr8-unicode-identifier`, a crate | Rust 1.85 and later, with no standard library and `alloc` | 15.0, 15.1, 16.0, 17.0, 18.0, its properties of 18.0 |
+| Java       | [ltr8-unicode-identifier-java](https://github.com/ltr8-io/ltr8-unicode-identifier-java)             | [`io.ltr8:ltr8-unicode-identifier`](https://central.sonatype.com/artifact/io.ltr8/ltr8-unicode-identifier) | Java 21 and later               | 15.0, 15.1, 16.0, 17.0, 18.0 |
+| TypeScript | [ltr8-unicode-identifier-typescript](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript) | [`@ltr8/unicode-identifier`](https://www.npmjs.com/package/@ltr8/unicode-identifier) | Node 24 and later; Chrome or Edge 110, Firefox 110, Safari 17 on macOS 14 or iOS 17 | 15.0, 15.1, 16.0, 17.0, 18.0 |
+| Python     | [ltr8-unicode-identifier-python](https://github.com/ltr8-io/ltr8-unicode-identifier-python)         | [`ltr8-unicode-identifier`](https://pypi.org/project/ltr8-unicode-identifier/), a distribution | Python 3.12 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the host's own: 15.0 on 3.12, 15.1 on 3.13, 16.0 on 3.14 and 17.0 on 3.15 |
+| Go         | [ltr8-unicode-identifier-go](https://github.com/ltr8-io/ltr8-unicode-identifier-go)                 | [`ltr8.io/unicode-identifier`](https://pkg.go.dev/ltr8.io/unicode-identifier) | Go 1.26 and later | 15.0, 15.1, 16.0, 17.0, 18.0 as a program asks, and the Go's own: 15.0 on 1.26 and 17.0 on 1.27 |
+| Rust       | [ltr8-unicode-identifier-rust](https://github.com/ltr8-io/ltr8-unicode-identifier-rust)             | [`ltr8-unicode-identifier`](https://crates.io/crates/ltr8-unicode-identifier), a crate | Rust 1.85 and later, with no standard library and `alloc` | 15.0, 15.1, 16.0, 17.0, 18.0, its properties of 18.0 |
 
-The Python, the Go and the Rust each hold a first implementation, and have released nothing.
+Every port has released 1.1.0: the Java, the TypeScript, the Python, the Go and the Rust.
 [`docs/adding-a-port.md`](docs/adding-a-port.md) has what is settled for a port.
 
 A port's minimum runtime is the oldest whose character data is at least the oldest Unicode
@@ -46,7 +46,7 @@ behaviour of an earlier runtime, and what it answers there is not promised.
 The browsers named are the first whose engine's source carries Unicode 15.0. No port has been run in
 one: what the TypeScript answers on Unicode 15.0 and 15.1 was compared on Node 20.8.1 and 21.7.3,
 which it does not support for their age. The table is of each port's `main`: the TypeScript's 1.0.1
-carries 16.0, 17.0 and 18.0.
+carried 16.0, 17.0 and 18.0, and its 1.1.0 carries 15.0 and 15.1 as well.
 
 ## Versions
 
@@ -60,16 +60,16 @@ ecosystem spells one, and claims no alignment with the other ports. A new port j
 that number, once the comparison passes. The comparison at project version `MAJOR.MINOR` is this
 repository at the tag `vMAJOR.MINOR.0`.
 
-The project version is 1.0, released as 1.0.1 by the Java and the TypeScript. The Python, the Go and
-the Rust have released nothing.
+The project version is 1.1, and every port has released 1.1.0. The Java and the TypeScript released
+1.0.1 before it. This repository is tagged `v1.0.1` at `b6b4b08` and `v1.1.0` at `9e02ea5`.
 
-| Port       | Released                                                    | On `main`, for the next version |
-| ---------- | ----------------------------------------------------------- | ------------------------------- |
-| Java       | `io.ltr8:ltr8-unicode-identifier:1.0.1`, on Maven Central   | A parser of identifiers with its limits, text as a `CharSequence`, and a range of it |
-| TypeScript | `@ltr8/unicode-identifier@1.0.1`, on npm                    | A parser of identifiers with its limits, and Unicode 15.0 and 15.1 |
-| Python     | nothing                                                     | a first implementation          |
-| Go         | nothing                                                     | a first implementation          |
-| Rust       | nothing                                                     | a first implementation          |
+| Port       | Released                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
+| Java       | [`io.ltr8:ltr8-unicode-identifier:1.1.0`](https://central.sonatype.com/artifact/io.ltr8/ltr8-unicode-identifier), on Maven Central |
+| TypeScript | [`@ltr8/unicode-identifier@1.1.0`](https://www.npmjs.com/package/@ltr8/unicode-identifier), on npm |
+| Python     | [`ltr8-unicode-identifier==1.1.0`](https://pypi.org/project/ltr8-unicode-identifier/), on PyPI |
+| Go         | [`ltr8.io/unicode-identifier` `v1.1.0`](https://pkg.go.dev/ltr8.io/unicode-identifier), a tag |
+| Rust       | [`ltr8-unicode-identifier` 1.1.0](https://crates.io/crates/ltr8-unicode-identifier), on crates.io |
 
 This table is the record of what each port has released, and is changed with each release.
 
@@ -139,8 +139,8 @@ say who is wrong.
   [ltr8-unicode-identifier-java#29](https://github.com/ltr8-io/ltr8-unicode-identifier-java/pull/29)
   and
   [ltr8-unicode-identifier-typescript#17](https://github.com/ltr8-io/ltr8-unicode-identifier-typescript/pull/17),
-  and the Python, the Go and the Rust have one in their first implementations. No release holds it
-  yet.
+  and the Python, the Go and the Rust have one in their first implementations. Every port's 1.1.0
+  holds it.
 - **`NFKC_Casefold` is the Unicode Standard's identifier caseless match** (§3.13, D147): the
   mapping over the text in NFD, then NFC, so that two spellings of one text fold to one string.
 - **A skeleton is UTS #39 §4's**: NFD, the default ignorable code points removed from Unicode 15.1,
