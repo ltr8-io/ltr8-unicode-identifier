@@ -1166,29 +1166,35 @@ def identifiers_written(w: Writer) -> None:
                 raise
 
 
-def hold_written_again(families: list[lc.Family]) -> None:
+def hold_written_again(families: list[lc.Family]) -> int:
     """The contract's rule of a value refused for a constraint on the value read: that value,
     written again under all the case's options, is refused for the same constraint with the same
     count. Here the value is the identifier, a text, and its write is judged as its read is, so the
-    write again is the read of the identifier, which every length counts as it counts the value.
-    Each case refused for a length whose value some read gives, one of 2,048 code points or fewer,
-    is held to that; and none holds a value whose run of marks a form lengthened past 30, whose
-    write would be refused for the run, which no case of the contract can state."""
+    write again is the read of the identifier, which every length counts as it counts the value. A
+    reader has the value by a read with the case's options but the two lengths, and the greatest
+    ``max_length``: where that read refuses the text, no read gives a value, and nothing is written
+    again. Each case it reads is held to the rule, and none holds a value whose run of marks a form
+    lengthened past 30, whose write would be refused for the run, which no case can state. It
+    answers how many cases are written again."""
+    held = 0
     for family in families:
         for case in family.cases:
             refused = case.get("refused", {})
             if "constraint" not in refused or "input" not in case:
                 continue
-            options = judge.Options(**options_of(case))
-            text = lc.as_text(case["input"])
-            value = judge.scan(options, text, judge.NEWEST, True)[0]
+            given = options_of(case)
+            lenient = {**given, "min_length": 0, "max_length": judge.GREATEST_LENGTH}
+            read = judge.judge(judge.Options(**lenient), lc.as_text(case["input"]))
+            if read.reason or read.constraint:
+                continue  # no read gives a value, and nothing is written again
+            value = read.value
             if judge.run_of_marks(value) is not None:
                 raise ValueError(f"{case['id']}: its value has a run of marks past 30")
-            if len(value) > judge.GREATEST_LENGTH:
-                continue  # no read gives it, and no write again is asked
-            again = answer(judge.judge(options, value))
+            again = answer(judge.judge(judge.Options(**given), value))
             if again != {"refused": refused}:
                 raise ValueError(f"{case['id']}: its value written again is {again}, not {refused}")
+            held += 1
+    return held
 
 
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
