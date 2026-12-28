@@ -290,19 +290,20 @@ def main() -> None:
         faults.append(f"the cases cannot be checked further: {type(e).__name__} {e}")
     for fault in faults:
         print(fault)
-    # What the shared check finds is printed too, whatever was found here.
+    print(f"every answer worked out again, from 15.0 to 18.0: {len(faults)} faults")
+    # What the shared check finds is printed too, whatever was found here. It is given the faults
+    # found here, so that its last line counts them with its own.
     printed = io.StringIO()
     status = 0
     with contextlib.redirect_stdout(printed):
         try:
-            lc.main_check(SPEC, cases, None if args.cases else write_cases.families)
+            lc.main_check(SPEC, cases, None if args.cases else write_cases.families, faults)
         except SystemExit as e:
             status = e.code or 0
         except Exception as e:
             status = 1
             print(f"the shared check cannot go on: {type(e).__name__} {e}")
     print(printed.getvalue(), end="")
-    print(f"every answer worked out again, from 15.0 to 18.0: {len(faults)} faults")
     sys.exit(1 if faults else status)
 
 
