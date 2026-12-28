@@ -65,6 +65,7 @@ SPEC = lc.Spec(
             reasons=dict.fromkeys(judge.REASONS, True),
             constraints=frozenset({"min_length", "max_length"}),
             defaults=frozenset({"min_length", "max_length"}),
+            value_lengths=frozenset({"min_length", "max_length"}),
             value=a_text,
             options_refused=True,
         )
@@ -90,8 +91,53 @@ def answer_fault(case: dict) -> str | None:
     else:
         answer = judge.judge(options, text)
     stated = {k: case[k] for k in ("refused", "accepted") if k in case}
-    worked_out = write_cases.answer(answer)
+    worked_out = stated_as(answer, options, text)
     return None if stated == worked_out else f"the answer is {worked_out}, not {stated}"
+
+
+def stated_as(answer: judge.Answer, options: judge.Options, text: str) -> dict:
+    """How a case states an answer, apart from the writer's own: a length's count is the code
+    points of the value that the second reading's form makes, counted as UTF-32 units, and not the
+    length the answer was found by."""
+    if answer.constraint:
+        value = judge.form_again(options.normalization, text)
+        count = len(value.encode("utf-32-le")) // 4
+        return {"refused": {"constraint": answer.constraint, "count": count}}
+    if answer.reason is None:
+        return {"accepted": answer.value}
+    return {"refused": {"reason": answer.reason, "index": answer.index}}
+
+
+def written_faults(cases: list[dict]) -> list[str]:
+    """The write of the identifier read, held both ways from the files alone: each accepted case
+    whose identifier is not its text has a case of that identifier under the same options, which
+    reads it as itself, or refuses it as ``MARKS_IN_A_ROW`` where its run is past 30; and each case
+    of ``identifiers-written`` and of ``choice-marks-in-a-row.identifier-read`` is one of them."""
+    by_question = {(repr(c.get("options")), repr(c.get("input"))): c for c in cases if "input" in c}
+    wanted: set[str] = set()
+    faults = []
+    for c in cases:
+        if "accepted" not in c or c["accepted"] == c["input"]:
+            continue
+        again = by_question.get((repr(c.get("options")), repr(lc.text(c["accepted"]))))
+        if again is None:
+            faults.append(f"case {c['id']}: no case reads its identifier under its options")
+            continue
+        wanted.add(again["id"])
+        run = judge.run_by_expression(c["accepted"])
+        expected = (
+            {"accepted": c["accepted"]}
+            if run is None
+            else {"refused": {"reason": judge.MARKS_IN_A_ROW, "index": run}}
+        )
+        stated = {k: again[k] for k in ("refused", "accepted") if k in again}
+        if stated != expected:
+            faults.append(f"case {again['id']}: the identifier of {c['id']} is {stated}, not {expected}")
+    for c in cases:
+        derived = c["id"].startswith(("identifiers-written.", "choice-marks-in-a-row.identifier-read."))
+        if derived and c["id"] not in wanted:
+            faults.append(f"case {c['id']}: it reads the identifier of no accepted case")
+    return faults
 
 
 def main() -> None:
@@ -102,12 +148,15 @@ def main() -> None:
         lc.main_check(SPEC, args.cases, None)
     cases = HERE.parent / "cases"
     faults: list[str] = []
+    every: list[dict] = []
     for path in lc.family_files(cases):
         data = lc.read_file(path, faults) or {"cases": []}
+        every += data["cases"]
         for case in data["cases"]:
             fault = answer_fault(case)
             if fault:
                 faults.append(f"{path.name}: case {case['id']}: {fault}")
+    faults += written_faults(every)
     for fault in faults:
         print(fault)
     # What the shared check finds is printed too, whatever was found here.

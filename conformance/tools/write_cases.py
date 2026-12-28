@@ -109,7 +109,8 @@ def pairs(characters: str) -> list[str]:
 
 def answer(a: judge.Answer) -> dict:
     if a.constraint:
-        return {"refused": {"constraint": a.constraint}}
+        # A length refused holds its count, the code points of the value, the unit the two count.
+        return {"refused": {"constraint": a.constraint, "count": a.count}}
     if a.reason is None:
         return {"accepted": a.value}
     # A refusal holds nothing of the text: its index is into the text, and no value is stated.
@@ -1111,14 +1112,93 @@ def marks_in_a_row(w: Writer) -> None:
                 read("split-even", start + above * first + "a" * letters + below * second)
             read("joined-even", start + above * first + below * second)
 
+    # A counted mark that a form makes three marks: U+0CCB and U+0DDD in NFD, and U+0F77 and U+0F79
+    # in NFKC, each after a letter it may follow. Ten are 30 marks in the identifier and eleven 33,
+    # and ten and a U+0301 31; each text is 11 marks or fewer as written, and is read.
+    for start, mark, form in (
+        ("\u0c95", "\u0ccb", "NFD"), ("\u0d9a", "\u0ddd", "NFD"),
+        ("\u0f40", "\u0f77", "NFKC"), ("\u0f40", "\u0f79", "NFKC"),
+    ):  # fmt: skip
+        reads("three-marks", (start + mark * 10, start + mark * 10 + above, start + mark * 11),
+              normalization=form)  # fmt: skip
+    # The identifier a text reads to is a text a write is given. Where a form lengthened a run past
+    # 30 marks, the identifier is refused as a text, at that run's first mark in it, under the same
+    # options: so a write of the identifier read is refused (docs/answers.md, Marks in a row).
+    for family, case in accepted_identifiers(w):
+        if judge.run_of_marks(case["accepted"]) is not None:
+            read(f"identifier-read.{family}", case["accepted"], **options_of(case))
+
+
+def accepted_identifiers(w: Writer):
+    """Each accepted case of the families written so far whose identifier is not its text, by its
+    family: the identifier is a text that a write of the identifier read is given."""
+    for family in w.families:
+        for case in family.cases:
+            if "accepted" in case and case["accepted"] != case["input"]:
+                yield family.name, case
+
+
+def options_of(case: dict) -> dict:
+    texts = ("start_add", "continue_add", "medial", "exclude")
+    given = case.get("options", {})
+    return {k: lc.as_text(v) if k in texts else v for k, v in given.items()}
+
+
+def identifiers_written(w: Writer) -> None:
+    w.family(
+        "identifiers-written",
+        "The identifier that each accepted case of the other families reads, where its form changed"
+        " the text, read under the same options: it is in its form, so it reads as itself, and a"
+        " write of the identifier read appends it as it is.",
+    )
+    for family, case in list(accepted_identifiers(w)):
+        options = options_of(case)
+        identifier = case["accepted"]
+        if judge.run_of_marks(identifier) is not None:
+            continue  # choice-marks-in-a-row asks it, refused
+        if judge.judge(judge.Options(**options), identifier) != judge.Answer(value=identifier):
+            raise ValueError(f"{case['id']}: its identifier does not read as itself")
+        try:
+            w.read(family, identifier, **options)
+        except ValueError as e:
+            # An identifier that another case reads already is asked there.
+            if "asks the same" not in str(e):
+                raise
+
+
+def hold_written_again(families: list[lc.Family]) -> None:
+    """The contract's rule of a value refused for a constraint on the value read: that value,
+    written again under all the case's options, is refused for the same constraint with the same
+    count. Here the value is the identifier, a text, and its write is judged as its read is, so the
+    write again is the read of the identifier, which every length counts as it counts the value.
+    Each case refused for a length whose value some read gives, one of 2,048 code points or fewer,
+    is held to that; and none holds a value whose run of marks a form lengthened past 30, whose
+    write would be refused for the run, which no case of the contract can state."""
+    for family in families:
+        for case in family.cases:
+            refused = case.get("refused", {})
+            if "constraint" not in refused or "input" not in case:
+                continue
+            options = judge.Options(**options_of(case))
+            text = lc.as_text(case["input"])
+            value = judge.scan(options, text, judge.NEWEST, True)[0]
+            if judge.run_of_marks(value) is not None:
+                raise ValueError(f"{case['id']}: its value has a run of marks past 30")
+            if len(value) > judge.GREATEST_LENGTH:
+                continue  # no read gives it, and no write again is asked
+            again = answer(judge.judge(options, value))
+            if again != {"refused": refused}:
+                raise ValueError(f"{case['id']}: its value written again is {again}, not {refused}")
+
 
 def families() -> tuple[list[lc.Family], list[lc.Family]]:
     w = Writer()
     for write in (
         shapes, properties, profiles, forms, long_runs, values, joiners, not_joiners, lengths, ceiling,
-        surrogates, octets, order, options, sampled, marks_in_a_row,
+        surrogates, octets, order, options, sampled, marks_in_a_row, identifiers_written,
     ):  # fmt: skip
         write(w)
+    hold_written_again(w.families)
     return w.families, []
 
 
