@@ -24,7 +24,7 @@ levels among them, answers as it did and has no limit on a length.
 
 | Option      | Admits                                              | Default                 |
 | ----------- | --------------------------------------------------- | ----------------------- |
-| `profile`   | a coherent profile, whose `normalization` is the form | none: a caller gives it |
+| `profile`   | a coherent profile, whose `normalization` is the form | none: a caller gives a parser one; a format's is the default profile unless it is set |
 | `minLength` | a value of at least this many code points, 0 or more | 0, which is every length |
 | `maxLength` | a value of at most this many code points, 1 to 2,048 | 256                     |
 
@@ -81,13 +81,14 @@ Each port's 1.1.0 has four ways in, which agree on every text:
 A language that answers an error as a value needs one way in for all four: a `Result` in Rust, and a
 value with an `error` in Go.
 
-The Java's and the TypeScript's `main`, not released, hold a format in place of the parser, which
-has the first three and not the fourth: `readIdentifier` in the Java and `read` in the TypeScript,
-each with its `tryRead…`, and `isValid`. Beside them are a read of the text as given, `readString`,
-and one of a value of the caller's own, `readValue`, each with its `tryRead…`; every read takes a
-range of a larger text, and the format writes too ([`surface.md`](surface.md), A write). A read that
-refuses throws what the format's read refusal answers, the caller's or the library's, so the
-caller's refusal is handed the refusal as data, and no read answers it without an exception.
+The Java's, the TypeScript's and the Python's `main`, not released, hold a format in place of the
+parser, which has the first three and not the fourth: `readIdentifier` in the Java and `read` in the
+TypeScript and the Python, each with its `tryRead…` or `try_read`, and `isValid` or `is_valid`.
+Beside them are a read of the text as given, `readString` or `read_str`, and one of a value of the
+caller's own, `readValue` or `read_value`, each with its try read; every read takes a range of a
+larger text, and the format writes too ([`surface.md`](surface.md), A write). A read that refuses
+throws what the format's read refusal answers, the caller's or the library's, so the caller's
+refusal is handed the refusal as data, and no read answers it without an exception.
 
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
@@ -228,12 +229,26 @@ what order, is the same.
   `undefined` where the text reads, and otherwise a frozen record of one of three kinds:
   `{ rule, index }` for a text that is no identifier, `{ constraint, bound? }` for a refused length,
   and `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit.
-- **The Python** has `parser.refusal(text)`, the error itself, not raised; **the Go and the Rust**
-  answer the error as a value, the `error` of `Parse` and the `Err` of `parse`.
+- **The Python**'s `main` has a format too, `IdentifierFormat`, in place of its parser, and no
+  release holds it yet. `IdentifierFormat` is made of the keywords `profile`, `min_length`,
+  `max_length`, `read_refusal` and `write_refusal`, and `IdentifierFormat.STANDARD` is of the
+  default profile and lengths. Its reads, `read`, `read_str` and `read_value(text, value)`, and
+  their `try_read`, `try_read_str` and `try_read_value`, take a range `pos, endpos` after the text,
+  or after the value function, each index into the whole text. `IdentifierValue[T]` is handed the
+  text, the range and the identifier, once for a text that reads, and may not answer `None`.
+  `read_refusal` and `write_refusal` are objects of the three methods, `syntax`, `length` and
+  `limit`, that `IdentifierFormat.ReadRefusal` and `IdentifierFormat.WriteRefusal` name, each
+  required, and the library's own are `IdentifierFormat.DEFAULT_READ_REFUSAL` and
+  `DEFAULT_WRITE_REFUSAL`. `syntax` is given `value` and `value_index`, each `None` where the Java
+  gives an empty value and -1. `write(text)` answers the text where `read_str` reads it, and takes
+  no range, and `is_writable` answers as `is_valid` does. Its 1.1.0 has `parser.refusal(text)`, the
+  error itself, not raised.
+- **The Go and the Rust** answer the error as a value, the `error` of `Parse` and the `Err` of
+  `parse`.
 
-None of them holds the value. A caller of a port other than the Java and the TypeScript that shows
-it makes it with the profile's form, and finds the character refused in it with `violation`, which
-judges the value as the parser did.
+None of them holds the value. A caller of a port other than the Java, the TypeScript and the Python
+that shows it makes it with the profile's form, and finds the character refused in it with
+`violation`, which judges the value as the parser did.
 
 ### The index
 
