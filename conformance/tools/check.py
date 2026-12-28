@@ -6,8 +6,9 @@ Exits 1 on any fault, naming each.
 
 usage: check.py [--cases DIR]
 
-Given ``--cases``, it checks that directory and not the hub's, and neither compares it with the
-writer nor works its answers out: it is how a copy with planted faults is checked.
+Given ``--cases``, it checks that directory and not the hub's, and does not compare it with the
+writer: it is how a copy with planted faults is checked. It works every answer of it out again, as
+it does the hub's.
 """
 
 from __future__ import annotations
@@ -117,7 +118,7 @@ def written_faults(cases: list[dict]) -> list[str]:
     wanted: set[str] = set()
     faults = []
     for c in cases:
-        if "accepted" not in c or c["accepted"] == c["input"]:
+        if "accepted" not in c or "input" not in c or c["accepted"] == c["input"]:
             continue
         again = by_question.get((repr(c.get("options")), repr(lc.text(c["accepted"]))))
         if again is None:
@@ -132,9 +133,13 @@ def written_faults(cases: list[dict]) -> list[str]:
         )
         stated = {k: again[k] for k in ("refused", "accepted") if k in again}
         if stated != expected:
-            faults.append(f"case {again['id']}: the identifier of {c['id']} is {stated}, not {expected}")
+            faults.append(
+                f"case {again['id']}: the identifier of {c['id']} is {stated}, not {expected}"
+            )
     for c in cases:
-        derived = c["id"].startswith(("identifiers-written.", "choice-marks-in-a-row.identifier-read."))
+        derived = str(c.get("id")).startswith(
+            ("identifiers-written.", "choice-marks-in-a-row.identifier-read.")
+        )
         if derived and c["id"] not in wanted:
             faults.append(f"case {c['id']}: it reads the identifier of no accepted case")
     return faults
@@ -144,16 +149,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cases", type=Path)
     args = parser.parse_args()
-    if args.cases:
-        lc.main_check(SPEC, args.cases, None)
-    cases = HERE.parent / "cases"
+    cases = args.cases or HERE.parent / "cases"
     faults: list[str] = []
     every: list[dict] = []
     for path in lc.family_files(cases):
         data = lc.read_file(path, faults) or {"cases": []}
         every += data["cases"]
         for case in data["cases"]:
-            fault = answer_fault(case)
+            try:
+                fault = answer_fault(case)
+            except (KeyError, TypeError, ValueError, AttributeError) as e:
+                # A case the shared check finds a fault in may have no answer to work out.
+                fault = f"no answer can be worked out: {type(e).__name__} {e}"
             if fault:
                 faults.append(f"{path.name}: case {case['id']}: {fault}")
     faults += written_faults(every)
@@ -164,7 +171,7 @@ def main() -> None:
     status = 0
     with contextlib.redirect_stdout(printed):
         try:
-            lc.main_check(SPEC, cases, write_cases.families)
+            lc.main_check(SPEC, cases, None if args.cases else write_cases.families)
         except SystemExit as e:
             status = e.code or 0
     print(printed.getvalue(), end="")
