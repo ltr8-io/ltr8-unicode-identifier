@@ -168,12 +168,13 @@ every host it has: `HubVectorsTest`, `test/hub/identifier.test.ts`, `TestHub`, `
 and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated, or as
 Allowed differences of the cases' README has it.
 
-Each reader is of version 2 of the case format, whose cases are a part of version 3's. At version 3
-the suite has two capabilities of an answer as well, `count` and `write_reasons`, which skip no
-case. No reader of a port declares them yet, and none holds a count, since none is of version 3:
-a reader of version 3 holds the `count` of the 68 cases refused for a length, or declares `count`.
-`write_reasons` marks no case. The Java's format holds the count where it calls the caller's
-refusal, as `count`, and its `IdentifierConstraintException` holds none.
+The Java's reader is of version 3 of the case format, on `main`, not released. Each other reader
+is of version 2, whose cases are a part of version 3's. At version 3 the suite has two capabilities
+of an answer as well, `count` and `write_reasons`, which skip no case. No reader of a port declares
+them: a reader of version 3 holds the `count` of the 68 cases refused for a length, or declares
+`count`. The Java's holds it, and the other four's, of version 2, hold none. `write_reasons` marks
+no case. The Java's format holds the count where it calls the caller's refusal, as `count`, and its
+`IdentifierConstraintException` holds it as `count()`.
 
 ## The host's rule
 
