@@ -38,9 +38,12 @@ def a_text(v):
 def marks(case: dict) -> list[str]:
     """The hub's own capability: a joiner in the input, under a Continue that has it from 15.1 and
     a form that keeps it."""
-    if "input" not in case:
-        return []
-    rests = judge.rests_on_a_joiner(options_of(case), lc.as_text(case["input"]))
+    given = case.get("input")
+    plain = isinstance(given, str)
+    points = isinstance(given, list) and all(isinstance(c, int) for c in given)
+    if not (plain or points) or not isinstance(case.get("options", {}), dict):
+        return []  # no text: the shared check says what is wrong with it
+    rests = judge.rests_on_a_joiner(options_of(case), lc.as_text(given))
     return [JOINERS] if rests else []
 
 
@@ -157,38 +160,42 @@ def identifier_fault(c: dict, by_question: dict, wanted: set[str]) -> str | None
     return None
 
 
-def allowed_faults(readme: str, cases: list[dict]) -> list[str]:
+# What Allowed differences says of the parser of the default, in its own words.
+ALLOWED_READ = re.compile(r"reads a text of ([0-9,]+) `a`")
+ALLOWED_REFUSED = re.compile(
+    r"refuses one of ([0-9,]+) for `([a-z_]+)` with a `count` of ([0-9,]+)"
+)
+
+
+def allowed_faults(readme: str, cases: list) -> list[str]:
     """The README's Allowed differences, held to the cases: the ones it names are exactly those
-    refused for the options by a greatest length of 0 alone, and the parser of the default that a
-    port which takes 0 as not set makes of the rest reads 256 of `a` and refuses 257 for
-    ``max_length`` with a count of 257, as the section says."""
+    refused for the options by a greatest length of 0 alone. The figures it gives the parser of the
+    default, a read of 256 of `a` and a refusal of 257 for ``max_length`` with a count of 257, are
+    held to the default length, and the judge's parser of the default of each case is held to
+    them."""
     at = readme.find("\n## Allowed differences\n")
     if at < 0:
         return ["README.md: no section Allowed differences"]
-    section = readme[at + 1 :].split("\n## ", 1)[0]
+    section = " ".join(readme[at + 1 :].split("\n## ", 1)[0].split())
+    faults = []
+    most = judge.DEFAULT_LENGTH
+    read, refused = ALLOWED_READ.search(section), ALLOWED_REFUSED.search(section)
+    if not read or not refused:
+        faults.append("README.md: Allowed differences gives no read and no refusal of the default")
+    else:
+        stated = (int(read[1].replace(",", "")), int(refused[1].replace(",", "")), refused[2])
+        stated += (int(refused[3].replace(",", "")),)
+        if stated != (most, most + 1, "max_length", most + 1):
+            faults.append(f"README.md: Allowed differences says {stated}, not the default's")
     named = set(re.findall(r"`(options\.lengths\.[0-9]+)`", section))
     alone = set()
     for c in cases:
-        if not isinstance(c, dict) or c.get("refused") != {"options": True}:
-            continue
-        given = c.get("options", {})
-        if given.get("max_length") != 0:
-            continue
         try:
-            rest = options_of({"options": {k: v for k, v in given.items() if k != "max_length"}})
-        except (TypeError, ValueError):
-            continue
-        if judge.no_lengths(rest) or judge.incoherent(rest):
-            continue
-        alone.add(c.get("id"))
-        most = judge.DEFAULT_LENGTH
-        read = judge.judge(rest, "a" * most)
-        over = judge.judge(rest, "a" * (most + 1))
-        if read != judge.Answer(value="a" * most) or over.constraint != "max_length":
-            return [f"README.md: the default parser of {c.get('id')} is not the section's"]
-        if over.count != most + 1:
-            return [f"README.md: the default parser of {c.get('id')} counts {over.count}"]
-    faults = []
+            fault = allowed_fault(c, alone)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            fault = f"its options cannot be judged: {type(e).__name__} {e}"
+        if fault:
+            faults.append(f"case {c.get('id') if isinstance(c, dict) else None}: {fault}")
     for i in sorted(named - alone):
         faults.append(f"README.md: Allowed differences names {i}, not refused for 0 alone")
     for i in sorted(alone - named):
@@ -196,17 +203,60 @@ def allowed_faults(readme: str, cases: list[dict]) -> list[str]:
     return faults
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--cases", type=Path)
-    args = parser.parse_args()
-    cases = args.cases or HERE.parent / "cases"
-    faults: list[str] = []
-    every: list[dict] = []
+def allowed_fault(c, alone: set) -> str | None:
+    """Whether the case is refused for a greatest length of 0 alone, added to ``alone``, and what
+    is wrong with the parser of the default that a port which takes 0 as not set makes of it."""
+    if not isinstance(c, dict) or c.get("refused") != {"options": True}:
+        return None
+    given = c.get("options")
+    if not isinstance(given, dict) or given.get("max_length") != 0:
+        return None
+    if type(given.get("max_length")) is not int:
+        return None  # 0.0 or false: the shared check says what is wrong with it
+    rest = options_of({"options": {k: v for k, v in given.items() if k != "max_length"}})
+    if judge.no_lengths(rest) or judge.incoherent(rest):
+        return None
+    alone.add(c.get("id"))
+    most = judge.DEFAULT_LENGTH
+    read = judge.judge(rest, "a" * most)
+    over = judge.judge(rest, "a" * (most + 1))
+    if read != judge.Answer(value="a" * most):
+        return f"its parser of the default answers {read} for {most} of a"
+    if (over.constraint, over.count) != ("max_length", most + 1):
+        return f"its parser of the default answers {over} for {most + 1} of a"
+    return None
+
+
+def prose_faults(readme: str, cases: list) -> list[str]:
+    """The figures the README's prose gives of the derived cases, held to the files."""
+    ids = [str(c.get("id")) for c in cases if isinstance(c, dict)]
+    figures = {
+        "identifiers-written.": r"whose identifier is not its text, ([0-9,]+) cases",
+        "choice-marks-in-a-row.identifier-read.": r"holds each such identifier of the suite, "
+        r"([0-9,]+) cases",
+    }
+    faults = []
+    prose = " ".join(readme.split())
+    for prefix, said in figures.items():
+        found = re.search(said, prose)
+        have = sum(i.startswith(prefix) for i in ids)
+        if not found:
+            faults.append(f"README.md: A write gives no figure of {prefix[:-1]}")
+        elif int(found[1].replace(",", "")) != have:
+            faults.append(f"README.md: A write says {found[1]} cases of {prefix[:-1]}, not {have}")
+    return faults
+
+
+def gather(cases: Path, faults: list[str], every: list) -> None:
+    """Every fault this hub's own checks find in the directory, added to ``faults`` as found, so
+    that none is lost where a later check raises."""
     for path in lc.family_files(cases):
-        data = lc.read_file(path, faults) or {"cases": []}
-        every += data["cases"]
-        for case in data["cases"]:
+        data = lc.read_file(path, faults)
+        found = data.get("cases") if isinstance(data, dict) else None
+        if not isinstance(found, list):
+            continue  # the shared check says what is wrong with the file
+        every += found
+        for case in found:
             try:
                 fault = answer_fault(case)
             except (KeyError, TypeError, ValueError, AttributeError) as e:
@@ -215,9 +265,29 @@ def main() -> None:
             if fault:
                 named = case.get("id") if isinstance(case, dict) else None
                 faults.append(f"{path.name}: case {named}: {fault}")
-    faults += written_faults(every)
-    readme = cases / "README.md"
-    faults += allowed_faults(readme.read_text() if readme.exists() else "", every)
+    for check in (written_faults, allowed_faults, prose_faults):
+        try:
+            if check is written_faults:
+                faults += written_faults(every)
+            else:
+                readme = cases / "README.md"
+                faults += check(readme.read_text() if readme.exists() else "", every)
+        except Exception as e:
+            faults.append(f"{check.__name__} cannot go on: {type(e).__name__} {e}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--cases", type=Path)
+    args = parser.parse_args()
+    cases = args.cases or HERE.parent / "cases"
+    faults: list[str] = []
+    every: list = []
+    try:
+        gather(cases, faults, every)
+    except Exception as e:
+        # Whatever an odd file makes raise is a fault of the suite, printed with the rest.
+        faults.append(f"the cases cannot be checked further: {type(e).__name__} {e}")
     for fault in faults:
         print(fault)
     # What the shared check finds is printed too, whatever was found here.
@@ -228,6 +298,9 @@ def main() -> None:
             lc.main_check(SPEC, cases, None if args.cases else write_cases.families)
         except SystemExit as e:
             status = e.code or 0
+        except Exception as e:
+            status = 1
+            print(f"the shared check cannot go on: {type(e).__name__} {e}")
     print(printed.getvalue(), end="")
     print(f"every answer worked out again, from 15.0 to 18.0: {len(faults)} faults")
     sys.exit(1 if faults else status)

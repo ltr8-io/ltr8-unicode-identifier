@@ -711,8 +711,11 @@ for that alone: `options.lengths.1`, `options.lengths.11`, `options.lengths.15`.
 such a port is held to this in place of the refusal: the parser is made, reads a text of 256 `a`
 and writes it as given, and refuses one of 257 for `max_length` with a `count` of 257, read and
 written. They are run and not skipped, and no capability marks them: the port's reader applies
-this section to the three. `check.py` holds that they are the cases refused for a greatest length
-of 0 alone, and that the parser of the default answers so.
+this section to the three. A port with no write of a text and no count asks neither, since the
+contract asks no write of a port that has none and a port that declares `count` compares none.
+`check.py` holds that the three are the cases refused for a greatest length of 0 alone, that this
+section's figures are the default length's, and that the parser of the default of each answers
+them.
 
 ## The writer's reasons
 
@@ -847,8 +850,10 @@ in UTF-32 units.
 writes it: each accepted case whose identifier is not its text has a case of the identifier under
 the same options, which reads it as itself, or refuses it as `MARKS_IN_A_ROW` at the run that the
 second reading's expression finds, and each case of `identifiers-written` and of
-`choice-marks-in-a-row.identifier-read` is such a case. `write_cases.py` holds the rule of a value
-written again (A write) of every case refused for a length.
+`choice-marks-in-a-row.identifier-read` is such a case. It holds the figures that A write gives of
+the two, 144 and 81 cases, to the files. `write_cases.py` holds the rule of a value written again
+(A write) of every case refused for a length; the 44 of the 68 that have a value, a figure of A
+write's, no tool holds.
 
 They share what follows, so the two agreeing is no check of it:
 
