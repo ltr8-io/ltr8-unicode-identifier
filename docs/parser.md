@@ -68,16 +68,26 @@ where that is above 0, and for `EMPTY` otherwise.
 The value is the answer. Where the text is in the form already the value is the text, and a
 port given it as a string answers that string and makes no other.
 
-There are four ways in, which agree on every text:
+Each port's 1.1.0 has four ways in, which agree on every text:
 
 - one that answers the value, and raises the refusal;
 - one that answers the value, or nothing where the text is refused;
 - one that answers whether the text reads;
 - one that answers the refusal as a value and raises nothing ("A refusal without an exception",
-  below). In the Java it takes a function that makes the value too, and can be bound once.
+  below). In the Java's 1.1.0 it is a parser built with `reading(value, refusal)`, whose refusal
+  answers in place of the value; it takes a function that makes the value too, and can be bound
+  once.
 
 A language that answers an error as a value needs one way in for all four: a `Result` in Rust, and a
 value with an `error` in Go.
+
+The Java's and the TypeScript's `main`, not released, hold a format in place of the parser, which
+has the first three and not the fourth: `readIdentifier` in the Java and `read` in the TypeScript,
+each with its `tryRead…`, and `isValid`. Beside them are a read of the text as given, `readString`,
+and one of a value of the caller's own, `readValue`, each with its `tryRead…`; every read takes a
+range of a larger text, and the format writes too ([`surface.md`](surface.md), A write). A read that
+refuses throws what the format's read refusal answers, the caller's or the library's, so the
+caller's refusal is handed the refusal as data, and no read answers it without an exception.
 
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
