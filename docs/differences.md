@@ -129,13 +129,18 @@ its own, `TestHalvesOfAPairThatComeTogetherStayApart`, and the Python by
 
 ### A greatest length of 0, in Go
 
-A `MaxLength` of 0 is one not set in the Go, and makes a parser of the default, 256. The other ports
-refuse it, since no identifier has a length of 0. A Go program states its options in a struct, whose
-fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
-`conformance/lengths.json`, 41 and 51, and three of the stated cases show it, which
-[`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences, has the rule
-for: the Go's reader runs each as a parser of the default, which reads 256 code points and refuses
-257.
+A `MaxLength` of 0 is one not set in the Go's `main`, and makes a parser of the default, 256. The
+other ports refuse it, since no identifier has a length of 0. A Go program states its options in a
+struct, whose fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
+`conformance/lengths.json`, 41 and 51, and three of the stated cases show it: the Go's reader runs
+each case as a parser of the default, which reads 256 code points and refuses 257.
+
+The suite allows it nowhere: the three cases refuse the options in every port
+([`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences), and the
+Go's `main` answers them against the suite. The Go's draft of formats,
+[ltr8-unicode-identifier-go#19](https://github.com/ltr8-io/ltr8-unicode-identifier-go/pull/19),
+refuses a `MaxLength` below 1, as every other port does, and its `MaxLength` is a pointer, nil where
+it is not set. The comparison of ports keeps the rule below while the Go's driver is of its `main`.
 
 The rule `greatest-length-of-0-in-go` is of the Go and another port alone. It allows the line of
 those two rows only where the other port writes `no parser` and the Go writes the answer of the
@@ -152,7 +157,7 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 
 | Port | Declares it lacks |
 | --- | --- |
-| Java | `octets`: its parser reads a `CharSequence` |
+| Java | `octets`: its format reads a `CharSequence` |
 | TypeScript | `octets`: its parser reads a `string`; and `joiners` on a host of 15.0 |
 | Python | `octets`: its parser reads a `str`; and `joiners` on 3.12 |
 | Go | `lone_surrogates`: its text is bytes; and `joiners` on 1.26. It runs `octets`, and the 3 cases of a greatest length of 0 as a parser of the default; the 6 of a length below 0 run as refusals of the options |
@@ -160,7 +165,15 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 
 The Java, the TypeScript, the Go, the Rust and the Python have a reader, which their CI runs on
 every host it has: `HubVectorsTest`, `test/hub/identifier.test.ts`, `TestHub`, `tests/hub/main.rs`
-and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated.
+and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated, but the
+Go's three cases of a greatest length of 0 ([above](#a-greatest-length-of-0-in-go)).
+
+Each reader is of version 2 of the case format, whose cases are a part of version 3's. At version 3
+the suite has two capabilities of an answer as well, `count` and `write_reasons`, which skip no
+case. No reader of a port declares them yet, and none holds a count, since none is of version 3:
+a reader of version 3 holds the `count` of the 68 cases refused for a length, or declares `count`.
+`write_reasons` marks no case. The Java's format holds the count where it calls the caller's
+refusal, as `count`, and its `IdentifierConstraintException` holds none.
 
 ## The host's rule
 
@@ -187,9 +200,9 @@ answers none, and its port is its own host.
 
 - **A range of a text.** The Java judges `text[from, to)` as well as a whole text, wherever it
   judges one, and as it judges the substring: it reads the range in place, in any `CharSequence`,
-  and an index it answers is into the larger text. The TypeScript judges a whole `string`, and reads
-  from an index only to find where an identifier ends. The Rust judges a slice of a `str`, and an
-  index it answers is into the slice.
+  and an index it answers is into the larger text. The TypeScript's `main` judges a whole `string`,
+  and reads from an index only to find where an identifier ends. The Go and the Rust judge a slice,
+  and an index they answer is into the slice. The Python's is below.
 - **`pos` and `endpos`, in Python.** A parser's four ways in take them after the text, and read the
   part of a larger text as `re.Pattern.match` reads its own: a `pos` below 0 is 0, a `pos` or an
   `endpos` past the end is the end, and an `endpos` below `pos` is the empty text, which `EMPTY`
@@ -256,31 +269,35 @@ answers none, and its port is its own host.
 
 [`parser.md`](parser.md) says what it answers, and none of these changes an answer.
 
-- **How a parser is made.** A builder in the Java and in the Rust; a record of options in the
-  TypeScript; a struct of options, `ParserOptions`, in the Go, whose fields are 0 until set.
+- **How a parser is made.** A builder in the Java and in the Rust, the Java's of a format,
+  `IdentifierFormat.builder()`, whose profile is the default unless it is set; a record of options
+  in the TypeScript; a struct of options, `ParserOptions`, in the Go, whose fields are 0 until set.
 - **A range of a text.** The Java reads `text[from, to)` as it reads the substring, and the index
   of a refusal is into the larger text. The TypeScript reads a whole text. The Rust reads a slice,
   of a text or of its bytes.
 - **The value of a refused text.** No refusal holds it, and every index is into the caller's own
-  text, as the rule of every ltr8 library has it (the contract's Judging a case). The Java gives the
-  value, and the index of the character refused in it, to the caller's `syntax` function, beside
-  the refusal and apart from what is thrown. The other four give neither: a caller makes the value
-  with the profile's form, and finds the character in it with `violation`. No port's refusal holds
-  the value.
+  text, as the rule of every ltr8 library has it (the contract's Judging a case). The Java's format
+  gives the value, and the index of the character refused in it, to the `syntax` of the caller's
+  `ReadRefusal` and `WriteRefusal`, beside the refusal and apart from what is thrown: the value is
+  empty where the form left the text as it was, and its index is then -1. The other four's `main`
+  give neither: a caller makes the value with the profile's form, and finds the character in it with
+  `violation`. No port's refusal holds the value.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
-  `NullPointerException` for no profile. In the TypeScript `RangeError`, which an incoherent profile
-  is too, one built unchecked being possible there; and `TypeError` for a length that is no number,
-  since a `NaN` would admit every text. A `ParserBuildError` in the Rust, whose lengths are each a
-  `usize` and hold no negative. An `*OptionError` in the Go, which has no option for a profile that
-  is none, a `Profile{}` being the plain one.
-- **A refusal without an exception.** The Java calls a function the caller gives, and returns what
-  it answers, so that nothing is made to hold the refusal; it has one function for each kind of
-  refusal, `syntax`, `constraint` and `limit`, and each is required. The TypeScript answers a frozen
+  `NullPointerException` for a null profile. In the TypeScript `RangeError`, which an incoherent
+  profile is too, one built unchecked being possible there; and `TypeError` for a length that is no
+  number, since a `NaN` would admit every text. A `ParserBuildError` in the Rust, whose lengths are
+  each a `usize` and hold no negative. An `*OptionError` in the Go, which has no option for a
+  profile that is none, a `Profile{}` being the plain one.
+- **A refusal without an exception.** The Java's format calls a refusal the caller gives it, a
+  `ReadRefusal` for a read and a `WriteRefusal` for a write, and throws what it answers, so that
+  nothing is made to hold the refusal but what the caller makes; each has one method for each kind
+  of refusal, `syntax`, `length` and `limit`, and each is required. `length` is given the count of
+  the value's code points beside the bound. The TypeScript answers a frozen
   record, and the Rust the `Err` of `parse`; the Go the `error` of `Parse`, and the Python the error
   itself, not raised. They hold the same rule and constraint for the same texts. They hold the same
   index, into the caller's own text, whether or not the form changed it.
-- **A value of the caller's own.** The Java calls a second function to make the value of a text that
-  reads, and `Builder.reading` binds the two functions to a parser once. The TypeScript answers the
+- **A value of the caller's own.** The Java's `readValue` calls a function of the caller's to make
+  the value of a text that reads. The TypeScript answers the
   string, and the Rust a `Cow<str>`, for the caller to make what it likes of.
 - **How a length is counted.** It is in code points in every port, and one answer: the input ceiling
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes

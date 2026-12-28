@@ -160,19 +160,35 @@ URL is this repository's.
 ## Joining the suite
 
 The port has a test that reads every case of
-[`conformance/cases/`](../conformance/cases/README.md) and asks it of its parser, its reader. That
-README is all that its author needs.
+[`conformance/cases/`](../conformance/cases/README.md) and asks it of its format, or its parser
+where it has no format yet: its reader. That README is all that its author needs.
 
 - It reads the suite at a commit of this repository, pinned by its full SHA in the port: the pin
   that its tables are generated from. A script of the port fetches it, in CI as on a desk. A suite
   that was not fetched fails the test.
+- It reads the version of the case format that the README's line states, 3, and refuses a suite of
+  another version.
 - It runs on every host that the port's CI has. It skips no case but those of a capability the port
   declares it lacks there. The declaration is a row of [`differences.md`](differences.md),
-  Capability declarations.
+  Capability declarations. `write_reasons` and `count` skip nothing: a port that declares
+  `write_reasons` holds every refused write to the verdict alone, and one that declares `count`
+  compares no count. No case marks `write_reasons` or `write_options` here.
 - It asserts how many cases it ran and how many it skipped.
-- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant` makes the
-  copy, and the contract's section The tools has the command.
-- The port's own tests hold what no case states: every question but the parser's, by
+- It asks every write the contract's rules ask of the cases: the write of a text of every `input`,
+  which appends the text as given where the read reads it, and the write again of a value read and
+  refused for a length, as the README's section A write says. The identifier a read answers is a
+  text, and the cases of it are inputs, so it asks no write of its own.
+- A wrong answer planted in a copy of the cases is shown to fail it. `ltr8cases.py plant --kind
+  answer` makes the copy, and the README's section The tools has the command.
+- Its own tests prove each comparison it makes, by a planted wrong answer of each kind in place of
+  the port's, which it fails: the verdict, the reason, the index, the constraint, the kind of the
+  refusal, the count, the bound where the port's refusal carries one, the value read, the text
+  written, the check of a write, and a refused write that appends to its sink (the README, A
+  reader's own tests). A comparison that no planted answer fails compares nothing.
+- The library's own refusal for a length carries its count beside its bound
+  ([`surface.md`](surface.md)). A port whose refusal does not carry it yet declares `count`, and
+  its reader compares no count.
+- The port's own tests hold what no case states: every question but the format's, by
   [`answers.md`](answers.md), and what the cases leave out, which their README lists.
 
 The cases are of the parser. Nothing here states an answer of a profile's violation, a skeleton, a

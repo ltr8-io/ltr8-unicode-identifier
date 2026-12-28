@@ -178,30 +178,33 @@ refusal without an exception made or caught. It holds what the error would: the 
 the constraint and its bound, or the limit, its bound and its index. What refuses a text, and in
 what order, is the same.
 
-- **The Java** binds two functions of the caller's in its builder, as the family's other Java
-  parsers do: `IdentifierParser.builder(profile).reading(value, refusal).build()` answers an
-  `IdentifierParser<T>`, whose `parse(text)` and `parse(text, from, to)` answer what the two make.
-  `reading` answers a new builder and leaves the one it was called on unchanged. A parser built with
-  no `reading` answers the identifier, a `String`, and throws its refusal.
-  - `IdentifierValue<T>` makes the read's answer. Its `of(text, from, to, value)` is given the
-    sequence and the range the read was given, then the identifier in the profile's form. It is
-    called once for a text that reads, and never for one refused. A caller judges its own patterns
-    and lists of names there, and they are no option of the parser.
-  - `IdentifierRefusal<T>` answers in its place where the text is refused, and every method of it
-    is required: `syntax(text, from, to, rule, index, value, valueIndex)`,
-    `constraint(text, from, to, constraint, bound)` and
-    `limit(text, from, to, limit, bound, index)`. Every index is into the caller's text. `syntax`
-    is given the value too, where the form changed the text, and `valueIndex`, the index of the
-    character refused in it, or -1 where there is no value. They are for a caller that shows the
-    text, and are no part of what is thrown.
-    `IdentifierRefusal.of(syntax, constraint, limit)` makes one of three functions, and
-    `IdentifierRefusal.throwing()` is the one that throws.
-  - Whatever either returns or throws is the read's: a null is an answer, and an exception is the
-    caller's own. `tryParse` never calls the refusal, and answers empty for a null value;
-    `isValid` calls neither function.
-  - `IdentifierRefusal.detail(rule, index)` words a refusal for a person, as a predicate on the
-    text that does not quote it, so a caller can lead with its own subject. The syntax error's
-    message uses the same words, and its `detail()` answers them.
+- **The Java**'s `main` has a format, `IdentifierFormat`, in place of its parser, and no release
+  holds it yet. A format is built with a refusal of the caller's for each way it judges,
+  `Builder.readRefusal` and `Builder.writeRefusal`, and throws what that answers.
+  - `format.readIdentifier(text)` answers the identifier, a `String`; `readString(text)` the text as
+    given, where it reads; and `readValue(text, value)` what `IdentifierValue<T>` makes. Its
+    `of(text, from, to, value)` is given the sequence and the range the read was given, then the
+    identifier in the profile's form. It is called once for a text that reads, never for one
+    refused, and may not answer null. A caller judges its own patterns and lists of names there, and
+    they are no option of the format. Each read has a range of a larger text, `from, to`.
+  - `ReadRefusal` answers in its place where the text is refused, and every method of it is
+    required: `syntax(text, from, to, format, rule, index, value, valueIndex)`,
+    `length(text, from, to, format, constraint, count, bound)` and
+    `limit(text, from, to, format, limit, bound, index)`. Every index is into the caller's text.
+    `syntax` is given the value too, where the form changed the text, and `valueIndex`, the index of
+    the character refused in it, or -1 where there is no value; `length` is given the count of the
+    value's code points. They are for a caller that shows the text, and are no part of what is
+    thrown by default. `ReadRefusal.throwing()` is the one that throws.
+  - `WriteRefusal` is the same three of a write, `syntax(text, format, rule, index, value,
+    valueIndex)`, `length(format, constraint, count, bound)`, which is handed no text, and
+    `limit(text, format, limit, bound, index)`. A write, `write(sink, text)`, appends the text as
+    given where `readString` reads it, and refuses it, leaving the sink as it was, where the read
+    refuses it, for the same reason at the same index.
+  - `tryReadIdentifier`, `tryReadString` and `tryReadValue` never call the refusal; `isValid` and
+    `isWritable`, which answers as `isValid` does, call nothing of the caller's.
+  - `ReadRefusal.detail(rule, index)` words a refusal for a person, as a predicate on the text that
+    does not quote it, so a caller can lead with its own subject. The syntax error's message uses
+    the same words, and its `detail()` answers them.
 - **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
   otherwise a frozen record of one of three kinds: `{ rule, index }` for a text that is no
   identifier, `{ constraint, bound? }` for a refused length, and `IdentifierLimitRefusal`,

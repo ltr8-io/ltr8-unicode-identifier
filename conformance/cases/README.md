@@ -700,9 +700,11 @@ version assigns.
 
 ## Allowed differences
 
-None: every port answers each case as it is stated. A greatest length of 0 makes no parser in
-every port, and `options.lengths.1`, `options.lengths.11` and `options.lengths.15` refuse the
-options (`../../docs/differences.md`, A greatest length of 0, in Go).
+None: a port is held to each case as it is stated. `options.lengths.1`, `options.lengths.11` and
+`options.lengths.15` refuse the options for a greatest length of 0 alone, in every port. The Go's
+`main` makes a parser of the default from a `MaxLength` of 0, and answers the three against the
+suite; its draft of formats refuses it, as every other port does (`../../docs/differences.md`, A
+greatest length of 0, in Go).
 
 ## The writer's reasons
 
@@ -861,7 +863,7 @@ They are in [`../tools/`](../tools/) and need Python 3.11 or later and nothing e
 python3 conformance/tools/write_cases.py        # writes the families
 python3 conformance/tools/write_cases.py --check
 python3 conformance/tools/check.py              # the contract, this README, every answer
-python3 conformance/tools/check.py --cases DIR  # another directory, its form alone
+python3 conformance/tools/check.py --cases DIR  # another directory, its form and answers
 python3 conformance/tools/ltr8cases.py plant --kind answer --out DIR  # a copy with wrong answers
 python3 conformance/tools/ltr8cases.py plant --kind layout --out DIR  # a copy with breaches
 python3 conformance/tools/ltr8cases.py plant --kind write --out DIR   # a copy with faults of a write
