@@ -604,14 +604,16 @@ def grammar(options: Options, text: str, version: str, newer: bool) -> tuple:
 @dataclass(frozen=True)
 class Answer:
     """What a parser answers: the identifier; a reason and its index, which is into the text; or a
-    constraint. A refusal's ``value`` is the form the index was found through, where the form
-    changed the text, which no case states: it keeps an answer that turns on the version of Unicode
-    from passing for one that does not."""
+    constraint and its count, the code points of the value its length was held to. A refusal's
+    ``value`` is the form the index was found through, where the form changed the text, which no
+    case states: it keeps an answer that turns on the version of Unicode from passing for one that
+    does not."""
 
     value: str | None = None
     reason: str | None = None
     index: int | None = None
     constraint: str | None = None
+    count: int | None = None
 
 
 def code_points_of(text: str) -> int:
@@ -619,10 +621,12 @@ def code_points_of(text: str) -> int:
 
 
 def length_refused(options: Options, length: int) -> Answer | None:
+    """The length of the value, in code points, against ``min_length`` and then ``max_length``: a
+    refusal holds the length as its count."""
     if length < options.min_length:
-        return Answer(constraint="min_length")
+        return Answer(constraint="min_length", count=length)
     if length > options.max_length:
-        return Answer(constraint="max_length")
+        return Answer(constraint="max_length", count=length)
     return None
 
 
