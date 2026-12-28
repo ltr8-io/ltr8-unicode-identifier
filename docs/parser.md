@@ -205,26 +205,34 @@ what order, is the same.
   - `ReadRefusal.detail(rule, index)` words a refusal for a person, as a predicate on the text that
     does not quote it, so a caller can lead with its own subject. The syntax error's message uses
     the same words, and its `detail()` answers them.
-- **The TypeScript** has `parser.refusal(text)`, which answers `undefined` where the text reads, and
-  otherwise a frozen record of one of three kinds: `{ rule, index }` for a text that is no
-  identifier, `{ constraint, bound? }` for a refused length, and `IdentifierLimitRefusal`,
-  `{ limit, bound, index }`, for a limit. A caller tells them apart by `'rule' in refusal`,
-  `'limit' in refusal`, or `'constraint' in refusal` ([`surface.md`](surface.md)).
+- **The TypeScript**'s `main` has a format too, `IdentifierFormat`, in place of its parser, and no
+  release holds it yet. `identifierFormat({ profile, minLength, maxLength, readRefusal,
+  writeRefusal })` makes one, and `STANDARD_IDENTIFIER_FORMAT` is of the default profile and
+  lengths. Its reads, `read`, `readString` and `readValue(text, value)`, and their `tryRead`, take a
+  range `from, to` after the text, or after the value function, each index into the whole string.
+  `readRefusal` and `writeRefusal` are objects of the Java's three methods, in the Java's order,
+  each required, and the library's own are `IDENTIFIER_READ_REFUSAL` and
+  `IDENTIFIER_WRITE_REFUSAL`. `syntax` is given `value` and `valueIndex`, each `undefined` where
+  the Java gives an empty value and -1. `write(text)` answers the text where `readString` reads it,
+  and `isWritable` answers as `isValid` does. Its 1.1.0 has `parser.refusal(text)`, which answers
+  `undefined` where the text reads, and otherwise a frozen record of one of three kinds:
+  `{ rule, index }` for a text that is no identifier, `{ constraint, bound? }` for a refused length,
+  and `IdentifierLimitRefusal`, `{ limit, bound, index }`, for a limit.
 - **The Python** has `parser.refusal(text)`, the error itself, not raised; **the Go and the Rust**
   answer the error as a value, the `error` of `Parse` and the `Err` of `parse`.
 
-None of them holds the value. A caller of a port other than the Java that shows it makes it with
-the profile's form, and finds the character refused in it with `violation`, which judges the value
-as the parser did.
+None of them holds the value. A caller of a port other than the Java and the TypeScript that shows
+it makes it with the profile's form, and finds the character refused in it with `violation`, which
+judges the value as the parser did.
 
 ### The index
 
 A syntax error always has an index, into the text the caller passed, whether or not the form changed
 it. It is where a character starts, counted in the unit of the port's strings: UTF-16 code units in
 the Java and the TypeScript, and as [`surface.md`](surface.md) says in another. In a range of a
-larger text, which the Java and the Python read, it is into the larger text, as every index they
-answer of a range is. No refusal holds the value or an index into it: a refusal holds nothing of the
-input, and is safe to log.
+larger text, which the Java, the TypeScript's `main` and the Python read, it is into the larger
+text, as every index they answer of a range is. No refusal holds the value or an index into it: a
+refusal holds nothing of the input, and is safe to log.
 
 - **The form left the text as it was.** The index is where the character refused stands.
 - **The form changed the text.** The character refused is the value's, and the index is where the
