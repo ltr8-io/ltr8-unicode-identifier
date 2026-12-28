@@ -168,16 +168,17 @@ every host it has: `HubVectorsTest`, `test/hub/identifier.test.ts`, `TestHub`, `
 and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated, or as
 Allowed differences of the cases' README has it.
 
-The Java's reader is of version 3 of the case format, on `main`, not released. Each other reader
-is of version 2, whose cases are a part of version 3's. At version 3 the suite has two capabilities
-of an answer as well, `count` and `write_reasons`, which skip no case. No reader of a port declares
-them: a reader of version 3 holds the `count` of the 68 cases refused for a length, or declares
-`count`. The Java's holds it, and the other four's, of version 2, hold none. `write_reasons` marks
-no case. The Java's format holds the count where it calls the caller's refusal, as `count`, and its
+The Java's reader and the TypeScript's are of version 3 of the case format, each on its `main`, not
+released; the TypeScript's pins this hub's `9e30c08`, since
+ltr8-io/ltr8-unicode-identifier-typescript#39. Each other reader is of version 2, whose cases are a
+part of version 3's. At version 3 the suite has two capabilities of an answer as well, `count` and
+`write_reasons`, which skip no case. No reader of a port declares them: a reader of version 3 holds
+the `count` of the 68 cases refused for a length, or declares `count`. The Java's and the
+TypeScript's hold it, and the other three's, of version 2, hold none. `write_reasons` marks no
+case. The Java's format holds the count where it calls the caller's refusal, as `count`, and its
 `IdentifierConstraintException` holds it as `count()`. The TypeScript's format, on its `main`, not
 released, holds it so too, as `count` where it calls the caller's `length` refusal, and its
-`IdentifierConstraintError` holds it as `count`, a `number`; its reader is of version 2, and holds
-none.
+`IdentifierConstraintError` holds it as `count`, a `number`, and its reader compares the 68 counts.
 
 ## The host's rule
 
