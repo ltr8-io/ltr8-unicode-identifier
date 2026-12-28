@@ -132,15 +132,15 @@ its own, `TestHalvesOfAPairThatComeTogetherStayApart`, and the Python by
 A `MaxLength` of 0 is one not set in the Go's `main`, and makes a parser of the default, 256. The
 other ports refuse it, since no identifier has a length of 0. A Go program states its options in a
 struct, whose fields are 0 until they are set. ltr8-number's Go has the same. Two rows of
-`conformance/lengths.json`, 41 and 51, and three of the stated cases show it: the Go's reader runs
-each case as a parser of the default, which reads 256 code points and refuses 257.
+`conformance/lengths.json`, 41 and 51, and three of the stated cases show it, which
+[`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences, has the rule
+for: the Go's reader runs each as a parser of the default, which reads 256 code points and refuses
+257, with a count of 257.
 
-The suite allows it nowhere: the three cases refuse the options in every port
-([`conformance/cases/README.md`](../conformance/cases/README.md), Allowed differences), and the
-Go's `main` answers them against the suite. The Go's draft of formats,
+The Go's draft of formats,
 [ltr8-unicode-identifier-go#19](https://github.com/ltr8-io/ltr8-unicode-identifier-go/pull/19),
 refuses a `MaxLength` below 1, as every other port does, and its `MaxLength` is a pointer, nil where
-it is not set. The comparison of ports keeps the rule below while the Go's driver is of its `main`.
+it is not set. Its `main` holds the difference until the draft is merged.
 
 The rule `greatest-length-of-0-in-go` is of the Go and another port alone. It allows the line of
 those two rows only where the other port writes `no parser` and the Go writes the answer of the
@@ -165,8 +165,8 @@ that it marks: [`conformance/cases/README.md`](../conformance/cases/README.md) l
 
 The Java, the TypeScript, the Go, the Rust and the Python have a reader, which their CI runs on
 every host it has: `HubVectorsTest`, `test/hub/identifier.test.ts`, `TestHub`, `tests/hub/main.rs`
-and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated, but the
-Go's three cases of a greatest length of 0 ([above](#a-greatest-length-of-0-in-go)).
+and `tests/test_conformance_suite.py`. Each answers every case it is asked as it is stated, or as
+Allowed differences of the cases' README has it.
 
 Each reader is of version 2 of the case format, whose cases are a part of version 3's. At version 3
 the suite has two capabilities of an answer as well, `count` and `write_reasons`, which skip no

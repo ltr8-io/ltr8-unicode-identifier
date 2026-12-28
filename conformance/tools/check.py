@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -114,34 +115,84 @@ def written_faults(cases: list[dict]) -> list[str]:
     whose identifier is not its text has a case of that identifier under the same options, which
     reads it as itself, or refuses it as ``MARKS_IN_A_ROW`` where its run is past 30; and each case
     of ``identifiers-written`` and of ``choice-marks-in-a-row.identifier-read`` is one of them."""
+    cases = [c for c in cases if isinstance(c, dict)]
     by_question = {(repr(c.get("options")), repr(c.get("input"))): c for c in cases if "input" in c}
     wanted: set[str] = set()
     faults = []
     for c in cases:
         if "accepted" not in c or "input" not in c or c["accepted"] == c["input"]:
             continue
-        again = by_question.get((repr(c.get("options")), repr(lc.text(c["accepted"]))))
-        if again is None:
-            faults.append(f"case {c['id']}: no case reads its identifier under its options")
-            continue
-        wanted.add(again["id"])
-        run = judge.run_by_expression(c["accepted"])
-        expected = (
-            {"accepted": c["accepted"]}
-            if run is None
-            else {"refused": {"reason": judge.MARKS_IN_A_ROW, "index": run}}
-        )
-        stated = {k: again[k] for k in ("refused", "accepted") if k in again}
-        if stated != expected:
-            faults.append(
-                f"case {again['id']}: the identifier of {c['id']} is {stated}, not {expected}"
-            )
+        try:
+            fault = identifier_fault(c, by_question, wanted)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
+            # A case the shared check finds a fault in may hold no text to read again.
+            fault = f"its identifier cannot be read again: {type(e).__name__} {e}"
+        if fault:
+            faults.append(f"case {c.get('id')}: {fault}")
     for c in cases:
         derived = str(c.get("id")).startswith(
             ("identifiers-written.", "choice-marks-in-a-row.identifier-read.")
         )
-        if derived and c["id"] not in wanted:
-            faults.append(f"case {c['id']}: it reads the identifier of no accepted case")
+        if derived and c.get("id") not in wanted:
+            faults.append(f"case {c.get('id')}: it reads the identifier of no accepted case")
+    return faults
+
+
+def identifier_fault(c: dict, by_question: dict, wanted: set[str]) -> str | None:
+    """What is wrong with the case of the identifier that the accepted case ``c`` reads, or
+    None."""
+    again = by_question.get((repr(c.get("options")), repr(lc.text(c["accepted"]))))
+    if again is None:
+        return "no case reads its identifier under its options"
+    wanted.add(again.get("id"))
+    run = judge.run_by_expression(c["accepted"])
+    expected = (
+        {"accepted": c["accepted"]}
+        if run is None
+        else {"refused": {"reason": judge.MARKS_IN_A_ROW, "index": run}}
+    )
+    stated = {k: again[k] for k in ("refused", "accepted") if k in again}
+    if stated != expected:
+        return f"the case of its identifier, {again.get('id')}, is {stated}, not {expected}"
+    return None
+
+
+def allowed_faults(readme: str, cases: list[dict]) -> list[str]:
+    """The README's Allowed differences, held to the cases: the ones it names are exactly those
+    refused for the options by a greatest length of 0 alone, and the parser of the default that a
+    port which takes 0 as not set makes of the rest reads 256 of `a` and refuses 257 for
+    ``max_length`` with a count of 257, as the section says."""
+    at = readme.find("\n## Allowed differences\n")
+    if at < 0:
+        return ["README.md: no section Allowed differences"]
+    section = readme[at + 1 :].split("\n## ", 1)[0]
+    named = set(re.findall(r"`(options\.lengths\.[0-9]+)`", section))
+    alone = set()
+    for c in cases:
+        if not isinstance(c, dict) or c.get("refused") != {"options": True}:
+            continue
+        given = c.get("options", {})
+        if given.get("max_length") != 0:
+            continue
+        try:
+            rest = options_of({"options": {k: v for k, v in given.items() if k != "max_length"}})
+        except (TypeError, ValueError):
+            continue
+        if judge.no_lengths(rest) or judge.incoherent(rest):
+            continue
+        alone.add(c.get("id"))
+        most = judge.DEFAULT_LENGTH
+        read = judge.judge(rest, "a" * most)
+        over = judge.judge(rest, "a" * (most + 1))
+        if read != judge.Answer(value="a" * most) or over.constraint != "max_length":
+            return [f"README.md: the default parser of {c.get('id')} is not the section's"]
+        if over.count != most + 1:
+            return [f"README.md: the default parser of {c.get('id')} counts {over.count}"]
+    faults = []
+    for i in sorted(named - alone):
+        faults.append(f"README.md: Allowed differences names {i}, not refused for 0 alone")
+    for i in sorted(alone - named):
+        faults.append(f"README.md: Allowed differences leaves out {i}, refused for 0 alone")
     return faults
 
 
@@ -162,8 +213,11 @@ def main() -> None:
                 # A case the shared check finds a fault in may have no answer to work out.
                 fault = f"no answer can be worked out: {type(e).__name__} {e}"
             if fault:
-                faults.append(f"{path.name}: case {case['id']}: {fault}")
+                named = case.get("id") if isinstance(case, dict) else None
+                faults.append(f"{path.name}: case {named}: {fault}")
     faults += written_faults(every)
+    readme = cases / "README.md"
+    faults += allowed_faults(readme.read_text() if readme.exists() else "", every)
     for fault in faults:
         print(fault)
     # What the shared check finds is printed too, whatever was found here.

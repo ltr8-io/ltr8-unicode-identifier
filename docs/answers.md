@@ -165,15 +165,20 @@ otherwise:
 - **The text is counted as written, and not its NFKD.** U+0344 is one mark here and two non-starters
   there, and a text of 16 of them is read, whose NFD holds 32 marks in a row. A form can lengthen a
   run so: a counted mark gives at most 2 non-starters, and a character before the run adds at most
-  3, as U+1F82 does (2 under `NFKC_CASEFOLD`, U+01D5). So the most non-starters in a row that a
-  parser puts in order is 63 under `NFD`, `NFKD`, `NFC` and `NFKC`, and 62 under `NFKC_CASEFOLD`,
-  and U+1F82 followed by 30 of U+0344 reaches 63. A port measures its cost at that text. A mark that
+  3, as U+1F82 does (2 under `NFKC_CASEFOLD`, U+01D5). A character after the run adds at most 1
+  mark and no non-starter: U+0E33 and U+0EB3, letters whose `NFKC`, `NFKD` and `NFKC_CASEFOLD`
+  begin with U+0E4D and U+0ECD, marks of class 0. No other character that ends a run has a form
+  that begins with a mark, and no form of `NFC` or `NFD` does, by the Unicode Character Database
+  of every version from 15.0 to 18.0. So the most non-starters in a row that a parser puts in order
+  is 63 under `NFD`, `NFKD`, `NFC` and `NFKC`, and 62 under `NFKC_CASEFOLD`, and U+1F82 followed by
+  30 of U+0344 reaches 63. A port measures its cost at that text. A mark that
   a form takes out, as `NFKC_CASEFOLD` takes out U+034F, counts all the same.
 - **A counted mark gives at most 3 marks**, not all of them non-starters: U+0CCB and U+0DDD under
   `NFD` and `NFKD`, U+0F77 and U+0F79 under `NFKC`, `NFKD` and `NFKC_CASEFOLD`, and from 16.0
   U+16126, U+16127 and U+16128 under `NFD` and `NFKD`. Every other mark gives 2 at most. The four of
-  15.0 are `choice-marks-in-a-row.three-marks`; the three of 16.0 are in no case, since 15.0 does
-  not assign them.
+  15.0 are `choice-marks-in-a-row.three-marks`, each under every form named; the three of 16.0 are
+  in no case, since 15.0 does not assign them. U+0E33 and U+0EB3 after a run are
+  `choice-marks-in-a-row.letter-after`.
 - **So a value need not read again.** A text read for its run as written may have a value whose
   run, as written, passes 30, and a parser refuses that value as a text. U+FF9E, U+FF9F, U+034E and
   27 of U+0344 are 30 marks and are read; their NFKC holds 57 marks in a row, and is refused

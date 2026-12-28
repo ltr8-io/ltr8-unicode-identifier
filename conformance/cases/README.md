@@ -496,9 +496,10 @@ suite held no fault.
 ## The format
 
 The suite has one format, `identifier`: a text, read to the identifier it is. It reads a text, and
-octets where a port reads them. It writes a text as given, and nothing else: an identifier is a
-text and has no parts, so the format's one write is the contract's write of a text (Judging a case,
-A write of a text, and A write, below). No case holds a `value` or a `written`.
+octets where a port reads them. It writes no value: its one write is of a text, as given. An
+identifier is a text and has no parts, so the format's write is the contract's write of a text
+(Judging a case, A write of a text, and A write, below), and no case holds a `value` or a
+`written`.
 
 A port makes a parser of a profile, so it has no plain read and no plain write. A case with no
 `options` is asked of a parser of the default profile and the default lengths.
@@ -597,7 +598,7 @@ has no section of the bounds of a run of digits: no option bounds one.
 **The identifier read, written.** The identifier a read answers is a text, and a write of it is the
 write of that text. It is in the form already, so it reads as itself under the same options and is
 written as it is: the family `identifiers-written` holds it of the identifier of each accepted case
-of the other families whose identifier is not its text, 132 cases, where no other case asks it. The
+of the other families whose identifier is not its text, 144 cases, where no other case asks it. The
 one exception is a run of marks that the form lengthened past 30. The text read holds 30 marks in a
 row or fewer as written, and its identifier more, so the same parser refuses the identifier as a
 text, as `MARKS_IN_A_ROW` at the first mark of that run in it, and a write of the identifier read is
@@ -605,8 +606,12 @@ refused so. `q` and 16 of U+0344 are 16 marks as written, and are read; under `N
 identifier holds 32 marks in a row (`choice-marks-in-a-row.as-written.3`, and
 `choice-marks-in-a-row.identifier-read.choice-marks-in-a-row.1`). An identifier of 30 marks in a
 row reads as itself and one of 31 is refused: the identifiers of
-`choice-marks-in-a-row.three-marks.1` and `.2`. `choice-marks-in-a-row.identifier-read` holds each
-such identifier of the suite, 63 cases (The families).
+`choice-marks-in-a-row.three-marks.1` and `.2`. A form lengthens a run from either side of it too:
+a letter before it whose form ends in marks, and U+0E33 or U+0EB3 after it, whose form begins with
+one. U+0E01, 30 of U+0E48 and U+0E33 under `NFKC` are 30 marks as written, and are read; their
+identifier holds 31 (`choice-marks-in-a-row.letter-after.2`).
+`choice-marks-in-a-row.identifier-read` holds each such identifier of the suite, 81 cases (The
+families).
 
 **A value written again.** A text refused for `min_length` or `max_length` may have a value of the
 profile, longer or shorter than the case's bound, and the contract asks that value judged and
@@ -700,11 +705,14 @@ version assigns.
 
 ## Allowed differences
 
-None: a port is held to each case as it is stated. `options.lengths.1`, `options.lengths.11` and
-`options.lengths.15` refuse the options for a greatest length of 0 alone, in every port. The Go's
-`main` makes a parser of the default from a `MaxLength` of 0, and answers the three against the
-suite; its draft of formats refuses it, as every other port does (`../../docs/differences.md`, A
-greatest length of 0, in Go).
+A port whose entry in [`../../docs/differences.md`](../../docs/differences.md) says that a greatest
+length of 0 is one not set makes a parser of the default from it. Three cases refuse the options
+for that alone: `options.lengths.1`, `options.lengths.11`, `options.lengths.15`. On each,
+such a port is held to this in place of the refusal: the parser is made, reads a text of 256 `a`
+and writes it as given, and refuses one of 257 for `max_length` with a `count` of 257, read and
+written. They are run and not skipped, and no capability marks them: the port's reader applies
+this section to the three. `check.py` holds that they are the cases refused for a greatest length
+of 0 alone, and that the parser of the default answers so.
 
 ## The writer's reasons
 
@@ -750,12 +758,12 @@ lacks it nowhere.
 |---|---:|---|---|
 | [`choice-ceiling`](choice-ceiling.json) | 38 | A text of more than 8,192 code points, refused as a limit at the 8,193rd before its form is asked for: at the edge, whose value is short or long, far over, in characters of one octet of UTF-8 to four, before a lone surrogate, a length and the profile, and in octets | `docs/parser.md`, What a length counts |
 | [`choice-lengths`](choice-lengths.json) | 101 | The length of a value in code points at each edge of the default, of the greatest and of lengths between, in characters of one octet of UTF-8 to four, and of a text whose form makes it longer, shorter or none | `docs/parser.md`, What a length counts |
-| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 417 | Texts with more than 30 marks in a row, refused as a limit at the run's first mark: at 30 and 31, at the start, of each kind of mark, over default ignorables that are no mark, U+FF9E and U+FF9F, around what ends a run, long, counted as written, and two runs split by 1 to 24 ASCII letters, which are read, or joined, which are refused, each also from other offsets, for a port that skips aligned words of ASCII; and the order: the input ceiling first, then a lone surrogate or octets of no UTF-8, then the run, then the form, the value's length and the profile. Then marks that a form makes three marks of, U+0CCB and U+0DDD in `NFD` and U+0F77 and U+0F79 in `NFKC`, ten, ten and one more, and eleven of them, which are read; and the identifier of each accepted case whose run the form lengthened past 30, refused as a text under the same options, so that the write of the identifier read is refused (A write) | `docs/answers.md`, Marks in a row; `docs/parser.md`, Reading a text |
+| [`choice-marks-in-a-row`](choice-marks-in-a-row.json) | 465 | Texts with more than 30 marks in a row, refused as a limit at the run's first mark: at 30 and 31, at the start, of each kind of mark, over default ignorables that are no mark, U+FF9E and U+FF9F, around what ends a run, long, counted as written, and two runs split by 1 to 24 ASCII letters, which are read, or joined, which are refused, each also from other offsets, for a port that skips aligned words of ASCII; and the order: the input ceiling first, then a lone surrogate or octets of no UTF-8, then the run, then the form, the value's length and the profile. Then marks that a form makes three marks of, U+0CCB and U+0DDD under `NFD` and `NFKD` and U+0F77 and U+0F79 under `NFKC`, `NFKD` and `NFKC_CASEFOLD`, ten, ten and one more, and eleven of them, which are read; U+0E33 and U+0EB3 after 29 and 30 marks, under `NFKC`, `NFKD` and `NFKC_CASEFOLD`, whose form begins with a mark, which are read; and the identifier of each accepted case whose run the form lengthened past 30, refused as a text under the same options, so that the write of the identifier read is refused (A write) | `docs/answers.md`, Marks in a row; `docs/parser.md`, Reading a text |
 | [`choice-octets`](choice-octets.json) | 257 | Octets that are no UTF-8, refused at the first that is part of no character: alone, before each octet of a text and at its end, beside whole characters, beside what the profile refuses, under each form, at each edge of a length, and each leading octet of UTF-8 before the octets just outside those that may follow it | `docs/parser.md`, A lone surrogate |
 | [`choice-surrogates`](choice-surrogates.json) | 39 | Texts that hold a lone surrogate, refused at the first of them whatever the profile and its form would make of the text | `docs/parser.md`, A lone surrogate |
 | [`first-fault`](first-fault.json) | 27 | Texts with more than one thing wrong, refused for the first from the left | UAX #31 D1; this README's order |
 | [`forms`](forms.json) | 238 | The value each of the seven forms makes of a text: composed and decomposed characters, marks to put in order, Hangul, compatibility forms and case folding | UAX #15; the Unicode Standard 3.13, D147 |
-| [`identifiers-written`](identifiers-written.json) | 132 | The identifier of each accepted case of the other families whose form changed the text, read under the same options, where no other case asks it: it reads as itself, so a write of the identifier read appends it (A write); grouped by the family of the case it is the identifier of | UAX #15; the Unicode Standard 3.13, D147; UAX #31 D1 |
+| [`identifiers-written`](identifiers-written.json) | 144 | The identifier of each accepted case of the other families whose form changed the text, read under the same options, where no other case asks it: it reads as itself, so a write of the identifier read appends it (A write); grouped by the family of the case it is the identifier of | UAX #15; the Unicode Standard 3.13, D147; UAX #31 D1 |
 | [`joiners`](joiners.json) | 107 | U+200C and U+200D in each context of UTS #39 section 3.1.1.1 and out of it, as every version from 15.1 has the contexts | UTS #39 section 3.1.1.1 |
 | [`long-runs`](long-runs.json) | 98 | Runs of 30 marks and fewer as written that a form makes longer, to the 63 non-starters in a row that a parser puts in order: they are put in order and composed as a short run is | UAX #15; the Unicode Standard 3.13, D147; `docs/answers.md`, Marks in a row |
 | [`no-joiners`](no-joiners.json) | 11 | U+200C and U+200D where no context is asked: before an identifier, under a base that has neither, and in a form that removes them | UAX #31 D1; the Unicode Standard 3.13 |
@@ -765,7 +773,7 @@ lacks it nowhere.
 | [`sampled`](sampled.json) | 60 | Texts joined at random from pieces of the other families, under profiles of every form | as each case's |
 | [`shapes`](shapes.json) | 85 | Every text to three characters over one that starts, one that only continues, a medial one and one of none | UAX #31 D1 |
 | [`values`](values.json) | 74 | Texts that a form changes and the profile refuses: the index is into the text, at the character written whose form holds the one refused | UAX #15; UAX #31 D1 |
-| Total | 2,418 | | |
+| Total | 2,478 | | |
 
 ## The limits
 
@@ -866,7 +874,7 @@ python3 conformance/tools/check.py              # the contract, this README, eve
 python3 conformance/tools/check.py --cases DIR  # another directory, its form and answers
 python3 conformance/tools/ltr8cases.py plant --kind answer --out DIR  # a copy with wrong answers
 python3 conformance/tools/ltr8cases.py plant --kind layout --out DIR  # a copy with breaches
-python3 conformance/tools/ltr8cases.py plant --kind write --out DIR   # a copy with faults of a write
+python3 conformance/tools/ltr8cases.py plant --kind write --out DIR  # a copy with faults of a write
 ruff check conformance/tools           # the lint, by tools/ruff.toml; it needs ruff
 ruff format --check conformance/tools  # the layout, by the same
 ```

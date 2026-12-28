@@ -1121,6 +1121,23 @@ def marks_in_a_row(w: Writer) -> None:
     ):  # fmt: skip
         reads("three-marks", (start + mark * 10, start + mark * 10 + above, start + mark * 11),
               normalization=form)  # fmt: skip
+    # The same under each other form that makes three marks of them: NFKD for the first two, and
+    # NFKD and NFKC_CASEFOLD for the last two (docs/answers.md, Marks in a row).
+    for start, mark, forms in (
+        ("\u0c95", "\u0ccb", ("NFKD",)), ("\u0d9a", "\u0ddd", ("NFKD",)),
+        ("\u0f40", "\u0f77", ("NFKD", CASEFOLD)), ("\u0f40", "\u0f79", ("NFKD", CASEFOLD)),
+    ):  # fmt: skip
+        for form in forms:
+            reads("three-marks", (start + mark * 10, start + mark * 10 + above, start + mark * 11),
+                  normalization=form)  # fmt: skip
+    # A letter after a run whose form begins with a mark: U+0E33 and U+0EB3, whose NFKC, NFKD and
+    # NFKC_CASEFOLD begin with U+0E4D and U+0ECD, a mark of class 0, so the form adds one mark to the
+    # run before them. After 29 marks the identifier holds 30 marks in a row, and after 30 it holds
+    # 31; each text is read, as it holds 30 marks or fewer as written.
+    for start, mark, letter in (("\u0e01", "\u0e48", "\u0e33"), ("\u0e81", "\u0ec8", "\u0eb3")):
+        for form in ("NFKC", "NFKD", CASEFOLD):
+            reads("letter-after", (start + mark * 29 + letter, start + mark * 30 + letter),
+                  normalization=form)  # fmt: skip
     # The identifier a text reads to is a text a write is given. Where a form lengthened a run past
     # 30 marks, the identifier is refused as a text, at that run's first mark in it, under the same
     # options: so a write of the identifier read is refused (docs/answers.md, Marks in a row).
