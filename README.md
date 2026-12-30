@@ -130,10 +130,11 @@ say who is wrong.
   entry, with the platform's own exception. Go and Rust panic at an index outside the text; a
   parser's options that make none are an error there too. In a language that raises, the 1.1.0
   parser's `parse` is the one way in that throws for its text, and has three beside it that do not.
-  A format, on the `main` of the Java, the TypeScript and the Python, in no release, throws for its
-  text in its reads and its write, and not in its try reads, its check of a read or its check of a
-  write. In Go and Rust a parser has one way in, which answers the refusal as a value: an `error` in
-  Go, with `Valid` beside it, and a `Result` in Rust ([`docs/parser.md`](docs/parser.md)).
+  A format, on the `main` of every port, in no release, throws for its text in its reads and its
+  write in the Java, the TypeScript and the Python, and not in its try reads, its check of a read
+  or its check of a write. In Go and Rust a format answers the refusal as a value, an `error` in Go
+  and a `Result` in Rust, with its try reads and its checks beside, which make none
+  ([`docs/parser.md`](docs/parser.md)).
 - **A name is judged in its profile's form and never normalized for the caller**: text not in the
   form is refused, so the name stored is the name compared. A parser of identifiers is the one
   exception: a caller makes one to have the text normalized, and is answered the name to store. The
