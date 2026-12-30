@@ -250,8 +250,8 @@ what order, is the same.
   yet. `NewFormat(Options{...})` makes one, of the fields `Profile`, `MinLength`, `MaxLength`,
   `ReadRefusal` and `WriteRefusal`, and `Standard` is of the default profile and lengths. Its reads,
   `Parse`, `ParseString` and `ParseValue(format, text, value)`, and their `TryParse`, each have a
-  `Range` of a larger `string` and a `Bytes` of a `[]byte`, with `from, to`, each index a byte of the
-  whole text. `ReadRefusal` and `WriteRefusal` are interfaces of the same three methods, `Syntax`,
+  `Range` of a larger `string` and a `Bytes` of a `[]byte`, with `from, to`, each index a byte of
+  the whole text. `ReadRefusal` and `WriteRefusal` are interfaces of the same three methods, `Syntax`,
   `Length` and `Limit`, and a nil one is the library's errors. `Syntax` is given `value` and
   `valueIndex`, `""` and -1 where the Java gives an empty value and -1. The read returns the `error`
   the refusal makes. `Append(dst, text)` appends the text where `ParseString` reads it, and
