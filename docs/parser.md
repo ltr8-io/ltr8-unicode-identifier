@@ -81,14 +81,17 @@ Each port's 1.1.0 has four ways in, which agree on every text:
 A language that answers an error as a value needs one way in for all four: a `Result` in Rust, and a
 value with an `error` in Go.
 
-The Java's, the TypeScript's and the Python's `main`, not released, hold a format in place of the
-parser, which has the first three and not the fourth: `readIdentifier` in the Java and `read` in the
-TypeScript and the Python, each with its `tryRead…` or `try_read`, and `isValid` or `is_valid`.
-Beside them are a read of the text as given, `readString` or `read_str`, and one of a value of the
-caller's own, `readValue` or `read_value`, each with its try read; every read takes a range of a
-larger text, and the format writes too ([`surface.md`](surface.md), A write). A read that refuses
-throws what the format's read refusal answers, the caller's or the library's, so the caller's
-refusal is handed the refusal as data, and no read answers it without an exception.
+Every port's `main`, not released, holds a format in place of the parser, which has the first
+three and not the fourth: `readIdentifier` in the Java, `read` in the TypeScript, the Python and the
+Rust, and `Parse` in the Go, each with its `tryRead…`, `try_read` or `TryParse`, and `isValid`,
+`is_valid` or `Valid`. Beside them are a read of the text as given, `readString`, `read_str` or
+`ParseString`, and one of a value of the caller's own, `readValue`, `read_value` or `ParseValue`,
+each with its try read. Every read of the Java, the TypeScript, the Python and the Go takes a range
+of a larger text, and the Rust's a slice; the format writes too ([`surface.md`](surface.md), A
+write). A read of the Java, the TypeScript and the Python that refuses throws what the format's read
+refusal answers, the caller's or the library's, and one of the Go returns the `error` it makes, so
+the caller's refusal is handed the refusal as data, and no read answers it without an exception or
+an error. The Rust's read answers the error as the `Err` of a `Result`.
 
 That a text reads does not say the text is an identifier as it stands. `violation` refuses `É` in
 two code points under a profile in NFC, and a parser of that profile reads it. A caller who compares
@@ -243,21 +246,36 @@ what order, is the same.
   gives an empty value and -1. `write(text)` answers the text where `read_str` reads it, and takes
   no range, and `is_writable` answers as `is_valid` does. Its 1.1.0 has `parser.refusal(text)`, the
   error itself, not raised.
-- **The Go and the Rust** answer the error as a value, the `error` of `Parse` and the `Err` of
-  `parse`.
+- **The Go**'s `main` has a format too, `Format`, in place of its parser, and no release holds it
+  yet. `NewFormat(Options{...})` makes one, of the fields `Profile`, `MinLength`, `MaxLength`,
+  `ReadRefusal` and `WriteRefusal`, and `Standard` is of the default profile and lengths. Its reads,
+  `Parse`, `ParseString` and `ParseValue(format, text, value)`, and their `TryParse`, each have a
+  `Range` of a larger `string` and a `Bytes` of a `[]byte`, with `from, to`, each index a byte of the
+  whole text. `ReadRefusal` and `WriteRefusal` are interfaces of the same three methods, `Syntax`,
+  `Length` and `Limit`, and a nil one is the library's errors. `Syntax` is given `value` and
+  `valueIndex`, `""` and -1 where the Java gives an empty value and -1. The read returns the `error`
+  the refusal makes. `Append(dst, text)` appends the text where `ParseString` reads it, and
+  `Writable` answers as `Valid` does. Its 1.1.0 answers the error as a value, the `error` of a
+  parser's `Parse`.
+- **The Rust**'s `main` has a format too, `IdentifierFormat`, in place of its parser, and no release
+  holds it yet. `IdentifierFormat::builder()` sets `profile`, `min_length` and `max_length`, and
+  `IdentifierFormat::default()` is of the default profile and lengths. Its reads, `read`, `read_str`
+  and `read_value(text, value)`, and their `try_read`, take a text or its bytes, and `is_valid`
+  answers whether it reads. It takes no refusal of the caller's: a read answers the error as a
+  value, the `Err` of a `Result`. `write(sink, text)` appends the text to a `String` or a `Vec<u8>`
+  where `read_str` reads it, and `is_writable` answers as `is_valid` does.
 
-None of them holds the value. A caller of a port other than the Java, the TypeScript and the Python
-that shows it makes it with the profile's form, and finds the character refused in it with
-`violation`, which judges the value as the parser did.
+None of them holds the value. A caller of the Rust that shows it makes it with the profile's form,
+and finds the character refused in it with `violation`, which judges the value as the parser did.
 
 ### The index
 
 A syntax error always has an index, into the text the caller passed, whether or not the form changed
 it. It is where a character starts, counted in the unit of the port's strings: UTF-16 code units in
 the Java and the TypeScript, and as [`surface.md`](surface.md) says in another. In a range of a
-larger text, which the Java, the TypeScript's `main` and the Python read, it is into the larger
-text, as every index they answer of a range is. No refusal holds the value or an index into it: a
-refusal holds nothing of the input, and is safe to log.
+larger text, which the Java, the TypeScript's `main`, the Python and the Go's `main` read, it is
+into the larger text, as every index they answer of a range is. No refusal holds the value or an
+index into it: a refusal holds nothing of the input, and is safe to log.
 
 - **The form left the text as it was.** The index is where the character refused stands.
 - **The form changed the text.** The character refused is the value's, and the index is where the
