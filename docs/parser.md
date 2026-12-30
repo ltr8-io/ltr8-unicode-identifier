@@ -251,9 +251,9 @@ what order, is the same.
   `ReadRefusal` and `WriteRefusal`, and `Standard` is of the default profile and lengths. Its reads,
   `Parse`, `ParseString` and `ParseValue(format, text, value)`, and their `TryParse`, each have a
   `Range` of a larger `string` and a `Bytes` of a `[]byte`, with `from, to`, each index a byte of
-  the whole text. `ReadRefusal` and `WriteRefusal` are interfaces of the same three methods, `Syntax`,
+  the whole text. `ReadRefusal` and `WriteRefusal` are interfaces of three methods, `Syntax`,
   `Length` and `Limit`, and a nil one is the library's errors. `Syntax` is given `value` and
-  `valueIndex`, `""` and -1 where the Java gives an empty value and -1. The read returns the `error`
+  `valueIndex`, `""` and -1 where the form left the text as it was. The read returns the `error`
   the refusal makes. `Append(dst, text)` appends the text where `ParseString` reads it, and
   `Writable` answers as `Valid` does. Its 1.1.0 answers the error as a value, the `error` of a
   parser's `Parse`.

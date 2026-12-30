@@ -299,11 +299,12 @@ answers none, and its port is its own host.
   gives the value, and the index of the character refused in it, to the `syntax` of the caller's
   `ReadRefusal` and `WriteRefusal`, beside the refusal and apart from what is thrown: the value is
   empty where the form left the text as it was, and its index is then -1. The TypeScript's format
-  gives the same, `value` and `valueIndex`, each `undefined` where the Java's is empty and -1, the
-  Python's `value` and `value_index`, each `None` there, and the Go's `value` and `valueIndex` to
-  the `Syntax` of its `ReadRefusal` and `WriteRefusal`, `""` and -1 there. The Rust's gives
-  neither: a caller makes the value with the profile's form, and finds the character in it with
-  `violation`. No port's refusal holds the value.
+  gives `value` and `valueIndex` to the `syntax` of its `readRefusal` and `writeRefusal`, each
+  `undefined` where the form left the text as it was; the Python's `value` and `value_index`, each
+  `None` there; and the Go's `value` and `valueIndex`, to the `Syntax` of its `ReadRefusal` and
+  `WriteRefusal`, `""` and -1 there. The
+  Rust's gives neither: a caller makes the value with the profile's form, and finds the character
+  in it with `violation`. No port's refusal holds the value.
 - **Options that make no parser.** `IllegalArgumentException` in the Java, and
   `NullPointerException` for a null profile. In the TypeScript `RangeError`, which an incoherent
   profile is too, one built unchecked being possible there; and `TypeError` for a length that is no
