@@ -254,6 +254,10 @@ The rules a refusal names are `EMPTY`, `NOT_NORMALIZED`, `NOT_START_CHARACTER`,
 `RESTRICTED_CHARACTER`, `EMPTY_START_SET`, `MEDIAL_ALSO_START_OR_CONTINUE` and
 `INVISIBLE_ADDITION`.
 
+Every port calls what a refusal names a `rule`, where the other ltr8 libraries call it a `reason`:
+a syntax refusal holds its `rule`, and a caller's `syntax` refusal, in each port that takes one, is
+handed a `rule`. It is this library's word for a rule of UAX #31 and UTS #39, and it stays.
+
 | Value                                       | Java                                      | TypeScript                                    | Python | Go | Rust |
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------- | --- | --- | --- |
 | The object of one Unicode version           | `Unicode`                                 | `Unicode`                                     | `Unicode` | `Unicode` | `Unicode` |
