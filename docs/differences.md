@@ -328,7 +328,12 @@ answers none, and its port is its own host.
   `read_value` and the Go's `ParseValue`, call a function of the caller's to make the value of a
   text that reads, handed the text, the range and the identifier. The Rust's `read_value` calls a
   closure of the caller's, handed the text and the identifier, a `Cow<str>`. The TypeScript's 1.1.0
-  answers the string, for the caller to make what it likes of.
+  answers the string, for the caller to make what it likes of. A function that answers the host's
+  null is the caller's fault: the Java's `readValue` and `tryReadValue` throw a
+  `NullPointerException`, and the TypeScript's and the Python's a `TypeError`, so that a read that
+  answers nothing has refused. The Go's and the Rust's answer the function's `nil` or `None`,
+  which their `error`, `bool`, `Result` and `Option` tell from a refusal (ltr8-io-standards
+  `docs/project-model.md`, A format, The reads). No case states a value function.
 - **How a length is counted.** It is in code points in every port, and one answer: the input ceiling
   counts the text and `minLength` and `maxLength` the value, a lone surrogate counts one, and bytes
   that are no UTF-8 one for each maximal subpart (Unicode section 3.9). The Java's and the
